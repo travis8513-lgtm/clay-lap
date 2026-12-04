@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clay Lap — Setup guides & race-day tools for dirt oval karts</title>
+<meta name="description" content="Clay Lap makes setup guides and a race-day phone app for dirt oval kart racers in every class, from Kid Kart and Juniors to Clone, Predator, Animal/LO206, Flathead and Champ. Built around AKRA and NKA rules.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1a17'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='14' fill='none' stroke='%23c8632b' stroke-width='7'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --clay:#c8632b; --clay-dark:#9c4718; --clay-light:#f0a46f;
+    --ink:#1d1a17; --ink-2:#2b2622; --cream:#f7efe4; --sand:#eadbc6;
+    --text:#2a2420; --muted:#6e6258; --white:#fff;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--text);background:var(--cream);line-height:1.55}
+  a{color:var(--clay-dark)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
+  h2{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:900;text-transform:uppercase}
+  .kicker{display:inline-block;font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--clay)}
+
+  /* nav */
+  header{background:var(--ink);color:var(--white);position:sticky;top:0;z-index:10}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--white);text-decoration:none;font-weight:900;font-size:1.3rem;letter-spacing:.02em;text-transform:uppercase}
+  .brand svg{width:38px;height:38px}
+  nav a{color:#e9ddd0;text-decoration:none;font-weight:700;margin-left:22px;font-size:.95rem}
+  nav a:hover{color:var(--clay-light)}
+  @media(max-width:640px){nav a{margin-left:12px;font-size:.85rem} nav a.hide-sm{display:none}}
+
+  /* hero */
+  .hero{background:
+      radial-gradient(ellipse at 80% 120%, rgba(200,99,43,.55), transparent 60%),
+      linear-gradient(160deg,var(--ink-2),var(--ink));
+    color:var(--white);padding:84px 0 96px;position:relative;overflow:hidden}
+  .hero .track{position:absolute;right:-140px;top:30px;width:620px;opacity:.22;pointer-events:none}
+  .hero h1{font-size:clamp(2.4rem,7vw,4.4rem);font-weight:900;text-transform:uppercase;max-width:14ch}
+  .hero h1 span{color:var(--clay-light)}
+  .hero p.lead{font-size:clamp(1.05rem,2.2vw,1.3rem);color:#e9ddd0;max-width:40ch;margin:0 0 28px}
+  .btn{display:inline-block;padding:14px 24px;border-radius:999px;font-weight:800;text-decoration:none;font-size:1rem;border:2px solid transparent}
+  .btn-clay{background:var(--clay);color:var(--white)}
+  .btn-clay:hover{background:var(--clay-dark)}
+  .btn-ghost{border-color:#e9ddd0;color:var(--white);margin-left:10px}
+  .btn-ghost:hover{background:rgba(255,255,255,.08)}
+  .hero .tags{margin-top:34px;display:flex;flex-wrap:wrap;gap:8px}
+  .tag{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#f3e7da;padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:600}
+
+  section{padding:76px 0}
+  .intro{max-width:62ch;color:var(--muted);font-size:1.08rem;margin-bottom:36px}
+
+  /* guides */
+  .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--white);border-radius:var(--radius);padding:24px;border:1px solid var(--sand);display:flex;flex-direction:column;box-shadow:0 2px 0 var(--sand)}
+  .card .cover{height:120px;border-radius:10px;margin:-8px -8px 18px;display:flex;align-items:flex-end;padding:14px;color:var(--white);font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-size:.9rem;
+    background:linear-gradient(135deg,var(--clay),var(--clay-dark))}
+  .card.c2 .cover{background:linear-gradient(135deg,#3e3630,var(--ink))}
+  .card.c3 .cover{background:linear-gradient(135deg,#a8772e,#6f4a12)}
+  .card.c4 .cover{background:linear-gradient(135deg,#5a6b4a,#2f3b26)}
+  .card h3{font-size:1.2rem}
+  .card p{color:var(--muted);margin:0 0 14px;font-size:.97rem}
+  .card ul{margin:0 0 18px;padding-left:18px;color:var(--text);font-size:.93rem}
+  .card .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+  .price{font-weight:900;font-size:1.5rem;color:var(--ink)}
+  .soon{background:var(--sand);color:var(--ink);font-weight:800;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
+  .bundle{margin-top:22px;background:var(--ink);color:var(--white);border-radius:var(--radius);padding:24px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  .bundle b{color:var(--clay-light)}
+
+  /* classes */
+  .classes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .cls{background:var(--white);border:1px solid var(--sand);border-left:5px solid var(--clay);border-radius:10px;padding:14px 16px}
+  .cls b{display:block;font-size:1.05rem;margin-bottom:2px}
+  .cls span{color:var(--muted);font-size:.92rem}
+
+  /* app */
+  .app{background:var(--ink);color:var(--white)}
+  .app .intro{color:#d8cabb}
+  .app-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+  @media(max-width:820px){.app-grid{grid-template-columns:1fr}}
+  .features{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:480px){.features{grid-template-columns:1fr}}
+  .feat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px}
+  .feat b{display:block;color:var(--clay-light);margin-bottom:4px}
+  .feat span{color:#d8cabb;font-size:.92rem}
+  .phone{justify-self:center;width:270px;background:#0f0d0b;border-radius:38px;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 2px #3a332d}
+  .screen{background:var(--cream);border-radius:28px;overflow:hidden;color:var(--text)}
+  .screen .top{background:var(--clay);color:#fff;padding:22px 16px 14px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+  .screen .top small{display:block;font-weight:600;text-transform:none;letter-spacing:0;opacity:.9}
+  .screen .row{display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--sand);font-size:.86rem}
+  .screen .row b{color:var(--ink)}
+  .screen .timer{text-align:center;padding:16px;font-variant-numeric:tabular-nums}
+  .screen .timer div{font-size:2rem;font-weight:900;color:var(--ink)}
+  .screen .timer small{color:var(--muted)}
+  .plans{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+  .plan{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px 20px}
+  .plan .price{color:var(--white);font-size:1.6rem}
+  .plan small{color:#d8cabb}
+  .plan.best{border-color:var(--clay);background:rgba(200,99,43,.15)}
+
+  /* why */
+  .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+  .why div{border-top:4px solid var(--clay);padding-top:14px}
+  .why h3{font-size:1.1rem}
+  .why p{color:var(--muted);margin:0}
+
+  /* faq */
+  details{background:var(--white);border:1px solid var(--sand);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+  summary{font-weight:800;cursor:pointer}
+  details p{color:var(--muted);margin:10px 0 0}
+
+  footer{background:var(--ink);color:#bfb1a3;padding:36px 0;font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+  footer .brand{font-size:1.05rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Clay Lap home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2b2622"/><ellipse cx="32" cy="32" rx="22" ry="14" fill="none" stroke="#c8632b" stroke-width="7"/><circle cx="50" cy="26" r="4" fill="#f7efe4"/></svg>
+      Clay Lap
+    </a>
+    <nav>
+      <a href="#guides">Guides</a>
+      <a href="#app">App</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <svg class="track" viewBox="0 0 600 360" aria-hidden="true">
+    <ellipse cx="300" cy="180" rx="270" ry="150" fill="none" stroke="#c8632b" stroke-width="46"/>
+    <ellipse cx="300" cy="180" rx="270" ry="150" fill="none" stroke="#f7efe4" stroke-width="2" stroke-dasharray="14 18"/>
+  </svg>
+  <div class="wrap">
+    <span class="kicker">For dirt oval kart racers</span>
+    <h1>Faster on the <span>clay</span>, every Saturday night.</h1>
+    <p class="lead">Setup guides and a race-day phone app for <b>every dirt kart class</b>, from Kid Karts to Champ. Built around AKRA and NKA rules. Made by a racer who's in the pits every week.</p>
+    <a class="btn btn-clay" href="#classes">Find your class</a>
+    <a class="btn btn-ghost" href="#guides">See the guides</a>
+    <div class="tags">
+      <span class="tag">Kid Kart</span><span class="tag">Juniors</span><span class="tag">Box Stock</span><span class="tag">Clone</span><span class="tag">Predator</span><span class="tag">Animal / LO206</span><span class="tag">Flathead</span><span class="tag">Champ</span><span class="tag">Adult &amp; Masters</span>
+    </div>
+  </div>
+</section>
+
+<section id="classes" style="padding-bottom:0">
+  <div class="wrap">
+    <span class="kicker">Every class on the dirt</span>
+    <h2>Find your class</h2>
+    <p class="intro">Whatever you run, Clay Lap has you covered. Most dirt ovals in our part of the country race under <b>AKRA</b> or <b>NKA</b> rules, so that's what our guides and app are built around. Always double-check your own track's rules, since every track adds its own twists.</p>
+    <div class="classes">
+      <div class="cls"><b>Kid Kart &amp; Rookie</b><span>The youngest drivers. Restrictor plates, safety first, and learning to love it.</span></div>
+      <div class="cls"><b>Junior 1, 2 &amp; 3</b><span>Age-based junior classes with plate and weight rules that change as kids move up.</span></div>
+      <div class="cls"><b>Box Stock Clone</b><span>The most popular weekly class: sealed, stock and all about setup.</span></div>
+      <div class="cls"><b>Predator</b><span>Box-stock Predator 212 classes, where chassis setup wins races.</span></div>
+      <div class="cls"><b>Animal &amp; LO206</b><span>Briggs-powered classes with their own clutch, gear and weight rules.</span></div>
+      <div class="cls"><b>Flathead</b><span>Old-school Briggs flatheads, often on methanol.</span></div>
+      <div class="cls"><b>Champ &amp; Open</b><span>Built motors, more power, and setups that have to keep up.</span></div>
+      <div class="cls"><b>Adult, Heavy &amp; Masters</b><span>Weight-heavy classes where weight placement matters even more.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="guides">
+  <div class="wrap">
+    <span class="kicker">Setup guides</span>
+    <h2>Guides you can print and keep in the trailer</h2>
+    <p class="intro">Plain-English, no-fluff guides for weekly dirt kart racing. Instant download, and you can print them out. Buy once and they're yours to keep.</p>
+
+    <div class="grid">
+      <article class="card">
+        <div class="cover">Dirt Kart Setup</div>
+        <h3>Dirt Kart Setup Guide</h3>
+        <p>Baseline setups for every class, plus what to change when the kart is tight or loose.</p>
+        <ul><li>A starting setup for each class</li><li>Stagger, tire pressures &amp; weight %</li><li>Gearing for short &amp; long tracks</li><li>Tight vs. loose fix chart</li></ul>
+        <div class="foot"><span class="price">$15</span><span class="soon">Coming soon</span></div>
+      </article>
+      <article class="card c2">
+        <div class="cover">Race Day</div>
+        <h3>Race-Day Checklist Pack</h3>
+        <p>Printable checklists so nothing gets left at home and nothing gets missed between heats.</p>
+        <ul><li>Packing list for the trailer</li><li>Pre-race &amp; between-heats checks</li><li>After-race teardown</li><li>Blank setup sheets</li></ul>
+        <div class="foot"><span class="price">$9</span><span class="soon">Coming soon</span></div>
+      </article>
+      <article class="card c3">
+        <div class="cover">Tires &amp; Track</div>
+        <h3>Dirt Tires &amp; Track Conditions</h3>
+        <p>How to read the track as it changes from hot laps to the feature, and what to do about it.</p>
+        <ul><li>Wet, tacky, dry-slick &amp; rubbered-up</li><li>Tire prep basics</li><li>Pressure changes through the night</li><li>Notes page for each track</li></ul>
+        <div class="foot"><span class="price">$12</span><span class="soon">Coming soon</span></div>
+      </article>
+      <article class="card c4">
+        <div class="cover">Engine Care</div>
+        <h3>Kart Engine Care</h3>
+        <p>Keep the motor healthy and legal, whether it's a Clone, Predator, Animal, LO206 or Flathead.</p>
+        <ul><li>Oil changes &amp; break-in</li><li>Valve lash &amp; clutch care</li><li>Chain &amp; sprocket upkeep</li><li>Maintenance log by hours</li></ul>
+        <div class="foot"><span class="price">$12</span><span class="soon">Coming soon</span></div>
+      </article>
+    </div>
+
+    <div class="grid" style="margin-top:20px">
+      <article class="card c2">
+        <div class="cover">Kid &amp; Junior</div>
+        <h3>Junior Racer Parent's Guide</h3>
+        <p>For moms and dads new to the sport: how to get your kid racing safely without wasting money.</p>
+        <ul><li>Kid Kart to Junior 3, explained</li><li>Safety gear that's required</li><li>Plates, weight &amp; moving up a class</li><li>What to buy first (and what to skip)</li></ul>
+        <div class="foot"><span class="price">$9</span><span class="soon">Coming soon</span></div>
+      </article>
+      <article class="card">
+        <div class="cover">Tech Line</div>
+        <h3>Pass Tech Every Time</h3>
+        <p>The things that get karts sent home at tech, and how to check them yourself first.</p>
+        <ul><li>Weighing in &amp; ballast</li><li>Plates, clutches &amp; fuel checks</li><li>Seal and claim basics</li><li>Your own pre-tech checklist</li></ul>
+        <div class="foot"><span class="price">$9</span><span class="soon">Coming soon</span></div>
+      </article>
+    </div>
+
+    <div class="bundle">
+      <div><b>Season Bundle:</b> all six guides for <b>$49</b>, a $17 savings.</div>
+      <span class="soon">Coming soon</span>
+    </div>
+  </div>
+</section>
+
+<section id="app" class="app">
+  <div class="wrap app-grid">
+    <div>
+      <span class="kicker">The Clay Lap app</span>
+      <h2>Your whole pit notebook, on your phone</h2>
+      <p class="intro">Stop losing setup notes on scraps of paper. Clay Lap keeps every track, every setup and every result in one place, and it works at the track even with no signal.</p>
+      <div class="features">
+        <div class="feat"><b>Your class &amp; rules</b><span>Pick your class and AKRA, NKA or track rules. Keep your weight, plate and gear notes handy.</span></div>
+        <div class="feat"><b>Setup sheets</b><span>Save the setup for each track and each night.</span></div>
+        <div class="feat"><b>Lap timer</b><span>A big-button stopwatch for practice and hot laps.</span></div>
+        <div class="feat"><b>Maintenance alerts</b><span>Tracks engine hours, chain, clutch and oil changes.</span></div>
+        <div class="feat"><b>Results log</b><span>Heat and feature finishes for your whole season.</span></div>
+        <div class="feat"><b>Track notes</b><span>What the track did and what worked.</span></div>
+        <div class="feat"><b>Multiple karts</b><span>Run more than one class? Keep each kart's setup separate.</span></div>
+        <div class="feat"><b>No signal needed</b><span>Works offline in the pits.</span></div>
+      </div>
+      <div class="plans">
+        <div class="plan"><span class="price">$3.99</span> <small>/ month</small></div>
+        <div class="plan best"><span class="price">$24.99</span> <small>/ year, the best deal</small></div>
+      </div>
+      <p style="color:#d8cabb;margin-top:16px"><span class="soon" style="background:var(--clay);color:#fff">Coming soon</span></p>
+    </div>
+    <div class="phone" aria-label="Preview of the Clay Lap app">
+      <div class="screen">
+        <div class="top">Tonight's Setup<small>Box Stock Clone · AKRA · Feature</small></div>
+        <div class="row"><span>Stagger</span><b>1 3/4"</b></div>
+        <div class="row"><span>Right rear psi</span><b>8.5</b></div>
+        <div class="row"><span>Left side %</span><b>57%</b></div>
+        <div class="row"><span>Gear</span><b>18 / 62</b></div>
+        <div class="row"><span>Track</span><b>Tacky → dry</b></div>
+        <div class="timer"><div>14.382</div><small>Best lap · Hot laps</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="kicker">Why Clay Lap</span>
+    <h2>Made for the dirt</h2>
+    <div class="why">
+      <div><h3>Dirt oval first</h3><p>Most kart apps and guides are made for sprint karts on pavement. Clay Lap is made for turning left on clay.</p></div>
+      <div><h3>Every class</h3><p>Kid Kart to Champ, Clone to Flathead. Built around the AKRA and NKA rules most dirt tracks run.</p></div>
+      <div><h3>Made by a racer</h3><p>Made by someone who races every week, not a big company. Every tip has been tried in a real pit.</p></div>
+      <div><h3>Plain English</h3><p>No engineering degree needed. Good for new racers, kids, and parents learning the sport.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap">
+    <span class="kicker">Questions</span>
+    <h2>FAQ</h2>
+    <details><summary>When can I buy the guides?</summary><p>Soon. The first guides are being written now. Check back here.</p></details>
+    <details><summary>How do I get a guide after I buy it?</summary><p>Right after checkout you get a download link by email. Save the PDF to your phone or print it.</p></details>
+    <details><summary>Do I need an iPhone or Android for the app?</summary><p>Either one. The app runs right in your phone's web browser, and you can add it to your home screen like any other app.</p></details>
+    <details><summary>Will this work for my class?</summary><p>Yes, if you race on a dirt oval. Clay Lap covers Kid Kart and Rookie, Juniors, Box Stock Clone, Predator, Animal and LO206, Flathead, Champ and Open, and the Adult, Heavy and Masters classes.</p></details>
+    <details><summary>Does it follow my track's rules?</summary><p>Our guides follow AKRA and NKA rules, which most dirt tracks around here use. Tracks often add their own rules, so always check your track's rule sheet too. Your track's rules win.</p></details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:28px;height:28px"><rect width="64" height="64" rx="14" fill="#2b2622"/><ellipse cx="32" cy="32" rx="22" ry="14" fill="none" stroke="#c8632b" stroke-width="7"/></svg> Clay Lap</span>
+    <span>Setup guides &amp; race-day tools for dirt oval karts · © 2026 Clay Lap<br><small>Clay Lap is independent and is not affiliated with or endorsed by AKRA or NKA.</small></span>
+  </div>
+</footer>
+
+</body>
+</html>
