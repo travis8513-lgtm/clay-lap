@@ -34,6 +34,20 @@
   .rt td:first-child{font-weight:700;width:38%;color:var(--ink)}
   .flag{display:inline-block;width:22px;height:15px;border-radius:2px;border:1px solid #999;vertical-align:-2px;margin-right:6px}
   ul.tight{margin:6px 0 0;padding-left:20px} ul.tight li{margin:4px 0}
+  .thumbs{display:flex;flex-wrap:wrap;gap:8px}
+  .thumbs .th{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;background:var(--sand);cursor:pointer}
+  .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumbs .rm{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:24px;height:24px;font-weight:900;cursor:pointer}
+  .viewer{position:fixed;inset:0;background:#000;z-index:40;display:flex;align-items:center;justify-content:center}
+  .viewer img{max-width:100%;max-height:100%}
+  .ck{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px dashed var(--sand);cursor:pointer;user-select:none}
+  .ck .bx{flex:none;width:26px;height:26px;border:2px solid var(--clay);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+  .ck.done .bx{background:var(--clay)} .ck.done .tx{color:var(--muted);text-decoration:line-through}
+  .ck .del{margin-left:auto;background:none;border:0;color:var(--bad);font-size:1.2rem;cursor:pointer}
+  .bar{height:10px;border-radius:5px;background:var(--clay);margin-top:3px}
+  .banner{background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .banner b{color:var(--clay-light)}
+  .fixbox li{margin:6px 0}
   header small{display:block;font-weight:600;letter-spacing:0;text-transform:none;color:#d8cabb;font-size:.75rem}
   main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);display:flex;padding-bottom:env(safe-area-inset-bottom)}
@@ -86,6 +100,7 @@
   .seg{display:flex;gap:6px;flex-wrap:wrap}
   .seg button{flex:1;min-width:70px;border:1.5px solid var(--sand);background:var(--white);border-radius:10px;padding:9px 6px;font-weight:700;font-size:.85rem;font-family:inherit;cursor:pointer;color:var(--ink)}
   .seg button.on{background:var(--clay);border-color:var(--clay);color:#fff}
+  .subnav button{font-size:.82rem;padding:9px 4px;min-width:0}
   .starpick button{font-size:1.6rem;background:none;border:0;color:var(--sand);cursor:pointer;padding:0 3px}
   .starpick button.on{color:var(--clay)}
   .hint{font-size:.78rem;color:var(--muted);margin-top:3px}
@@ -125,7 +140,7 @@
   <button data-tab="setups"><span class="ic">📋</span>Setups</button>
   <button data-tab="tracks"><span class="ic">🏁</span>Tracks</button>
   <button data-tab="karts"><span class="ic">🏎️</span>Karts</button>
-  <button data-tab="timer"><span class="ic">⏱️</span>Timer</button>
+  <button data-tab="race"><span class="ic">⏱️</span>Race Day</button>
   <button data-tab="tools"><span class="ic">🧮</span>Tools</button>
   <button data-tab="rules"><span class="ic">📖</span>Rules</button>
 </nav>
@@ -134,10 +149,10 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [] });
+const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
-for (const k of ["karts", "tracks", "setups", "runs", "tires"]) if (!Array.isArray(db[k])) db[k] = [];
+for (const k of ["karts", "tracks", "setups", "runs", "tires", "costs", "events"]) if (!Array.isArray(db[k])) db[k] = [];
 const save = () => { db.saved = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(db)); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -197,7 +212,16 @@ function handPill(h) { const m = { good: ["good", "Good"], tight: ["tight", "Tig
 function go(t) { tab = t; document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); render(); window.scrollTo(0, 0); }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.tab));
 $("#hdr-more").onclick = () => go("more");
-function render() { if (tab !== "timer") releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, timer: renderTimer, tools: renderTools, rules: renderRules, more: renderMore })[tab](); }
+let raceView = "check", toolView = "calc";
+function render() { if (!(tab === "race" && raceView === "timer")) releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, race: renderRace, tools: renderTools, rules: renderRules, more: renderMore })[tab](); }
+function subNav(items, cur, pick) {
+  $("#main").innerHTML = `<div class="seg subnav" style="margin-bottom:12px">${items.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === cur ? "on" : ""}">${l}</button>`).join("")}</div><div id="sub"></div>`;
+  $("#main").querySelectorAll(".subnav button").forEach(b => b.onclick = () => { pick(b.dataset.v); render(); window.scrollTo(0, 0); });
+}
+function renderRace() { $("#hdr-sub").textContent = "Race Day"; subNav([["check", "✅ Checklist"], ["timer", "⏱️ Timer"], ["cal", "📅 Calendar"]], raceView, v => raceView = v);
+  ({ check: renderCheck, timer: renderTimer, cal: renderCal })[raceView](); }
+function renderTools() { $("#hdr-sub").textContent = "Tools"; subNav([["calc", "🧮 Calculators"], ["fix", "🔧 Quick fixes"], ["cost", "💵 Costs"]], toolView, v => toolView = v);
+  ({ calc: renderCalc, fix: renderFix, cost: renderCosts })[toolView](); }
 
 /* ---------- SETUPS ---------- */
 function setupCard(s) {
@@ -213,7 +237,7 @@ function setupCard(s) {
       <div><b>${(s.pLR ?? "") !== "" || (s.pRR ?? "") !== "" ? `${esc(s.pLR ?? "–")}/${esc(s.pRR ?? "–")}` : "–"}</b><span>Rear psi</span></div>
       <div><b>${r ? esc(s.clutch) + "/" + esc(s.axle) : "–"}</b><span>${r ? "Gear " + r : "Gear"}</span></div>
     </div>
-    ${s.cond ? `<div class="sub" style="margin-top:8px">Track: ${esc(s.cond)}</div>` : ""}
+    ${s.cond || (s.photos || []).length ? `<div class="sub" style="margin-top:8px">${s.cond ? "Track: " + esc(s.cond) : ""}${(s.photos || []).length ? ` · 📷 ${s.photos.length}` : ""}</div>` : ""}
   </div>`;
 }
 function kartName(k) { return (k.number ? "#" + k.number + " " : "") + (k.name || "Kart"); }
@@ -236,11 +260,12 @@ function renderSetups() {
   let list = db.setups.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0));
   if (filt.kart) list = list.filter(s => s.kartId === filt.kart);
   if (filt.track) list = list.filter(s => s.trackId === filt.track);
-  m.innerHTML = `<button class="btn full" id="new-setup">＋ New setup</button>
+  m.innerHTML = `${raceBanner()}<button class="btn full" id="new-setup">＋ New setup</button>
     <h3>Kart</h3><div class="chips" id="fk"><button data-v="" class="${!filt.kart ? "on" : ""}">All</button>${db.karts.map(k => `<button data-v="${k.id}" class="${filt.kart === k.id ? "on" : ""}">${esc(kartName(k))}</button>`).join("")}</div>
     <h3 style="margin-top:4px">Track</h3><div class="chips" id="ft"><button data-v="" class="${!filt.track ? "on" : ""}">All</button>${db.tracks.map(t => `<button data-v="${t.id}" class="${filt.track === t.id ? "on" : ""}">${esc(t.name)}</button>`).join("")}</div>
     <div id="list">${list.length ? list.map(setupCard).join("") : `<div class="empty"><div class="big">📋</div>No setups saved${filt.kart || filt.track ? " for this filter" : " yet"}.<br>Tap <b>New setup</b> after your next session.</div>`}</div>`;
   $("#new-setup").onclick = () => setupForm(null, { kartId: filt.kart, trackId: filt.track });
+  bannerWire();
   $("#fk").querySelectorAll("button").forEach(b => b.onclick = () => { filt.kart = b.dataset.v; render(); });
   $("#ft").querySelectorAll("button").forEach(b => b.onclick = () => { filt.track = b.dataset.v; render(); });
   m.querySelectorAll("[data-setup]").forEach(c => c.onclick = () => setupDetail(c.dataset.setup));
@@ -257,7 +282,7 @@ function setupForm(id, preset = {}) {
   if (!db.karts.length) { toast("Add a kart first"); return kartForm(); }
   if (!db.tracks.length) { toast("Add a track first"); return trackForm(); }
   const ex = id ? db.setups.find(s => s.id === id) : null;
-  let s = ex ? { ...ex } : { date: today(), session: "", kartId: preset.kartId || db.karts[0].id, trackId: preset.trackId || db.tracks[0].id };
+  let s = ex ? { ...ex } : { date: preset.date || today(), session: "", kartId: preset.kartId || db.karts[0].id, trackId: preset.trackId || db.tracks[0].id, photos: [] };
   const copyFrom = !ex && lastSetup(s.kartId, s.trackId);
   const f = (n, l, ph = "", type = "text", mode = "decimal") => `<div><label for="f-${n}">${l}</label><input id="f-${n}" name="${n}" type="${type}" inputmode="${mode}" placeholder="${esc(ph)}" value="${esc(s[n] ?? "")}"></div>`;
   sheet(`<h2>${ex ? "Edit setup" : "New setup"} <button class="x" data-close>×</button></h2>
@@ -287,9 +312,19 @@ function setupForm(id, preset = {}) {
       <label>How well did this setup work?</label>${starHTML(s.rating)}
       <div class="g2">${f("finish", "Finish (place)", "e.g. 2", "text", "text")}${f("cars", "Karts in the race", "e.g. 14", "text", "numeric")}
       ${f("points", "Points (if your track gives them)", "", "text", "numeric")}${f("bestLap", "Best lap", "e.g. 14.38", "text", "decimal")}</div>
+      <label>Photos</label><div class="thumbs" id="f-photos"></div>
+      <label class="btn sm ghost" style="display:inline-flex;margin-top:6px">📷 Add photo<input type="file" accept="image/*" id="f-photo-in" multiple hidden></label>
+      <div class="hint">Tire wear, the track, the scale screen… Saved on this phone with the setup.</div>
       <label for="f-notes">Notes</label><textarea id="f-notes" placeholder="What did the kart do? What would you change next time?">${esc(s.notes || "")}</textarea></fieldset>
     <div class="row" style="margin-top:14px"><button class="btn full" id="save-setup">Save setup</button></div>`, root => {
     segInit(root);
+    let photos = (s.photos || []).slice();
+    const drawThumbs = () => showThumbs($("#f-photos"), photos, pid => { photos = photos.filter(x => x !== pid); drawThumbs(); });
+    drawThumbs();
+    $("#f-photo-in").onchange = async e => {
+      for (const file of e.target.files) { try { const pid = "ph" + uid(); await photoPut(pid, await shrinkPhoto(file)); photos.push(pid); } catch (err) { toast("Couldn't add that photo"); } }
+      e.target.value = ""; drawThumbs();
+    };
     const upd = () => {
       const g = ratio($("#f-clutch").value, $("#f-axle").value);
       $("#gear-out").textContent = g ? `Gear ratio: ${g}` : "Gear ratio = axle teeth ÷ clutch teeth.";
@@ -327,8 +362,9 @@ function setupForm(id, preset = {}) {
       SETUP_FIELDS.forEach(n => { const el = $("#f-" + n); if (el) o[n] = el.value.trim(); });
       o.handling = root.querySelector('.seg[data-name="handling"]').dataset.val || "";
       o.rating = +root.querySelector('.starpick').dataset.val || 0;
+      o.photos = photos;
       if (!ex) db.setups.push(o);
-      save(); closeSheet(); toast("Setup saved ✓"); render();
+      save(); closeSheet(); toast("Setup saved ✓"); render(); cleanPhotos();
     };
   });
 }
@@ -354,6 +390,7 @@ function setupDetail(id) {
     <div class="row">${s.rating ? `<span class="stars" style="font-size:1.2rem">${stars(s.rating)}</span>` : ""}${handPill(s.handling)}</div>
     ${w.every(x => x != null) ? `<div class="note">${scaleText(...w)}</div>` : ""}
     <div class="detail-grid" style="margin-top:10px">${rows.map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join("")}</div>
+    ${(s.photos || []).length ? `<h3>Photos</h3><div class="thumbs" id="d-photos"></div>` : ""}
     ${s.notes ? `<h3>Notes</h3><p style="white-space:pre-wrap;margin:0">${esc(s.notes)}</p>` : ""}
     <div class="row" style="margin-top:16px">
       <button class="btn" id="d-edit">Edit</button>
@@ -362,13 +399,14 @@ function setupDetail(id) {
       <button class="btn ghost" id="d-share">📤 Send to crew</button>
       <button class="btn danger" id="d-del">Delete</button></div>`, () => {
     $("#d-cmp").onclick = () => comparePick(id);
+    if ((s.photos || []).length) showThumbs($("#d-photos"), s.photos);
     $("#d-share").onclick = () => shareSetup(id);
     $("#d-edit").onclick = () => setupForm(id);
     $("#d-dup").onclick = () => {
-      const o = { ...s, id: uid(), created: Date.now(), date: today(), rating: 0, handling: "" }; NO_COPY.forEach(n => o[n] = "");
+      const o = { ...s, id: uid(), created: Date.now(), date: today(), rating: 0, handling: "", photos: [] }; NO_COPY.forEach(n => o[n] = "");
       db.setups.push(o); save(); setupForm(o.id); toast("Copied. Change what's different.");
     };
-    $("#d-del").onclick = () => { if (confirm("Delete this setup? This can't be undone.")) { db.setups = db.setups.filter(x => x.id !== id); save(); closeSheet(); render(); toast("Deleted"); } };
+    $("#d-del").onclick = () => { if (confirm("Delete this setup? This can't be undone.")) { db.setups = db.setups.filter(x => x.id !== id); save(); closeSheet(); render(); toast("Deleted"); cleanPhotos(); } };
   });
 }
 
@@ -429,7 +467,7 @@ function trackForm(id) {
       const n = db.setups.filter(s => s.trackId === id).length;
       if (confirm(`Delete ${t.name}${n ? ` and its ${n} saved setup${n === 1 ? "" : "s"}` : ""}? This can't be undone.`)) {
         db.tracks = db.tracks.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.trackId !== id); db.runs = db.runs.filter(r => r.trackId !== id);
-        if (filt.track === id) filt.track = ""; save(); closeSheet(); render(); toast("Deleted");
+        if (filt.track === id) filt.track = ""; db.events = db.events.filter(e => e.trackId !== id); save(); closeSheet(); render(); toast("Deleted"); cleanPhotos();
       }
     };
   });
@@ -498,7 +536,7 @@ function kartForm(id) {
       const n = db.setups.filter(s => s.kartId === id).length;
       if (confirm(`Delete ${kartName(k)}${n ? ` and its ${n} saved setup${n === 1 ? "" : "s"}` : ""}? This can't be undone.`)) {
         db.karts = db.karts.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.kartId !== id); db.runs = db.runs.filter(r => r.kartId !== id); db.tires = db.tires.filter(t => t.kartId !== id);
-        if (filt.kart === id) filt.kart = ""; save(); closeSheet(); render(); toast("Deleted");
+        if (filt.kart === id) filt.kart = ""; db.costs.forEach(c => { if (c.kartId === id) c.kartId = ""; }); save(); closeSheet(); render(); toast("Deleted"); cleanPhotos();
       }
     };
   });
@@ -701,6 +739,217 @@ function techCard(k) {
     <p class="hint">From the 2027 AKRA 4-Cycle rules. Your track's rules come first. Weigh in after the race with fuel burned off.</p></div>`;
 }
 
+
+/* ---------- PHOTOS (IndexedDB on this phone) ---------- */
+let _pdb;
+function pdb() { return _pdb || (_pdb = new Promise((ok, no) => { const r = indexedDB.open("claylap-photos", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); })); }
+async function ptx(mode, fn) { const d = await pdb(); return new Promise((ok, no) => { const t = d.transaction("p", mode); const req = fn(t.objectStore("p")); t.oncomplete = () => ok(req && req.result); t.onerror = () => no(t.error); }); }
+const photoPut = (id, blob) => ptx("readwrite", st => st.put(blob, id));
+const photoGet = id => ptx("readonly", st => st.get(id));
+const photoDel = id => ptx("readwrite", st => st.delete(id));
+const blobToURL = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+async function shrinkPhoto(file) {
+  const img = await createImageBitmap(file); const sc = Math.min(1, 1280 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.8));
+}
+async function showThumbs(el, ids, onRemove) {
+  if (!el) return; el.innerHTML = "";
+  for (const pid of ids) { const b = await photoGet(pid).catch(() => null); if (!b) continue;
+    const url = URL.createObjectURL(b); const d = document.createElement("div"); d.className = "th";
+    d.innerHTML = `<img src="${url}" alt="">${onRemove ? `<button type="button" class="rm">×</button>` : ""}`;
+    d.querySelector("img").onclick = () => { const v = document.createElement("div"); v.className = "viewer"; v.innerHTML = `<img src="${url}" alt="">`; v.onclick = () => v.remove(); document.body.appendChild(v); };
+    if (onRemove) d.querySelector(".rm").onclick = () => onRemove(pid);
+    el.appendChild(d); }
+}
+async function cleanPhotos() { // remove photos that no saved setup uses
+  try { const used = new Set(db.setups.flatMap(x => x.photos || [])); const keys = await ptx("readonly", st => st.getAllKeys());
+    for (const k of keys || []) if (!used.has(k)) await photoDel(k); } catch (e) {}
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- CHECKLISTS ---------- */
+const DEFAULT_LISTS = {
+  pack: ["Helmet", "Neck brace", "Jacket, gloves & shoes", "Chest protector", "Fresh fuel", "Oil", "Tire pressure gauge", "Stagger tape", "Tools & sockets",
+    "Spare chain & master links", "Spare sprockets", "Spark plug", "Air filter", "Zip ties & tape", "Lead & weight bolts", "Kart stand / jack", "Fire extinguisher",
+    "ID, membership card & minor release", "Cash for pit pass & entry", "Water & snacks", "Chairs & canopy", "Phone charger"],
+  race: ["Tire pressures set", "Lug nuts tight", "Chain tension & lube", "Fuel topped off", "Right gear for tonight", "Seat & lead bolts tight", "Steering bolts & cotter pins",
+    "Throttle returns & kill switch works", "Transponder on", "Driver: helmet strapped, neck brace on"],
+  after: ["Save tonight's setup in Clay Lap", "Log maintenance", "Drain or seal the fuel", "Clean the air filter", "Wash the kart", "Check for cracks & bent parts", "Charge the starter / batteries"]
+};
+const LIST_NAMES = [["pack", "🧳 Pack the trailer"], ["race", "🏁 Before every race"], ["after", "🧽 After the night"]];
+let editLists = false;
+function lists() {
+  if (!db.lists) { db.lists = {}; for (const [k, items] of Object.entries(DEFAULT_LISTS)) db.lists[k] = items.map(t => ({ id: uid(), t })); }
+  if (!db.checks || db.checks.date !== today()) db.checks = { date: today(), on: {} };
+  return db.lists;
+}
+function renderCheck() {
+  const L = lists(), m = $("#sub");
+  m.innerHTML = `<p class="muted" style="margin-top:0">Tap to check off. Checks clear by themselves each new day, or hit <b>Start over</b> between heats.</p>
+    ${LIST_NAMES.map(([k, name]) => { const done = L[k].filter(i => db.checks.on[i.id]).length;
+      return `<div class="card"><div class="top"><div class="title">${name}</div><span class="pill ${done === L[k].length && done ? "good" : ""}">${done}/${L[k].length}</span></div>
+      ${L[k].map(i => `<div class="ck ${db.checks.on[i.id] ? "done" : ""}" data-ck="${i.id}"><span class="bx">${db.checks.on[i.id] ? "✓" : ""}</span><span class="tx">${esc(i.t)}</span>${editLists ? `<button class="del" data-del="${k}|${i.id}">✕</button>` : ""}</div>`).join("")}
+      ${editLists ? `<div class="row" style="margin-top:8px"><input id="add-${k}" placeholder="Add an item" style="flex:1;width:auto"><button class="btn sm" data-add="${k}">Add</button></div>` : ""}
+      <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-reset="${k}">↺ Start over</button></div></div>`; }).join("")}
+    <div class="row"><button class="btn ghost" id="ck-edit">${editLists ? "✓ Done editing" : "✎ Edit my lists"}</button>${editLists ? `<button class="btn danger" id="ck-default">Go back to the starter lists</button>` : ""}</div>`;
+  m.querySelectorAll("[data-ck]").forEach(r => r.onclick = e => { if (e.target.closest(".del")) return;
+    const id = r.dataset.ck; db.checks.on[id] = !db.checks.on[id]; save(); renderCheck(); });
+  m.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.del.split("|"); db.lists[k] = db.lists[k].filter(i => i.id !== id); save(); renderCheck(); });
+  m.querySelectorAll("[data-add]").forEach(b => b.onclick = () => { const k = b.dataset.add, v = $("#add-" + k).value.trim(); if (!v) return; db.lists[k].push({ id: uid(), t: v }); save(); renderCheck(); $("#add-" + k).focus(); });
+  m.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => { db.lists[b.dataset.reset].forEach(i => delete db.checks.on[i.id]); save(); renderCheck(); });
+  $("#ck-edit").onclick = () => { editLists = !editLists; renderCheck(); };
+  if ($("#ck-default")) $("#ck-default").onclick = () => { if (confirm("Replace your lists with the starter lists?")) { delete db.lists; save(); renderCheck(); } };
+}
+
+/* ---------- RACE CALENDAR ---------- */
+const evDate = d => new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+const daysTo = d => Math.round((new Date(d + "T12:00") - new Date(today() + "T12:00")) / 864e5);
+function renderCal() {
+  const m = $("#sub"), t0 = today();
+  const up = db.events.filter(e => e.date >= t0).sort((a, b) => a.date.localeCompare(b.date));
+  const past = db.events.filter(e => e.date < t0).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  const card = e => { const tr = trackById(e.trackId), n = daysTo(e.date), saved = db.setups.some(s => s.date === e.date && s.trackId === e.trackId);
+    return `<div class="card tap" data-ev="${e.id}"><div class="top"><div><div class="title">${evDate(e.date)}${e.time ? " · " + esc(e.time) : ""}</div>
+      <div class="sub">${esc(tr ? tr.name : "Track?")}${e.note ? " · " + esc(e.note) : ""}</div></div>
+      <span class="pill ${n === 0 ? "due" : ""}">${n === 0 ? "Today!" : n > 0 ? `in ${n} day${n === 1 ? "" : "s"}` : saved ? "✓ setup saved" : "no setup yet"}</span></div></div>`; };
+  m.innerHTML = `<button class="btn full" id="ev-add">＋ Add a race night</button>
+    <h3>Coming up</h3>${up.length ? up.map(card).join("") : `<div class="empty" style="padding:14px">No races on the calendar yet.</div>`}
+    ${past.length ? `<h3>Past races</h3>${past.map(card).join("")}` : ""}
+    ${up.length ? `<button class="btn ghost full" id="ev-ics" style="margin-top:10px">📲 Put these on my phone's calendar</button>
+      <p class="hint">Makes a calendar file with a reminder the night before each race. Open it and tap Add.</p>` : ""}`;
+  $("#ev-add").onclick = () => eventForm();
+  m.querySelectorAll("[data-ev]").forEach(c => c.onclick = () => eventForm(c.dataset.ev));
+  if ($("#ev-ics")) $("#ev-ics").onclick = () => icsDownload(up);
+}
+function eventForm(id) {
+  if (!db.tracks.length) { toast("Add a track first"); return trackForm(); }
+  const e = id ? db.events.find(x => x.id === id) : { date: "", trackId: db.tracks[0].id, time: "", note: "" };
+  const hasSetup = id && db.setups.some(s => s.date === e.date && s.trackId === e.trackId);
+  sheet(`<h2>${id ? "Race night" : "Add a race night"} <button class="x" data-close>×</button></h2>
+    <div class="g2"><div><label>Date *</label><input id="ev-date" type="date" value="${esc(e.date)}"></div><div><label>Time</label><input id="ev-time" value="${esc(e.time)}" placeholder="e.g. 6:00 PM"></div></div>
+    <label>Track</label><select id="ev-track">${db.tracks.map(t => `<option value="${t.id}" ${t.id === e.trackId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>
+    <label>Note</label><input id="ev-note" value="${esc(e.note)}" placeholder="e.g. Points race #3, double points, practice night">
+    <div class="row" style="margin-top:14px"><button class="btn full" id="ev-save">Save</button></div>
+    ${id ? `<div class="row" style="margin-top:8px">${!hasSetup ? `<button class="btn dark" id="ev-setup">＋ Save a setup for this race</button>` : ""}<button class="btn danger" id="ev-del">Delete</button></div>` : ""}`, () => {
+    $("#ev-save").onclick = () => { const d = $("#ev-date").value; if (!d) return toast("Pick the date");
+      Object.assign(e, { date: d, time: $("#ev-time").value.trim(), trackId: $("#ev-track").value, note: $("#ev-note").value.trim() });
+      if (!id) { e.id = uid(); db.events.push(e); } save(); closeSheet(); render(); toast("Saved ✓"); };
+    if (id) {
+      if ($("#ev-setup")) $("#ev-setup").onclick = () => setupForm(null, { trackId: e.trackId, date: e.date });
+      $("#ev-del").onclick = () => { if (confirm("Delete this race night?")) { db.events = db.events.filter(x => x.id !== id); save(); closeSheet(); render(); } };
+    }
+  });
+}
+function icsDownload(evs) {
+  const z = d => d.replace(/-/g, ""), nxt = d => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + 1); return x.toISOString().slice(0, 10); };
+  const escI = s => String(s || "").replace(/[\\;,]/g, m => "\\" + m).replace(/\n/g, "\\n");
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Clay Lap//EN"];
+  for (const e of evs) { const tr = trackById(e.trackId);
+    L.push("BEGIN:VEVENT", `UID:${e.id}@claylap`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, `DTSTART;VALUE=DATE:${z(e.date)}`, `DTEND;VALUE=DATE:${z(nxt(e.date))}`,
+      `SUMMARY:${escI("Race night" + (tr ? " - " + tr.name : ""))}`, `DESCRIPTION:${escI([e.time && "Time: " + e.time, e.note].filter(Boolean).join("\n"))}`,
+      "BEGIN:VALARM", "TRIGGER:-PT12H", "ACTION:DISPLAY", "DESCRIPTION:Race tomorrow. Check your Clay Lap packing list.", "END:VALARM", "END:VEVENT"); }
+  L.push("END:VCALENDAR");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/calendar" })); a.download = "clay-lap-races.ics";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function raceBanner() {
+  const t0 = today(), nx = db.events.filter(e => e.date >= t0).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const missed = db.events.filter(e => e.date < t0 && daysTo(e.date) >= -3 && !db.setups.some(s => s.date === e.date && s.trackId === e.trackId)).sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (nx && daysTo(nx.date) === 0) { const tr = trackById(nx.trackId);
+    return `<div class="banner">🏁 <b>Race day!</b> ${esc(tr ? tr.name : "")}${nx.time ? " · " + esc(nx.time) : ""}<div class="row" style="margin-top:8px"><button class="btn sm" data-bn="check">✅ Checklist</button><button class="btn sm ghost" data-bn="new:${nx.trackId}">＋ Setup for tonight</button></div></div>`; }
+  if (missed) { const tr = trackById(missed.trackId);
+    return `<div class="banner">How'd it go at <b>${esc(tr ? tr.name : "the track")}</b> on ${evDate(missed.date)}? <div class="row" style="margin-top:8px"><button class="btn sm" data-bn="new:${missed.trackId}:${missed.date}">＋ Save that setup</button></div></div>`; }
+  if (nx && daysTo(nx.date) <= 7) { const tr = trackById(nx.trackId), n = daysTo(nx.date);
+    return `<div class="banner">📅 Next race: <b>${evDate(nx.date)}</b> at ${esc(tr ? tr.name : "")} (${n === 1 ? "tomorrow" : "in " + n + " days"}) <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-bn="check">🧳 Packing list</button></div></div>`; }
+  return "";
+}
+function bannerWire() {
+  document.querySelectorAll("[data-bn]").forEach(b => b.onclick = () => { const [a, tid, d] = b.dataset.bn.split(":");
+    if (a === "check") { raceView = "check"; go("race"); } else setupForm(null, { trackId: tid, date: d || today() }); });
+}
+
+/* ---------- QUICK FIXES (free short version; full charts are in the Setup Guide) ---------- */
+const FIXES = {
+  "tight-in": ["Tight going in", ["More rear stagger (about 1/4″)", "More nose weight", "A little more left front camber"]],
+  "tight-mid": ["Tight in the middle", ["Rear stagger", "Left-side %", "Rear track width"]],
+  "tight-out": ["Tight coming off", ["More rear stagger", "Less right front camber or less left front camber", "A harder left rear tire"]],
+  "loose-in": ["Loose going in", ["Less rear stagger", "Less nose weight", "Less left front camber", "Or the driver is braking or lifting too hard"]],
+  "loose-mid": ["Loose in the middle", ["Too much stagger", "Or too much left-side %"]],
+  "loose-out": ["Loose coming off", ["Less rear stagger", "More left-side weight", "A taller gear so the tires don't spin"]],
+  "bite": ["Won't hook up off the corner", ["Lower rear pressures for a bigger footprint", "More rear grip: seat back a touch, softer axle or longer hubs", "A taller gear (lower ratio) so the tires aren't spinning", "Worn-out tires or the wrong prep for a dry track"]]
+};
+let fixPick = "";
+function renderFix() {
+  const m = $("#sub");
+  const btn = (k, l) => `<button type="button" data-fx="${k}" class="${fixPick === k ? "on" : ""}">${l}</button>`;
+  const f = FIXES[fixPick];
+  m.innerHTML = `<h2 style="margin-top:0">What's the kart doing?</h2>
+    <p class="muted">First figure out <b>where</b> in the corner it happens. Watch from turns 3 and 4: is the front sliding up the track (tight), or is the rear coming around (loose)?</p>
+    <label>Tight (pushing, won't turn)</label><div class="seg">${btn("tight-in", "Going in")}${btn("tight-mid", "Middle")}${btn("tight-out", "Coming off")}</div>
+    <label>Loose (rear steps out)</label><div class="seg">${btn("loose-in", "Going in")}${btn("loose-mid", "Middle")}${btn("loose-out", "Coming off")}</div>
+    <div class="seg" style="margin-top:10px">${btn("bite", "Won't hook up off the corner")}</div>
+    ${f ? `<div class="card fixbox" style="margin-top:14px;border-left:5px solid var(--clay)"><div class="title">${f[0]}: look at these first</div><ol style="margin:8px 0 0;padding-left:20px">${f[1].map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
+    <div class="note"><b>The golden rules:</b> make <b>one change at a time</b>, in small steps, then go run it. Save a setup each time so you know what worked.</div>
+    <div class="card" style="background:var(--ink);color:#fff;border:0"><div class="title" style="color:var(--clay-light)">📘 Want the full fix charts?</div>
+      <p style="color:#e3d6c8;margin:6px 0 10px">The <b>Clay Lap Dirt Kart Setup Guide</b> has the complete tight and loose charts in order, why each change works, what drivers say vs. what it means, and baseline setups for every class.</p>
+      <a class="btn sm" href="../#guides">See the Setup Guide</a></div>
+    <p class="hint">Every track is different. These are places to start, not sure fixes.</p>`;
+  m.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => { fixPick = fixPick === b.dataset.fx ? "" : b.dataset.fx; renderFix(); });
+}
+
+/* ---------- RACING COSTS ---------- */
+const COST_CATS = ["Entry fees & pit passes", "Tires", "Parts", "Engine", "Fuel & oil", "Travel", "Safety gear", "Memberships", "Other"];
+let costYear = "";
+const money = n => { const r = Math.round(n * 100) / 100, d = r % 1 ? 2 : 0; return (r < 0 ? "-$" : "$") + Math.abs(r).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }); };
+function renderCosts() {
+  const m = $("#sub");
+  const years = [...new Set([today().slice(0, 4), ...db.costs.map(c => c.date.slice(0, 4))])].sort().reverse();
+  if (!years.includes(costYear)) costYear = years[0];
+  const yr = db.costs.filter(c => c.date.startsWith(costYear)).sort((a, b) => b.date.localeCompare(a.date));
+  const spent = yr.filter(c => c.type !== "win"), won = yr.filter(c => c.type === "win");
+  const tot = a => a.reduce((x, c) => x + (+c.amount || 0), 0);
+  const byCat = COST_CATS.map(c => [c, tot(spent.filter(x => x.cat === c))]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const max = byCat.length ? byCat[0][1] : 1;
+  const byKart = db.karts.map(k => [kartName(k), tot(spent.filter(x => x.kartId === k.id))]).filter(x => x[1] > 0);
+  const nights = new Set(db.setups.filter(s => (s.date || "").startsWith(costYear)).map(s => s.date)).size;
+  m.innerHTML = `<button class="btn full" id="co-add">＋ Add a cost</button>
+    <div class="row" style="margin-top:8px"><button class="btn sm ghost" id="co-win">🏆 Add winnings / prize money</button></div>
+    ${years.length > 1 ? `<div class="chips" style="margin-top:10px">${years.map(y => `<button data-y="${y}" class="${y === costYear ? "on" : ""}">${y}</button>`).join("")}</div>` : ""}
+    <div class="calc-out" style="margin-top:10px">${costYear} spent so far: <b>${money(tot(spent))}</b>
+      ${won.length ? `<div style="margin-top:4px">Winnings: <b>${money(tot(won))}</b> · Real cost: <b>${money(tot(spent) - tot(won))}</b></div>` : ""}
+      ${nights && spent.length ? `<div class="hint" style="color:#d8cabb">About ${money(tot(spent) / nights)} per race night (${nights} night${nights === 1 ? "" : "s"} with a saved setup)</div>` : ""}</div>
+    ${byCat.length ? `<h3>Where it went</h3>${byCat.map(([c, v]) => `<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(c)}</span><b>${money(v)}</b></div><div class="bar" style="width:${Math.max(3, v / max * 100)}%"></div></div>`).join("")}` : ""}
+    ${byKart.length > 1 ? `<h3>By kart</h3>${byKart.map(([n, v]) => `<div class="mrow"><span>${esc(n)}</span><b>${money(v)}</b></div>`).join("")}` : ""}
+    <h3>Every entry</h3>
+    ${yr.length ? yr.map(c => { const k = kartById(c.kartId);
+      return `<div class="mrow" data-co="${c.id}" style="cursor:pointer"><div><div class="nm">${esc(c.note || c.cat || "Winnings")}</div><div class="sub muted">${fmtDate(c.date)}${c.type === "win" ? " · winnings" : " · " + esc(c.cat)}${k ? " · " + esc(kartName(k)) : ""}</div></div>
+      <b style="color:${c.type === "win" ? "var(--good)" : "inherit"}">${c.type === "win" ? "+" : ""}${money(+c.amount || 0)}</b></div>`; }).join("")
+      : `<div class="empty" style="padding:14px">Nothing logged for ${costYear} yet.</div>`}
+    <p class="hint">Only on this phone, just for you.</p>`;
+  $("#co-add").onclick = () => costForm(null, "cost"); $("#co-win").onclick = () => costForm(null, "win");
+  m.querySelectorAll("[data-y]").forEach(b => b.onclick = () => { costYear = b.dataset.y; renderCosts(); });
+  m.querySelectorAll("[data-co]").forEach(r => r.onclick = () => costForm(r.dataset.co));
+}
+function costForm(id, type) {
+  const c = id ? db.costs.find(x => x.id === id) : { date: today(), amount: "", cat: COST_CATS[0], kartId: db.karts.length === 1 ? db.karts[0].id : "", note: "", type };
+  const win = c.type === "win";
+  sheet(`<h2>${id ? "Edit" : "Add"} ${win ? "winnings" : "a cost"} <button class="x" data-close>×</button></h2>
+    <div class="g2"><div><label>Amount ($) *</label><input id="co-amt" inputmode="decimal" value="${esc(c.amount)}" placeholder="0.00"></div><div><label>Date</label><input id="co-date" type="date" value="${esc(c.date)}"></div></div>
+    ${win ? "" : `<label>What for</label><select id="co-cat">${COST_CATS.map(x => `<option ${x === c.cat ? "selected" : ""}>${x}</option>`).join("")}</select>`}
+    <label>Kart</label><select id="co-kart"><option value="">All / not one kart</option>${db.karts.map(k => `<option value="${k.id}" ${k.id === c.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("")}</select>
+    <label>Note</label><input id="co-note" value="${esc(c.note)}" placeholder="${win ? "e.g. Feature win, Camden" : "e.g. 2 right-side tires"}">
+    <div class="row" style="margin-top:14px"><button class="btn full" id="co-save">Save</button></div>
+    ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="co-del">Delete</button></div>` : ""}`, () => {
+    $("#co-save").onclick = () => { const a = num($("#co-amt").value.replace(/[$,]/g, "")); if (a == null || a < 0) return toast("Type the amount");
+      Object.assign(c, { amount: a, date: $("#co-date").value || today(), cat: win ? "" : $("#co-cat").value, kartId: $("#co-kart").value, note: $("#co-note").value.trim() });
+      if (!id) { c.id = uid(); db.costs.push(c); } costYear = c.date.slice(0, 4); save(); closeSheet(); render(); toast("Saved ✓"); };
+    if (id) $("#co-del").onclick = () => { if (confirm("Delete this entry?")) { db.costs = db.costs.filter(x => x.id !== id); save(); closeSheet(); render(); } };
+  });
+}
+
 /* ---------- MAINTENANCE (per kart, counted in race nights) ---------- */
 // Starting points only; every racer sets their own.
 const DEFAULT_MAINT = [["Oil change", 1], ["Air filter clean", 1], ["Chain clean & lube", 1], ["Clutch clean & check", 3], ["Valve lash check", 3], ["Spark plug", 5]];
@@ -790,14 +1039,13 @@ const fmtLap = ms => { if (ms == null) return "–"; const s = ms / 1000; return
 let raf = 0, wake = null;
 async function holdWake() { try { if ("wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null); } } catch (e) {} }
 function releaseWake() { cancelAnimationFrame(raf); if (wake) { wake.release().catch(() => {}); wake = null; } }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && tab === "timer" && T.running) holdWake(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && tab === "race" && raceView === "timer" && T.running) holdWake(); });
 function bestFromRuns(kartId, trackId, date) {
   const laps = db.runs.filter(r => r.kartId === kartId && r.trackId === trackId && r.date === date).flatMap(r => r.laps);
   return laps.length ? fmtLap(Math.min(...laps)) : "";
 }
 function renderTimer() {
-  $("#hdr-sub").textContent = "Lap Timer";
-  const m = $("#main");
+  const m = $("#sub");
   if (db.karts.length && !kartById(T.kartId)) T.kartId = db.karts[0].id;
   if (db.tracks.length && !trackById(T.trackId)) T.trackId = db.tracks[0].id;
   const best = T.laps.length ? Math.min(...T.laps) : null;
@@ -980,10 +1228,9 @@ function renderRules() {
 }
 
 /* ---------- TOOLS ---------- */
-function renderTools() {
-  $("#hdr-sub").textContent = "Tools";
-  const m = $("#main");
-  m.innerHTML = `<h2>Pit tools</h2>
+function renderCalc() {
+  const m = $("#sub");
+  m.innerHTML = `
   <div class="card"><div class="title">⚙️ Gear ratio</div>
     <div class="g2"><div><label>Clutch teeth</label><input id="g-c" inputmode="numeric" placeholder="10"></div><div><label>Axle teeth</label><input id="g-a" inputmode="numeric" placeholder="68"></div></div>
     <div id="g-out"></div></div>
@@ -1037,7 +1284,7 @@ function renderMore() {
   m.innerHTML = `<h2>Your data</h2>
   <div class="card"><div class="title">🔒 It all stays on this phone</div>
     <p class="muted">No sign-up and your setups are never sent anywhere. (The weather button only sends your track's location to a free weather service, Open-Meteo.) If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
-    <p class="muted">You have <b>${db.karts.length}</b> kart${db.karts.length === 1 ? "" : "s"}, <b>${db.tracks.length}</b> track${db.tracks.length === 1 ? "" : "s"} and <b>${db.setups.length}</b> setup${db.setups.length === 1 ? "" : "s"}. Last backup: <b>${last}</b>.</p>
+    <p class="muted">You have <b>${db.karts.length}</b> kart${db.karts.length === 1 ? "" : "s"}, <b>${db.tracks.length}</b> track${db.tracks.length === 1 ? "" : "s"} and <b>${db.setups.length}</b> setup${db.setups.length === 1 ? "" : "s"}${db.setups.some(x => (x.photos || []).length) ? " (photos go in the backup too)" : ""}. Last backup: <b>${last}</b>.</p>
     <div class="row"><button class="btn" id="bk">⬇️ Save a backup file</button><button class="btn ghost" id="rs">⬆️ Restore from backup</button></div>
     <input type="file" id="rs-file" accept=".json,application/json" hidden></div>
   <div class="card"><div class="title">📲 Put it on your home screen</div>
@@ -1061,9 +1308,11 @@ function renderMore() {
     ["I got a new phone. How do I keep my setups?", "Tap Save a backup file above on your old phone, send that file to your new phone, then tap Restore from backup."]]
     .map(([q, a]) => `<details class="rule"><summary><span>${esc(q)}</span></summary><div class="body">${esc(a)}</div></details>`).join("")}
   <p class="muted" style="text-align:center;margin-top:20px">Clay Lap · Setup guides &amp; race-day tools for dirt oval karts<br><a href="../">claylap home</a></p>`;
-  $("#bk").onclick = () => {
+  $("#bk").onclick = async () => {
     db.backedUp = new Date().toISOString(); save();
-    const blob = new Blob([JSON.stringify(db, null, 1)], { type: "application/json" });
+    const photos = {};
+    for (const pid of db.setups.flatMap(x => x.photos || [])) { const b = await photoGet(pid).catch(() => null); if (b) photos[pid] = await blobToURL(b); }
+    const blob = new Blob([JSON.stringify({ ...db, photos })], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `clay-lap-backup-${today()}.json`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast("Backup saved ✓"); renderMore();
@@ -1072,13 +1321,16 @@ function renderMore() {
   $("#rs-file").onchange = e => {
     const file = e.target.files[0]; if (!file) return;
     const r = new FileReader();
-    r.onload = () => {
+    r.onload = async () => {
       try {
         const d = JSON.parse(r.result);
         if (!d || !Array.isArray(d.karts) || !Array.isArray(d.tracks) || !Array.isArray(d.setups)) throw 0;
         if (!confirm(`Replace what's on this phone with the backup (${d.karts.length} karts, ${d.tracks.length} tracks, ${d.setups.length} setups)?`)) return;
-        if (!Array.isArray(d.runs)) d.runs = []; if (!Array.isArray(d.tires)) d.tires = [];
-        db = d; save(); toast("Restored ✓"); renderMore();
+        for (const k of ["runs", "tires", "costs", "events"]) if (!Array.isArray(d[k])) d[k] = [];
+        const photos = d.photos || {}; delete d.photos;
+        db = d; save();
+        for (const [pid, url] of Object.entries(photos)) { try { await photoPut(pid, await (await fetch(url)).blob()); } catch (e) {} }
+        toast("Restored ✓"); renderMore();
       } catch (err) { alert("That file isn't a Clay Lap backup."); }
     };
     r.readAsText(file);
