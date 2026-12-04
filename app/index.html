@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clay Lap — Pit Notebook</title>
+<meta name="description" content="Save your dirt kart setups by kart and by track. Works at the track with no signal.">
+<meta name="theme-color" content="#1d1a17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clay Lap">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{--clay:#c8632b;--clay-dark:#9c4718;--clay-light:#f0a46f;--clay-pale:#fbeadd;--ink:#1d1a17;--ink2:#2b2622;
+    --cream:#f7efe4;--sand:#eadbc6;--muted:#6e6258;--good:#2f7d32;--bad:#b3261e;--white:#fff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--cream);color:#2a2420;font-size:16px;line-height:1.4}
+  header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+  header svg{width:30px;height:30px;flex:none}
+  header h1{font-size:1.1rem;margin:0;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+  header small{display:block;font-weight:600;letter-spacing:0;text-transform:none;color:#d8cabb;font-size:.75rem}
+  main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+  nav.tabs button{flex:1;background:none;border:0;color:#bfb1a3;padding:9px 2px 8px;font:700 .72rem inherit;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+  nav.tabs button .ic{font-size:1.25rem;line-height:1}
+  nav.tabs button.on{color:var(--clay-light)}
+  h2{font-size:1.25rem;font-weight:900;text-transform:uppercase;margin:4px 0 10px;color:var(--ink)}
+  h3{font-size:1rem;margin:16px 0 6px;color:var(--ink)}
+  .muted{color:var(--muted);font-size:.9rem}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font:800 1rem inherit;cursor:pointer;background:var(--clay);color:#fff}
+  .btn:active{transform:scale(.98)}
+  .btn.full{width:100%}
+  .btn.ghost{background:var(--white);color:var(--ink);border:1.5px solid var(--sand)}
+  .btn.dark{background:var(--ink)}
+  .btn.danger{background:var(--white);color:var(--bad);border:1.5px solid #f0c9c6}
+  .btn.sm{padding:8px 12px;font-size:.88rem;border-radius:10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .card{background:var(--white);border:1px solid var(--sand);border-radius:14px;padding:14px;margin-bottom:10px}
+  .card.tap{cursor:pointer}
+  .card.tap:active{background:#fdf8f2}
+  .card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .card .title{font-weight:800}
+  .card .sub{color:var(--muted);font-size:.86rem}
+  .pill{display:inline-block;font-size:.75rem;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--sand);color:var(--ink);white-space:nowrap}
+  .pill.good{background:#e3f1e3;color:var(--good)} .pill.tight{background:#e5ecf8;color:#2a4d8f} .pill.loose{background:#fbe4e1;color:var(--bad)}
+  .stars{color:var(--clay);letter-spacing:1px;white-space:nowrap}
+  .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+  .kv div{background:var(--cream);border-radius:8px;padding:6px 6px;text-align:center}
+  .kv b{display:block;font-size:.98rem}
+  .kv span{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+  .chips button{flex:none;border:1.5px solid var(--sand);background:var(--white);border-radius:999px;padding:7px 12px;font:700 .85rem inherit;color:var(--ink);cursor:pointer}
+  .chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .empty{text-align:center;padding:30px 14px;color:var(--muted)}
+  .empty .big{font-size:2.4rem}
+  /* forms */
+  .sheet-bg{position:fixed;inset:0;background:rgba(20,16,12,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--cream);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+  .sheet h2{display:flex;justify-content:space-between;align-items:center}
+  .x{background:none;border:0;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--muted)}
+  label{display:block;font-weight:700;font-size:.85rem;margin:10px 0 4px;color:var(--ink)}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1.5px solid var(--sand);border-radius:10px;background:var(--white);color:#2a2420}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--clay)}
+  textarea{min-height:70px;resize:vertical}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .g4 label,.g2 label{margin-top:6px}
+  fieldset{border:1px solid var(--sand);border-radius:12px;padding:6px 12px 12px;margin:12px 0 0;background:#fffaf4}
+  legend{font-weight:900;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--clay-dark);padding:0 6px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:70px;border:1.5px solid var(--sand);background:var(--white);border-radius:10px;padding:9px 6px;font:700 .85rem inherit;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:var(--clay);border-color:var(--clay);color:#fff}
+  .starpick button{font-size:1.6rem;background:none;border:0;color:var(--sand);cursor:pointer;padding:0 3px}
+  .starpick button.on{color:var(--clay)}
+  .hint{font-size:.78rem;color:var(--muted);margin-top:3px}
+  .calc-out{background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;margin-top:10px}
+  .calc-out b{color:var(--clay-light);font-size:1.3rem}
+  .note{background:var(--clay-pale);border-left:4px solid var(--clay);border-radius:8px;padding:10px 12px;font-size:.9rem;margin:10px 0}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:.92rem}
+  .detail-grid div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--sand);padding:4px 0}
+  .detail-grid span{color:var(--muted)}
+  .toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;z-index:30;font-size:.9rem}
+  table.mini{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
+  table.mini td,table.mini th{padding:6px;border-bottom:1px solid var(--sand);text-align:center}
+  table.mini th{background:var(--ink);color:#fff}
+  table.mini tr.me td{background:var(--clay-pale);font-weight:800}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2b2622"/><ellipse cx="32" cy="32" rx="22" ry="14" fill="none" stroke="#c8632b" stroke-width="7"/><circle cx="50" cy="26" r="4" fill="#f7efe4"/></svg>
+  <h1>Clay Lap<small id="hdr-sub">Pit Notebook</small></h1>
+</header>
+<main id="main"></main>
+<nav class="tabs" id="tabs">
+  <button data-tab="setups"><span class="ic">📋</span>Setups</button>
+  <button data-tab="tracks"><span class="ic">🏁</span>Tracks</button>
+  <button data-tab="karts"><span class="ic">🏎️</span>Karts</button>
+  <button data-tab="tools"><span class="ic">🧮</span>Tools</button>
+  <button data-tab="more"><span class="ic">⚙️</span>More</button>
+</nav>
+
+<script>
+"use strict";
+/* ---------- data ---------- */
+const KEY = "claylap_v1";
+const empty = () => ({ v: 1, karts: [], tracks: [], setups: [] });
+let db;
+try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
+for (const k of ["karts", "tracks", "setups"]) if (!Array.isArray(db[k])) db[k] = [];
+const save = () => { db.saved = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(db)); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = s => document.querySelector(s);
+const kartById = id => db.karts.find(k => k.id === id);
+const trackById = id => db.tracks.find(t => t.id === id);
+const num = v => (v === "" || v == null || isNaN(+v)) ? null : +v;
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const fmtDate = d => d ? new Date(d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+
+/* 2027 AKRA 4-Cycle minimum weights (driver + kart). Tracks can differ. */
+const CLASSES = [
+  ["Kid Kart (Comer 50cc)", null],
+  ["Box Stock Junior Amateur", 230], ["Red Plate Champ", 275],
+  ["Box Stock Junior 1", 265], ["Green Plate Junior 1 Champ", 300],
+  ["Box Stock Junior 2", 290], ["Purple Plate Junior 2 Champ", 325],
+  ["Box Stock Junior 3", 320], ["Blue Plate Junior 3 Champ", 350],
+  ["Box Stock Lite", 330], ["Box Stock Medium", 350], ["Box Stock Heavy", 375], ["Box Stock Super Heavy", 425],
+  ["Box Stock Senior (35+)", 375], ["Box Stock Amateur (15-17)", 375],
+  ["Pro Box Stock Lite", 330], ["Pro Box Stock Medium", 350], ["Pro Box Stock Heavy", 375], ["Pro Box Stock Super Heavy", 400],
+  ["Box Stock Sr Champ", 400], ["Amateur Non-Pro Champ", 400],
+  ["Stock Appearing 6.5 Heavy (methanol)", 375], ["Builders Prepared / Limited Modified", null],
+  ["Predator / 212 (track rules)", null], ["Briggs (Animal / Raptor / 206)", null], ["Other", null]
+];
+const CONDS = ["Heavy tacky", "Tacky", "Drying", "Dry slick", "Dusty", "Rubbered up", "Wet / muddy"];
+const SESSIONS = ["Practice", "Hot laps", "Heat", "Feature", "Other"];
+const HANDLING = [["good", "👍 Good"], ["tight", "Tight / push"], ["loose", "Loose"]];
+
+/* ---------- ui helpers ---------- */
+let tab = "setups", filt = { kart: "", track: "" };
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
+function sheet(html, onMount) {
+  closeSheet();
+  const bg = document.createElement("div"); bg.className = "sheet-bg"; bg.id = "sheet";
+  bg.innerHTML = `<div class="sheet">${html}</div>`;
+  bg.addEventListener("click", e => { if (e.target === bg) closeSheet(); });
+  document.body.appendChild(bg); document.body.style.overflow = "hidden";
+  bg.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheet);
+  onMount && onMount(bg);
+}
+function closeSheet() { const s = $("#sheet"); if (s) s.remove(); document.body.style.overflow = ""; }
+function segInit(root) {
+  root.querySelectorAll(".seg").forEach(seg => seg.querySelectorAll("button").forEach(b => b.onclick = () => {
+    seg.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); seg.dataset.val = b.dataset.v;
+  }));
+  root.querySelectorAll(".starpick").forEach(sp => sp.querySelectorAll("button").forEach(b => b.onclick = () => {
+    sp.dataset.val = b.dataset.v; sp.querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.v <= +b.dataset.v));
+  }));
+}
+const segHTML = (name, opts, val) => `<div class="seg" data-name="${name}" data-val="${esc(val ?? "")}">${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}" class="${v === val ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`;
+const starHTML = val => `<div class="starpick" data-name="rating" data-val="${val || 0}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-v="${i}" class="${i <= (val || 0) ? "on" : ""}">★</button>`).join("")}</div>`;
+const stars = n => n ? "★".repeat(n) + "☆".repeat(5 - n) : "";
+const ratio = (c, a) => (num(c) && num(a)) ? (a / c).toFixed(2) : "";
+function handPill(h) { const m = { good: ["good", "Good"], tight: ["tight", "Tight"], loose: ["loose", "Loose"] }[h]; return m ? `<span class="pill ${m[0]}">${m[1]}</span>` : ""; }
+
+/* ---------- tabs ---------- */
+function go(t) { tab = t; document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); render(); window.scrollTo(0, 0); }
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.tab));
+function render() { ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, tools: renderTools, more: renderMore })[tab](); }
+
+/* ---------- SETUPS ---------- */
+function setupCard(s) {
+  const k = kartById(s.kartId), t = trackById(s.trackId);
+  const r = ratio(s.clutch, s.axle);
+  return `<div class="card tap" data-setup="${s.id}">
+    <div class="top"><div><div class="title">${esc(t ? t.name : "Unknown track")}</div>
+      <div class="sub">${esc(k ? kartName(k) : "Unknown kart")} · ${fmtDate(s.date)}${s.session ? " · " + esc(s.session) : ""}</div></div>
+      <div style="text-align:right">${s.rating ? `<div class="stars">${stars(s.rating)}</div>` : ""}${handPill(s.handling)}</div></div>
+    <div class="kv">
+      <div><b>${s.rStag ? esc(s.rStag) + "″" : "–"}</b><span>Stagger</span></div>
+      <div><b>${(s.pLF ?? "") !== "" || (s.pRF ?? "") !== "" ? `${esc(s.pLF ?? "–")}/${esc(s.pRF ?? "–")}` : "–"}</b><span>Front psi</span></div>
+      <div><b>${(s.pLR ?? "") !== "" || (s.pRR ?? "") !== "" ? `${esc(s.pLR ?? "–")}/${esc(s.pRR ?? "–")}` : "–"}</b><span>Rear psi</span></div>
+      <div><b>${r ? esc(s.clutch) + "/" + esc(s.axle) : "–"}</b><span>${r ? "Gear " + r : "Gear"}</span></div>
+    </div>
+    ${s.cond ? `<div class="sub" style="margin-top:8px">Track: ${esc(s.cond)}</div>` : ""}
+  </div>`;
+}
+function kartName(k) { return (k.number ? "#" + k.number + " " : "") + (k.name || "Kart"); }
+function renderSetups() {
+  $("#hdr-sub").textContent = "Pit Notebook";
+  const m = $("#main");
+  if (!db.karts.length || !db.tracks.length) {
+    m.innerHTML = `<h2>Welcome to Clay Lap</h2>
+      <p>Save every setup you run, by kart and by track, so next time you show up you know exactly where to start.</p>
+      <div class="card"><div class="title">${db.karts.length ? "✅" : "1."} Add your kart</div><p class="muted">Class, chassis, engine and tires.</p>
+        <button class="btn sm" id="w-kart">${db.karts.length ? "Add another kart" : "＋ Add kart"}</button></div>
+      <div class="card"><div class="title">${db.tracks.length ? "✅" : "2."} Add a track you race</div><p class="muted">What works at one track won't work at another, so every setup is saved to a track.</p>
+        <button class="btn sm" id="w-track">＋ Add track</button></div>
+      <div class="card"><div class="title">3. Save your first setup</div><p class="muted">Stagger, pressures, gear, weights, how it handled.</p></div>
+      <p class="muted">🔒 Everything stays on this phone. No sign-up. Works with no signal at the track.</p>`;
+    $("#w-kart").onclick = () => kartForm();
+    $("#w-track").onclick = () => trackForm();
+    return;
+  }
+  let list = db.setups.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0));
+  if (filt.kart) list = list.filter(s => s.kartId === filt.kart);
+  if (filt.track) list = list.filter(s => s.trackId === filt.track);
+  m.innerHTML = `<button class="btn full" id="new-setup">＋ New setup</button>
+    <h3>Kart</h3><div class="chips" id="fk"><button data-v="" class="${!filt.kart ? "on" : ""}">All</button>${db.karts.map(k => `<button data-v="${k.id}" class="${filt.kart === k.id ? "on" : ""}">${esc(kartName(k))}</button>`).join("")}</div>
+    <h3 style="margin-top:4px">Track</h3><div class="chips" id="ft"><button data-v="" class="${!filt.track ? "on" : ""}">All</button>${db.tracks.map(t => `<button data-v="${t.id}" class="${filt.track === t.id ? "on" : ""}">${esc(t.name)}</button>`).join("")}</div>
+    <div id="list">${list.length ? list.map(setupCard).join("") : `<div class="empty"><div class="big">📋</div>No setups saved${filt.kart || filt.track ? " for this filter" : " yet"}.<br>Tap <b>New setup</b> after your next session.</div>`}</div>`;
+  $("#new-setup").onclick = () => setupForm(null, { kartId: filt.kart, trackId: filt.track });
+  $("#fk").querySelectorAll("button").forEach(b => b.onclick = () => { filt.kart = b.dataset.v; render(); });
+  $("#ft").querySelectorAll("button").forEach(b => b.onclick = () => { filt.track = b.dataset.v; render(); });
+  m.querySelectorAll("[data-setup]").forEach(c => c.onclick = () => setupDetail(c.dataset.setup));
+}
+function lastSetup(kartId, trackId) {
+  return db.setups.filter(s => s.kartId === kartId && (!trackId || s.trackId === trackId))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0))[0];
+}
+const SETUP_FIELDS = ["rStag", "fStag", "pLF", "pRF", "pLR", "pRR", "hLF", "hRF", "hLR", "hRR", "clutch", "axle",
+  "wLF", "wRF", "wLR", "wRR", "seat", "caster", "camber", "toe", "rearWidth", "axleHubs", "tireCompound", "prep", "finish", "bestLap", "notes"];
+function setupForm(id, preset = {}) {
+  if (!db.karts.length) { toast("Add a kart first"); return kartForm(); }
+  if (!db.tracks.length) { toast("Add a track first"); return trackForm(); }
+  const ex = id ? db.setups.find(s => s.id === id) : null;
+  let s = ex ? { ...ex } : { date: today(), session: "", kartId: preset.kartId || db.karts[0].id, trackId: preset.trackId || db.tracks[0].id };
+  const copyFrom = !ex && lastSetup(s.kartId, s.trackId);
+  const f = (n, l, ph = "", type = "text", mode = "decimal") => `<div><label for="f-${n}">${l}</label><input id="f-${n}" name="${n}" type="${type}" inputmode="${mode}" placeholder="${esc(ph)}" value="${esc(s[n] ?? "")}"></div>`;
+  sheet(`<h2>${ex ? "Edit setup" : "New setup"} <button class="x" data-close>×</button></h2>
+    <div class="g2"><div><label>Kart</label><select id="f-kartId">${db.karts.map(k => `<option value="${k.id}" ${k.id === s.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("")}</select></div>
+    <div><label>Track</label><select id="f-trackId">${db.tracks.map(t => `<option value="${t.id}" ${t.id === s.trackId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div></div>
+    <div id="copy-row">${copyFrom ? `<div class="note">You've raced this kart here before. <button type="button" class="btn sm dark" id="copy-last">Start from last time (${fmtDate(copyFrom.date)})</button></div>` : ""}</div>
+    <div class="g2"><div><label>Date</label><input id="f-date" type="date" value="${esc(s.date || today())}"></div>
+    <div><label>Session</label><select id="f-session"><option value="">—</option>${SESSIONS.map(x => `<option ${x === s.session ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+    <label>Track condition</label><select id="f-cond"><option value="">—</option>${CONDS.map(x => `<option ${x === s.cond ? "selected" : ""}>${x}</option>`).join("")}</select>
+    <fieldset><legend>Stagger (inches)</legend><div class="g2">${f("rStag", "Rear", "e.g. 1.25")}${f("fStag", "Front", "e.g. 1.5")}</div>
+      <div class="hint">Right-side tire minus left-side tire, measured around.</div></fieldset>
+    <fieldset><legend>Tire pressure (psi)</legend><label style="margin-top:4px">Cold (before)</label>
+      <div class="g4">${f("pLF", "LF")}${f("pRF", "RF")}${f("pLR", "LR")}${f("pRR", "RR")}</div>
+      <label>Hot (right after)</label><div class="g4">${f("hLF", "LF")}${f("hRF", "RF")}${f("hLR", "LR")}${f("hRR", "RR")}</div>
+      <div class="g2">${f("tireCompound", "Tire / compound", "e.g. Burris SS-33A", "text", "text")}${f("prep", "Tire prep", "", "text", "text")}</div></fieldset>
+    <fieldset><legend>Gear</legend><div class="g2">${f("clutch", "Clutch teeth", "e.g. 10", "text", "numeric")}${f("axle", "Axle teeth", "e.g. 68", "text", "numeric")}</div>
+      <div class="hint" id="gear-out"></div></fieldset>
+    <fieldset><legend>Scales (lbs, with driver)</legend><div class="g4">${f("wLF", "LF")}${f("wRF", "RF")}${f("wLR", "LR")}${f("wRR", "RR")}</div>
+      <div class="hint" id="scale-out">Enter all four corners to see left, nose and cross %.</div></fieldset>
+    <fieldset><legend>Chassis</legend><div class="g2">${f("seat", "Seat position", "", "text", "text")}${f("rearWidth", "Rear track width", "", "text", "text")}
+      ${f("caster", "Caster", "", "text", "text")}${f("camber", "Camber", "", "text", "text")}${f("toe", "Toe", "", "text", "text")}${f("axleHubs", "Axle / hubs", "", "text", "text")}</div></fieldset>
+    <fieldset><legend>How did it go?</legend><label style="margin-top:4px">Handling</label>${segHTML("handling", HANDLING, s.handling)}
+      <label>How well did this setup work?</label>${starHTML(s.rating)}
+      <div class="g2">${f("finish", "Finish", "e.g. 2nd", "text", "text")}${f("bestLap", "Best lap", "e.g. 14.38", "text", "decimal")}</div>
+      <label for="f-notes">Notes</label><textarea id="f-notes" placeholder="What did the kart do? What would you change next time?">${esc(s.notes || "")}</textarea></fieldset>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="save-setup">Save setup</button></div>`, root => {
+    segInit(root);
+    const upd = () => {
+      const g = ratio($("#f-clutch").value, $("#f-axle").value);
+      $("#gear-out").textContent = g ? `Gear ratio: ${g}` : "Gear ratio = axle teeth ÷ clutch teeth.";
+      const w = ["wLF", "wRF", "wLR", "wRR"].map(n => num($("#f-" + n).value));
+      $("#scale-out").textContent = w.every(x => x != null && x >= 0) && w.reduce((a, b) => a + b, 0) > 0 ? scaleText(...w) : "Enter all four corners to see left, nose and cross %.";
+    };
+    root.querySelectorAll("input").forEach(i => i.addEventListener("input", upd)); upd();
+    const copyBtn = () => { const b = $("#copy-last"); if (b) b.onclick = () => {
+      const src = lastSetup($("#f-kartId").value, $("#f-trackId").value); if (!src) return;
+      SETUP_FIELDS.filter(n => !["finish", "bestLap", "notes"].includes(n)).forEach(n => { const el = $("#f-" + n); if (el) el.value = src[n] ?? ""; });
+      upd(); toast("Copied from last time. Change what's different.");
+    }; };
+    copyBtn();
+    const refreshCopy = () => { const src = lastSetup($("#f-kartId").value, $("#f-trackId").value);
+      $("#copy-row").innerHTML = src && !ex ? `<div class="note">You've raced this kart here before. <button type="button" class="btn sm dark" id="copy-last">Start from last time (${fmtDate(src.date)})</button></div>` : ""; copyBtn(); };
+    $("#f-kartId").onchange = refreshCopy; $("#f-trackId").onchange = refreshCopy;
+    $("#save-setup").onclick = () => {
+      const o = ex || { id: uid(), created: Date.now() };
+      o.kartId = $("#f-kartId").value; o.trackId = $("#f-trackId").value; o.date = $("#f-date").value || today();
+      o.session = $("#f-session").value; o.cond = $("#f-cond").value;
+      SETUP_FIELDS.forEach(n => { const el = $("#f-" + n); if (el) o[n] = el.value.trim(); });
+      o.handling = root.querySelector('.seg[data-name="handling"]').dataset.val || "";
+      o.rating = +root.querySelector('.starpick').dataset.val || 0;
+      if (!ex) db.setups.push(o);
+      save(); closeSheet(); toast("Setup saved ✓"); render();
+    };
+  });
+}
+function scaleText(lf, rf, lr, rr) {
+  const t = lf + rf + lr + rr; if (!t) return "";
+  const p = x => (x / t * 100).toFixed(1) + "%";
+  return `Total ${t.toFixed(1)} lbs · Left ${p(lf + lr)} · Nose ${p(lf + rf)} · Cross ${p(rf + lr)}`;
+}
+function setupDetail(id) {
+  const s = db.setups.find(x => x.id === id); if (!s) return;
+  const k = kartById(s.kartId), t = trackById(s.trackId);
+  const r = ratio(s.clutch, s.axle);
+  const w = ["wLF", "wRF", "wLR", "wRR"].map(n => num(s[n]));
+  const rows = [["Rear stagger", s.rStag && s.rStag + "″"], ["Front stagger", s.fStag && s.fStag + "″"],
+    ["Cold psi LF/RF", (s.pLF || s.pRF) && `${s.pLF || "–"} / ${s.pRF || "–"}`], ["Cold psi LR/RR", (s.pLR || s.pRR) && `${s.pLR || "–"} / ${s.pRR || "–"}`],
+    ["Hot psi LF/RF", (s.hLF || s.hRF) && `${s.hLF || "–"} / ${s.hRF || "–"}`], ["Hot psi LR/RR", (s.hLR || s.hRR) && `${s.hLR || "–"} / ${s.hRR || "–"}`],
+    ["Tire", s.tireCompound], ["Prep", s.prep], ["Gear", r && `${s.clutch}/${s.axle} = ${r}`],
+    ["Seat", s.seat], ["Rear width", s.rearWidth], ["Caster", s.caster], ["Camber", s.camber], ["Toe", s.toe], ["Axle / hubs", s.axleHubs],
+    ["Finish", s.finish], ["Best lap", s.bestLap]].filter(x => x[1]);
+  sheet(`<h2>${esc(t ? t.name : "Setup")} <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">${esc(k ? kartName(k) : "")} · ${fmtDate(s.date)}${s.session ? " · " + esc(s.session) : ""}${s.cond ? " · " + esc(s.cond) : ""}</p>
+    <div class="row">${s.rating ? `<span class="stars" style="font-size:1.2rem">${stars(s.rating)}</span>` : ""}${handPill(s.handling)}</div>
+    ${w.every(x => x != null) ? `<div class="note">${scaleText(...w)}</div>` : ""}
+    <div class="detail-grid" style="margin-top:10px">${rows.map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join("")}</div>
+    ${s.notes ? `<h3>Notes</h3><p style="white-space:pre-wrap;margin:0">${esc(s.notes)}</p>` : ""}
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="d-edit">Edit</button>
+      <button class="btn ghost" id="d-dup">Use as new setup</button>
+      <button class="btn danger" id="d-del">Delete</button></div>`, () => {
+    $("#d-edit").onclick = () => setupForm(id);
+    $("#d-dup").onclick = () => {
+      const o = { ...s, id: uid(), created: Date.now(), date: today(), finish: "", bestLap: "", notes: "", rating: 0, handling: "" };
+      db.setups.push(o); save(); setupForm(o.id); toast("Copied. Change what's different.");
+    };
+    $("#d-del").onclick = () => { if (confirm("Delete this setup? This can't be undone.")) { db.setups = db.setups.filter(x => x.id !== id); save(); closeSheet(); render(); toast("Deleted"); } };
+  });
+}
+
+/* ---------- TRACKS ---------- */
+function renderTracks() {
+  $("#hdr-sub").textContent = "Tracks";
+  const m = $("#main");
+  m.innerHTML = `<h2>Your tracks</h2><p class="muted">Every track is different. Tap a track to see what's worked there.</p>
+    <button class="btn full" id="add-track">＋ Add track</button><div style="height:10px"></div>
+    ${db.tracks.length ? db.tracks.map(t => { const n = db.setups.filter(s => s.trackId === t.id).length;
+      return `<div class="card tap" data-track="${t.id}"><div class="top"><div><div class="title">${esc(t.name)}</div>
+      <div class="sub">${esc([t.place, t.size, t.rules].filter(Boolean).join(" · "))}</div></div><span class="pill">${n} setup${n === 1 ? "" : "s"}</span></div></div>`; }).join("")
+      : `<div class="empty"><div class="big">🏁</div>No tracks yet.</div>`}`;
+  $("#add-track").onclick = () => trackForm();
+  m.querySelectorAll("[data-track]").forEach(c => c.onclick = () => trackDetail(c.dataset.track));
+}
+function trackForm(id) {
+  const t = id ? trackById(id) : {};
+  sheet(`<h2>${id ? "Edit track" : "Add track"} <button class="x" data-close>×</button></h2>
+    <label>Track name *</label><input id="t-name" value="${esc(t.name || "")}" placeholder="e.g. Camden Kart Racing">
+    <label>City, state</label><input id="t-place" value="${esc(t.place || "")}" placeholder="e.g. Camden, TN">
+    <div class="g2"><div><label>Size</label><input id="t-size" value="${esc(t.size || "")}" placeholder="e.g. 1/8 mile"></div>
+    <div><label>Rules</label><select id="t-rules">${["", "AKRA", "NKA", "Track rules", "Other"].map(x => `<option ${x === (t.rules || "") ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+    <label>Notes about this track</label><textarea id="t-notes" placeholder="How it changes through the night, where the groove goes…">${esc(t.notes || "")}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="t-save">Save track</button></div>
+    ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="t-del">Delete track</button></div>` : ""}`, () => {
+    $("#t-save").onclick = () => {
+      const name = $("#t-name").value.trim(); if (!name) return toast("Give the track a name");
+      const o = id ? t : { id: uid() };
+      Object.assign(o, { name, place: $("#t-place").value.trim(), size: $("#t-size").value.trim(), rules: $("#t-rules").value, notes: $("#t-notes").value.trim() });
+      if (!id) db.tracks.push(o); save(); closeSheet(); toast("Track saved ✓"); render();
+    };
+    if (id) $("#t-del").onclick = () => {
+      const n = db.setups.filter(s => s.trackId === id).length;
+      if (confirm(`Delete ${t.name}${n ? ` and its ${n} saved setup${n === 1 ? "" : "s"}` : ""}? This can't be undone.`)) {
+        db.tracks = db.tracks.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.trackId !== id);
+        if (filt.track === id) filt.track = ""; save(); closeSheet(); render(); toast("Deleted");
+      }
+    };
+  });
+}
+function trackDetail(id) {
+  const t = trackById(id); if (!t) return;
+  const ss = db.setups.filter(s => s.trackId === id);
+  const best = db.karts.map(k => {
+    const mine = ss.filter(s => s.kartId === k.id);
+    if (!mine.length) return "";
+    const top = mine.slice().sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.date || "").localeCompare(a.date || ""))[0];
+    return `<h3>${esc(kartName(k))} <span class="muted">· ${mine.length} saved</span></h3>${setupCard(top)}`;
+  }).join("");
+  sheet(`<h2>${esc(t.name)} <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">${esc([t.place, t.size, t.rules].filter(Boolean).join(" · "))}</p>
+    ${t.notes ? `<div class="note" style="white-space:pre-wrap">${esc(t.notes)}</div>` : ""}
+    <h3>Best setup here, by kart</h3>
+    ${best || `<div class="empty">Nothing saved at this track yet.</div>`}
+    <div class="row" style="margin-top:14px"><button class="btn" id="td-new">＋ New setup here</button>
+      <button class="btn ghost" id="td-all">See all ${ss.length}</button><button class="btn ghost" id="td-edit">Edit track</button></div>`, root => {
+    root.querySelectorAll("[data-setup]").forEach(c => c.onclick = () => setupDetail(c.dataset.setup));
+    $("#td-new").onclick = () => setupForm(null, { trackId: id });
+    $("#td-all").onclick = () => { closeSheet(); filt = { kart: "", track: id }; go("setups"); };
+    $("#td-edit").onclick = () => trackForm(id);
+  });
+}
+
+/* ---------- KARTS ---------- */
+function renderKarts() {
+  $("#hdr-sub").textContent = "Karts";
+  const m = $("#main");
+  m.innerHTML = `<h2>Your karts</h2><p class="muted">Run more than one kart or class? Add each one so their setups stay separate.</p>
+    <button class="btn full" id="add-kart">＋ Add kart</button><div style="height:10px"></div>
+    ${db.karts.length ? db.karts.map(k => { const n = db.setups.filter(s => s.kartId === k.id).length;
+      return `<div class="card tap" data-kart="${k.id}"><div class="top"><div><div class="title">${esc(kartName(k))}</div>
+      <div class="sub">${esc([k.cls, k.chassis, k.engine, k.tires].filter(Boolean).join(" · "))}</div></div><span class="pill">${n} setup${n === 1 ? "" : "s"}</span></div></div>`; }).join("")
+      : `<div class="empty"><div class="big">🏎️</div>No karts yet.</div>`}`;
+  $("#add-kart").onclick = () => kartForm();
+  m.querySelectorAll("[data-kart]").forEach(c => c.onclick = () => kartForm(c.dataset.kart));
+}
+function kartForm(id) {
+  const k = id ? kartById(id) : {};
+  sheet(`<h2>${id ? "Edit kart" : "Add kart"} <button class="x" data-close>×</button></h2>
+    <div class="g2"><div><label>Number</label><input id="k-number" value="${esc(k.number || "")}" placeholder="e.g. 10X"></div>
+    <div><label>Name *</label><input id="k-name" value="${esc(k.name || "")}" placeholder="e.g. Box Stock kart"></div></div>
+    <label>Class</label><select id="k-cls"><option value="">—</option>${CLASSES.map(([c]) => `<option ${c === k.cls ? "selected" : ""}>${c}</option>`).join("")}</select>
+    <div class="g2"><div><label>Chassis</label><input id="k-chassis" value="${esc(k.chassis || "")}" placeholder="e.g. Phantom Icon"></div>
+    <div><label>Engine</label><input id="k-engine" value="${esc(k.engine || "")}" placeholder="e.g. Clone 6.5"></div></div>
+    <div class="g2"><div><label>Tires</label><input id="k-tires" value="${esc(k.tires || "")}" placeholder="e.g. Unilli SL"></div>
+    <div><label>Kart weight (no driver)</label><input id="k-kw" inputmode="decimal" value="${esc(k.kartWeight || "")}" placeholder="lbs"></div></div>
+    <label>Driver weight (in full gear)</label><input id="k-dw" inputmode="decimal" value="${esc(k.driverWeight || "")}" placeholder="lbs">
+    <label>Notes</label><textarea id="k-notes" placeholder="Baseline numbers from your chassis builder, parts, etc.">${esc(k.notes || "")}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="k-save">Save kart</button></div>
+    ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="k-del">Delete kart</button></div>` : ""}`, () => {
+    $("#k-save").onclick = () => {
+      const name = $("#k-name").value.trim() || ($("#k-number").value.trim() ? "Kart" : "");
+      if (!name) return toast("Give the kart a name or number");
+      const o = id ? k : { id: uid() };
+      Object.assign(o, { name, number: $("#k-number").value.trim().replace(/^#/, ""), cls: $("#k-cls").value, chassis: $("#k-chassis").value.trim(),
+        engine: $("#k-engine").value.trim(), tires: $("#k-tires").value.trim(), kartWeight: $("#k-kw").value.trim(), driverWeight: $("#k-dw").value.trim(), notes: $("#k-notes").value.trim() });
+      if (!id) db.karts.push(o); save(); closeSheet(); toast("Kart saved ✓"); render();
+    };
+    if (id) $("#k-del").onclick = () => {
+      const n = db.setups.filter(s => s.kartId === id).length;
+      if (confirm(`Delete ${kartName(k)}${n ? ` and its ${n} saved setup${n === 1 ? "" : "s"}` : ""}? This can't be undone.`)) {
+        db.karts = db.karts.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.kartId !== id);
+        if (filt.kart === id) filt.kart = ""; save(); closeSheet(); render(); toast("Deleted");
+      }
+    };
+  });
+}
+
+/* ---------- TOOLS ---------- */
+function renderTools() {
+  $("#hdr-sub").textContent = "Tools";
+  const m = $("#main");
+  m.innerHTML = `<h2>Pit tools</h2>
+  <div class="card"><div class="title">⚙️ Gear ratio</div>
+    <div class="g2"><div><label>Clutch teeth</label><input id="g-c" inputmode="numeric" placeholder="10"></div><div><label>Axle teeth</label><input id="g-a" inputmode="numeric" placeholder="68"></div></div>
+    <div id="g-out"></div></div>
+  <div class="card"><div class="title">⚖️ Scales: left, nose &amp; cross</div>
+    <div class="g4"><div><label>LF</label><input id="s-lf" inputmode="decimal"></div><div><label>RF</label><input id="s-rf" inputmode="decimal"></div><div><label>LR</label><input id="s-lr" inputmode="decimal"></div><div><label>RR</label><input id="s-rr" inputmode="decimal"></div></div>
+    <div id="s-out" class="hint">Enter the weight on each corner with the driver in the seat.</div></div>
+  <div class="card"><div class="title">🧱 How much lead do I need?</div>
+    <label>Class (2027 AKRA minimum)</label><select id="l-cls">${CLASSES.filter(c => c[1]).map(([c, w]) => `<option value="${esc(c)}" data-w="${w}">${c} – ${w} lbs</option>`).join("")}<option value="" data-w="">Other (type the minimum)</option></select>
+    <div class="g2"><div><label>Class minimum</label><input id="l-min" inputmode="decimal"></div><div><label>Kart (no driver)</label><input id="l-kart" inputmode="decimal"></div></div>
+    <label>Driver in full gear</label><input id="l-drv" inputmode="decimal">
+    <div class="g2"><div><label>Safety cushion</label><input id="l-cush" inputmode="decimal" value="2"></div><div></div></div>
+    <div id="l-out"></div>
+    <p class="hint">Fuel burns off during a race. The cushion keeps you from coming in light. Your track's rules come first.</p></div>
+  <div class="card"><div class="title">📏 Stagger</div>
+    <div class="g2"><div><label>Right tire (around, inches)</label><input id="st-r" inputmode="decimal"></div><div><label>Left tire (around, inches)</label><input id="st-l" inputmode="decimal"></div></div>
+    <div id="st-out"></div><p class="hint">Measure both tires at race pressure with a stagger tape.</p></div>`;
+  const gear = () => {
+    const c = num($("#g-c").value), a = num($("#g-a").value);
+    if (!c || !a) { $("#g-out").innerHTML = ""; return; }
+    const rows = [-2, -1, 0, 1, 2].map(d => `<tr class="${d === 0 ? "me" : ""}"><td>${a + d}T</td><td>${((a + d) / c).toFixed(2)}</td><td>${d === 0 ? "your gear" : d < 0 ? "taller (more top speed)" : "shorter (more pull)"}</td></tr>`).join("");
+    $("#g-out").innerHTML = `<div class="calc-out">Gear ratio <b>${(a / c).toFixed(2)}</b></div><table class="mini"><tr><th>Axle</th><th>Ratio</th><th></th></tr>${rows}</table>`;
+  };
+  ["#g-c", "#g-a"].forEach(s => $(s).addEventListener("input", gear));
+  const sc = () => { const w = ["#s-lf", "#s-rf", "#s-lr", "#s-rr"].map(s => num($(s).value));
+    $("#s-out").innerHTML = w.every(x => x != null) && w.reduce((a, b) => a + b, 0) > 0 ? `<div class="calc-out">${scaleText(...w).replace(/(\d+\.\d%)/g, "<b>$1</b>")}</div>` : "Enter the weight on each corner with the driver in the seat."; };
+  ["#s-lf", "#s-rf", "#s-lr", "#s-rr"].forEach(s => $(s).addEventListener("input", sc));
+  const k0 = db.karts[0];
+  if (k0) { if (k0.kartWeight) $("#l-kart").value = k0.kartWeight; if (k0.driverWeight) $("#l-drv").value = k0.driverWeight;
+    if ([...$("#l-cls").options].some(o => o.value === k0.cls)) $("#l-cls").value = k0.cls; }
+  const minW = () => $("#l-cls").selectedOptions[0].dataset.w;
+  $("#l-min").value = minW();
+  $("#l-cls").onchange = () => { $("#l-min").value = minW(); lead(); };
+  const lead = () => {
+    const mn = num($("#l-min").value), kw = num($("#l-kart").value), dw = num($("#l-drv").value), cu = num($("#l-cush").value) || 0;
+    if (!mn || kw == null || dw == null) { $("#l-out").innerHTML = ""; return; }
+    const need = mn + cu - kw - dw;
+    $("#l-out").innerHTML = `<div class="calc-out">${need > 0 ? `Add about <b>${need.toFixed(1)} lbs</b> of lead` : `No lead needed. You're <b>${(-need).toFixed(1)} lbs</b> over (with cushion).`}</div>
+      ${need > 0 ? `<p class="hint">Bolt it on solid. Where you put it changes how the kart handles, so re-check your scale numbers after. Your track's rules say how lead must be mounted.</p>` : ""}`;
+  };
+  ["#l-min", "#l-kart", "#l-drv", "#l-cush"].forEach(s => $(s).addEventListener("input", lead)); lead();
+  const st = () => { const r = num($("#st-r").value), l = num($("#st-l").value);
+    $("#st-out").innerHTML = r && l ? `<div class="calc-out">Stagger <b>${(r - l).toFixed(3).replace(/0+$/, "").replace(/\.$/, "")}″</b></div>` : ""; };
+  ["#st-r", "#st-l"].forEach(s => $(s).addEventListener("input", st));
+}
+
+/* ---------- MORE ---------- */
+function renderMore() {
+  $("#hdr-sub").textContent = "More";
+  const m = $("#main");
+  const last = db.backedUp ? new Date(db.backedUp).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "never";
+  m.innerHTML = `<h2>Your data</h2>
+  <div class="card"><div class="title">🔒 It all stays on this phone</div>
+    <p class="muted">No sign-up and nothing is sent anywhere. If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
+    <p class="muted">You have <b>${db.karts.length}</b> kart${db.karts.length === 1 ? "" : "s"}, <b>${db.tracks.length}</b> track${db.tracks.length === 1 ? "" : "s"} and <b>${db.setups.length}</b> setup${db.setups.length === 1 ? "" : "s"}. Last backup: <b>${last}</b>.</p>
+    <div class="row"><button class="btn" id="bk">⬇️ Save a backup file</button><button class="btn ghost" id="rs">⬆️ Restore from backup</button></div>
+    <input type="file" id="rs-file" accept=".json,application/json" hidden></div>
+  <div class="card"><div class="title">📲 Put it on your home screen</div>
+    <p class="muted"><b>iPhone:</b> in Safari, tap the Share button, then <b>Add to Home Screen</b>.<br><b>Android:</b> in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
+    <p class="muted">After that it opens like any other app, even with no signal at the track.</p></div>
+  <div class="card"><div class="title">📘 Need a starting setup?</div>
+    <p class="muted">The Clay Lap Dirt Kart Setup Guide has baseline setups for every AKRA class, tight vs. loose fix charts and a full gear chart.</p>
+    <a class="btn ghost sm" href="../#guides">See the guides</a></div>
+  <p class="muted" style="text-align:center;margin-top:20px">Clay Lap · Setup guides &amp; race-day tools for dirt oval karts<br><a href="../">claylap home</a></p>`;
+  $("#bk").onclick = () => {
+    db.backedUp = new Date().toISOString(); save();
+    const blob = new Blob([JSON.stringify(db, null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `clay-lap-backup-${today()}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast("Backup saved ✓"); renderMore();
+  };
+  $("#rs").onclick = () => $("#rs-file").click();
+  $("#rs-file").onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d || !Array.isArray(d.karts) || !Array.isArray(d.tracks) || !Array.isArray(d.setups)) throw 0;
+        if (!confirm(`Replace what's on this phone with the backup (${d.karts.length} karts, ${d.tracks.length} tracks, ${d.setups.length} setups)?`)) return;
+        db = d; save(); toast("Restored ✓"); renderMore();
+      } catch (err) { alert("That file isn't a Clay Lap backup."); }
+    };
+    r.readAsText(file);
+  };
+}
+
+go("setups");
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "Clay Lap Pit Notebook",
+  "short_name": "Clay Lap",
+  "description": "Save your dirt kart setups by kart and by track.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7efe4",
+  "theme_color": "#1d1a17",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
