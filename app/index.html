@@ -80,7 +80,7 @@
   .calc-out b{color:var(--clay-light);font-size:1.3rem}
   .note{background:var(--clay-pale);border-left:4px solid var(--clay);border-radius:8px;padding:10px 12px;font-size:.9rem;margin:10px 0}
   .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:.92rem}
-  .detail-grid div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--sand);padding:4px 0}
+  .detail-grid div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--sand);padding:4px 0}
   .detail-grid span{color:var(--muted)}
   .toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;z-index:30;font-size:.9rem}
   table.mini{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
@@ -120,10 +120,10 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [] });
+const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
-for (const k of ["karts", "tracks", "setups", "runs"]) if (!Array.isArray(db[k])) db[k] = [];
+for (const k of ["karts", "tracks", "setups", "runs", "tires"]) if (!Array.isArray(db[k])) db[k] = [];
 const save = () => { db.saved = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(db)); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -137,12 +137,12 @@ const fmtDate = d => d ? new Date(d + "T12:00").toLocaleDateString(undefined, { 
 /* 2027 AKRA 4-Cycle minimum weights (driver + kart). Tracks can differ. */
 const CLASSES = [
   ["Kid Kart (Comer 50cc)", null],
-  ["Box Stock Junior Amateur", 230], ["Red Plate Champ", 275],
-  ["Box Stock Junior 1", 265], ["Green Plate Junior 1 Champ", 300],
-  ["Box Stock Junior 2", 290], ["Purple Plate Junior 2 Champ", 325],
-  ["Box Stock Junior 3", 320], ["Blue Plate Junior 3 Champ", 350],
+  ["Box Stock Junior Amateur", 230, ".375″ (red)"], ["Red Plate Champ", 275, ".375″ (red)"],
+  ["Box Stock Junior 1", 265, ".425″ (green)"], ["Green Plate Junior 1 Champ", 300, ".425″ (green)"],
+  ["Box Stock Junior 2", 290, ".500″ (purple)"], ["Purple Plate Junior 2 Champ", 325, ".500″ (purple)"],
+  ["Box Stock Junior 3", 320, ".550″ (blue)"], ["Blue Plate Junior 3 Champ", 350, ".550″ (blue)"],
   ["Box Stock Lite", 330], ["Box Stock Medium", 350], ["Box Stock Heavy", 375], ["Box Stock Super Heavy", 425],
-  ["Box Stock Senior (35+)", 375], ["Box Stock Amateur (15-17)", 375],
+  ["Box Stock Senior (35+)", 375], ["Box Stock Amateur (15-17)", 375, ".550″"],
   ["Pro Box Stock Lite", 330], ["Pro Box Stock Medium", 350], ["Pro Box Stock Heavy", 375], ["Pro Box Stock Super Heavy", 400],
   ["Box Stock Sr Champ", 400], ["Amateur Non-Pro Champ", 400],
   ["Stock Appearing 6.5 Heavy (methanol)", 375], ["Builders Prepared / Limited Modified", null],
@@ -235,7 +235,9 @@ function lastSetup(kartId, trackId) {
     .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0))[0];
 }
 const SETUP_FIELDS = ["rStag", "fStag", "pLF", "pRF", "pLR", "pRR", "hLF", "hRF", "hLR", "hRR", "clutch", "axle",
-  "wLF", "wRF", "wLR", "wRR", "seat", "caster", "camber", "toe", "rearWidth", "axleHubs", "tireCompound", "prep", "finish", "bestLap", "notes"];
+  "wLF", "wRF", "wLR", "wRR", "seat", "caster", "camber", "toe", "rearWidth", "axleHubs", "tireCompound", "prep", "finish", "bestLap", "notes",
+  "airTemp", "humid", "trackTemp", "wind", "cars", "points"];
+const NO_COPY = ["finish", "bestLap", "notes", "airTemp", "humid", "trackTemp", "wind", "cars", "points"];
 function setupForm(id, preset = {}) {
   if (!db.karts.length) { toast("Add a kart first"); return kartForm(); }
   if (!db.tracks.length) { toast("Add a track first"); return trackForm(); }
@@ -250,11 +252,15 @@ function setupForm(id, preset = {}) {
     <div class="g2"><div><label>Date</label><input id="f-date" type="date" value="${esc(s.date || today())}"></div>
     <div><label>Session</label><select id="f-session"><option value="">—</option>${SESSIONS.map(x => `<option ${x === s.session ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
     <label>Track condition</label><select id="f-cond"><option value="">—</option>${CONDS.map(x => `<option ${x === s.cond ? "selected" : ""}>${x}</option>`).join("")}</select>
+    <fieldset><legend>Weather</legend><div class="g4">${f("airTemp", "Air °F")}${f("humid", "Humid %")}${f("trackTemp", "Track °F")}${f("wind", "Wind mph")}</div>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" id="wx-btn">🌤️ Get weather now</button><span class="hint" id="wx-out"></span></div></fieldset>
     <fieldset><legend>Stagger (inches)</legend><div class="g2">${f("rStag", "Rear", "e.g. 1.25")}${f("fStag", "Front", "e.g. 1.5")}</div>
       <div class="hint">Right-side tire minus left-side tire, measured around.</div></fieldset>
     <fieldset><legend>Tire pressure (psi)</legend><label style="margin-top:4px">Cold (before)</label>
       <div class="g4">${f("pLF", "LF")}${f("pRF", "RF")}${f("pLR", "LR")}${f("pRR", "RR")}</div>
       <label>Hot (right after)</label><div class="g4">${f("hLF", "LF")}${f("hRF", "RF")}${f("hLR", "LR")}${f("hRR", "RR")}</div>
+      <label>Tire set</label><select id="f-tireSet">${tireOpts(s.kartId, s.tireSet)}</select>
+      <div class="hint">Add tire sets on the Karts tab to track how many nights each set has run.</div>
       <div class="g2">${f("tireCompound", "Tire / compound", "e.g. Burris SS-33A", "text", "text")}${f("prep", "Tire prep", "", "text", "text")}</div></fieldset>
     <fieldset><legend>Gear</legend><div class="g2">${f("clutch", "Clutch teeth", "e.g. 10", "text", "numeric")}${f("axle", "Axle teeth", "e.g. 68", "text", "numeric")}</div>
       <div class="hint" id="gear-out"></div></fieldset>
@@ -264,7 +270,8 @@ function setupForm(id, preset = {}) {
       ${f("caster", "Caster", "", "text", "text")}${f("camber", "Camber", "", "text", "text")}${f("toe", "Toe", "", "text", "text")}${f("axleHubs", "Axle / hubs", "", "text", "text")}</div></fieldset>
     <fieldset><legend>How did it go?</legend><label style="margin-top:4px">Handling</label>${segHTML("handling", HANDLING, s.handling)}
       <label>How well did this setup work?</label>${starHTML(s.rating)}
-      <div class="g2">${f("finish", "Finish", "e.g. 2nd", "text", "text")}${f("bestLap", "Best lap", "e.g. 14.38", "text", "decimal")}</div>
+      <div class="g2">${f("finish", "Finish (place)", "e.g. 2", "text", "text")}${f("cars", "Karts in the race", "e.g. 14", "text", "numeric")}
+      ${f("points", "Points (if your track gives them)", "", "text", "numeric")}${f("bestLap", "Best lap", "e.g. 14.38", "text", "decimal")}</div>
       <label for="f-notes">Notes</label><textarea id="f-notes" placeholder="What did the kart do? What would you change next time?">${esc(s.notes || "")}</textarea></fieldset>
     <div class="row" style="margin-top:14px"><button class="btn full" id="save-setup">Save setup</button></div>`, root => {
     segInit(root);
@@ -278,17 +285,30 @@ function setupForm(id, preset = {}) {
     if (!ex && !$("#f-bestLap").value) { const b = bestFromRuns($("#f-kartId").value, $("#f-trackId").value, $("#f-date").value); if (b) { $("#f-bestLap").value = b; } }
     const copyBtn = () => { const b = $("#copy-last"); if (b) b.onclick = () => {
       const src = lastSetup($("#f-kartId").value, $("#f-trackId").value); if (!src) return;
-      SETUP_FIELDS.filter(n => !["finish", "bestLap", "notes"].includes(n)).forEach(n => { const el = $("#f-" + n); if (el) el.value = src[n] ?? ""; });
+      SETUP_FIELDS.filter(n => !NO_COPY.includes(n)).forEach(n => { const el = $("#f-" + n); if (el) el.value = src[n] ?? ""; });
       upd(); toast("Copied from last time. Change what's different.");
     }; };
     copyBtn();
     const refreshCopy = () => { const src = lastSetup($("#f-kartId").value, $("#f-trackId").value);
       $("#copy-row").innerHTML = src && !ex ? `<div class="note">You've raced this kart here before. <button type="button" class="btn sm dark" id="copy-last">Start from last time (${fmtDate(src.date)})</button></div>` : ""; copyBtn(); };
-    $("#f-kartId").onchange = refreshCopy; $("#f-trackId").onchange = refreshCopy;
+    $("#f-kartId").onchange = () => { refreshCopy(); $("#f-tireSet").innerHTML = tireOpts($("#f-kartId").value, ""); };
+    $("#f-trackId").onchange = () => { refreshCopy(); if (!ex) autoWx(); };
+    const autoWx = () => { const t = trackById($("#f-trackId").value);
+      if (t && t.lat != null && $("#f-date").value === today() && !$("#f-airTemp").value && navigator.onLine) fillWeather(t, true); };
+    $("#wx-btn").onclick = () => { const t = trackById($("#f-trackId").value);
+      if (!t || t.lat == null) { $("#wx-out").textContent = "Set this track's location first (Tracks tab → Edit track)."; return; }
+      if ($("#f-date").value !== today()) { $("#wx-out").textContent = "Weather lookup only works for today. Type it in for other days."; return; }
+      fillWeather(t, false); };
+    if (!ex) autoWx();
+    $("#f-date").addEventListener("change", () => {
+      if ($("#f-date").value !== today() && /^Filled in/.test($("#wx-out").textContent)) {
+        ["airTemp", "humid", "wind"].forEach(n => $("#f-" + n).value = ""); $("#wx-out").textContent = "Weather cleared: it was for today, not this date.";
+      } else if (!ex) autoWx();
+    });
     $("#save-setup").onclick = () => {
       const o = ex || { id: uid(), created: Date.now() };
       o.kartId = $("#f-kartId").value; o.trackId = $("#f-trackId").value; o.date = $("#f-date").value || today();
-      o.session = $("#f-session").value; o.cond = $("#f-cond").value;
+      o.session = $("#f-session").value; o.cond = $("#f-cond").value; o.tireSet = $("#f-tireSet").value;
       SETUP_FIELDS.forEach(n => { const el = $("#f-" + n); if (el) o[n] = el.value.trim(); });
       o.handling = root.querySelector('.seg[data-name="handling"]').dataset.val || "";
       o.rating = +root.querySelector('.starpick').dataset.val || 0;
@@ -310,9 +330,10 @@ function setupDetail(id) {
   const rows = [["Rear stagger", s.rStag && s.rStag + "″"], ["Front stagger", s.fStag && s.fStag + "″"],
     ["Cold psi LF/RF", (s.pLF || s.pRF) && `${s.pLF || "–"} / ${s.pRF || "–"}`], ["Cold psi LR/RR", (s.pLR || s.pRR) && `${s.pLR || "–"} / ${s.pRR || "–"}`],
     ["Hot psi LF/RF", (s.hLF || s.hRF) && `${s.hLF || "–"} / ${s.hRF || "–"}`], ["Hot psi LR/RR", (s.hLR || s.hRR) && `${s.hLR || "–"} / ${s.hRR || "–"}`],
-    ["Tire", s.tireCompound], ["Prep", s.prep], ["Gear", r && `${s.clutch}/${s.axle} = ${r}`],
+    ["Tire set", tireName(s.tireSet)], ["Tire", s.tireCompound], ["Prep", s.prep], ["Gear", r && `${s.clutch}/${s.axle} = ${r}`],
     ["Seat", s.seat], ["Rear width", s.rearWidth], ["Caster", s.caster], ["Camber", s.camber], ["Toe", s.toe], ["Axle / hubs", s.axleHubs],
-    ["Finish", s.finish], ["Best lap", s.bestLap]].filter(x => x[1]);
+    ["Finish", s.finish && (s.cars ? `${s.finish} of ${s.cars}` : s.finish)], ["Points", s.points], ["Best lap", s.bestLap],
+    ["Air", s.airTemp && s.airTemp + "°F"], ["Humidity", s.humid && s.humid + "%"], ["Track temp", s.trackTemp && s.trackTemp + "°F"], ["Wind", s.wind && s.wind + " mph"]].filter(x => x[1]);
   sheet(`<h2>${esc(t ? t.name : "Setup")} <button class="x" data-close>×</button></h2>
     <p class="muted" style="margin-top:-6px">${esc(k ? kartName(k) : "")} · ${fmtDate(s.date)}${s.session ? " · " + esc(s.session) : ""}${s.cond ? " · " + esc(s.cond) : ""}</p>
     <div class="row">${s.rating ? `<span class="stars" style="font-size:1.2rem">${stars(s.rating)}</span>` : ""}${handPill(s.handling)}</div>
@@ -322,10 +343,14 @@ function setupDetail(id) {
     <div class="row" style="margin-top:16px">
       <button class="btn" id="d-edit">Edit</button>
       <button class="btn ghost" id="d-dup">Use as new setup</button>
+      <button class="btn ghost" id="d-cmp">⇄ Compare</button>
+      <button class="btn ghost" id="d-share">📤 Send to crew</button>
       <button class="btn danger" id="d-del">Delete</button></div>`, () => {
+    $("#d-cmp").onclick = () => comparePick(id);
+    $("#d-share").onclick = () => shareSetup(id);
     $("#d-edit").onclick = () => setupForm(id);
     $("#d-dup").onclick = () => {
-      const o = { ...s, id: uid(), created: Date.now(), date: today(), finish: "", bestLap: "", notes: "", rating: 0, handling: "" };
+      const o = { ...s, id: uid(), created: Date.now(), date: today(), rating: 0, handling: "" }; NO_COPY.forEach(n => o[n] = "");
       db.setups.push(o); save(); setupForm(o.id); toast("Copied. Change what's different.");
     };
     $("#d-del").onclick = () => { if (confirm("Delete this setup? This can't be undone.")) { db.setups = db.setups.filter(x => x.id !== id); save(); closeSheet(); render(); toast("Deleted"); } };
@@ -352,12 +377,36 @@ function trackForm(id) {
     <label>City, state</label><input id="t-place" value="${esc(t.place || "")}" placeholder="e.g. Camden, TN">
     <div class="g2"><div><label>Size</label><input id="t-size" value="${esc(t.size || "")}" placeholder="e.g. 1/8 mile"></div>
     <div><label>Rules</label><select id="t-rules">${["", "AKRA", "NKA", "Track rules", "Other"].map(x => `<option ${x === (t.rules || "") ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+    <label>Track location (for weather)</label>
+    <div class="hint" id="t-loc">${t.lat != null ? "📍 " + esc(t.locName || "Location set") : "Not set. Weather won't fill in by itself until it is."}</div>
+    <div class="row" style="margin-top:6px"><button type="button" class="btn sm ghost" id="t-find">🔎 Find by city</button><button type="button" class="btn sm ghost" id="t-here">📍 I'm at the track</button></div>
+    <div id="t-geo"></div>
     <label>Notes about this track</label><textarea id="t-notes" placeholder="How it changes through the night, where the groove goes…">${esc(t.notes || "")}</textarea>
     <div class="row" style="margin-top:14px"><button class="btn full" id="t-save">Save track</button></div>
     ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="t-del">Delete track</button></div>` : ""}`, () => {
+    let loc = t.lat != null ? { lat: t.lat, lon: t.lon, locName: t.locName } : null;
+    const setLoc = (l) => { loc = l; $("#t-loc").textContent = "📍 " + l.locName; $("#t-geo").innerHTML = ""; };
+    $("#t-here").onclick = () => {
+      if (!navigator.geolocation) return toast("This phone can't share its location");
+      $("#t-loc").textContent = "Finding you…";
+      navigator.geolocation.getCurrentPosition(p => setLoc({ lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3), locName: "Set from your phone at the track" }),
+        () => { $("#t-loc").textContent = "Couldn't get your location. Try Find by city."; }, { timeout: 15000 });
+    };
+    $("#t-find").onclick = async () => {
+      const q = ($("#t-place").value || "").split(",")[0].trim();
+      if (!q) return toast("Type the city first");
+      $("#t-geo").innerHTML = `<p class="hint">Searching…</p>`;
+      try {
+        const j = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=en&format=json`)).json();
+        const res = (j.results || []).filter(x => ["US", "CA"].includes(x.country_code));
+        $("#t-geo").innerHTML = res.length ? `<p class="hint">Tap the right one:</p>` + res.map((x, i) => `<button type="button" class="btn sm ghost" style="margin:3px 4px 0 0" data-g="${i}">${esc(x.name)}, ${esc(x.admin1 || x.country)}</button>`).join("") : `<p class="hint">No match. Check the spelling, or use "I'm at the track".</p>`;
+        $("#t-geo").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const x = res[+b.dataset.g]; setLoc({ lat: +x.latitude.toFixed(3), lon: +x.longitude.toFixed(3), locName: `${x.name}, ${x.admin1 || x.country}` }); });
+      } catch (e) { $("#t-geo").innerHTML = `<p class="hint">No signal. Try again when you have one.</p>`; }
+    };
     $("#t-save").onclick = () => {
       const name = $("#t-name").value.trim(); if (!name) return toast("Give the track a name");
       const o = id ? t : { id: uid() };
+      if (loc) Object.assign(o, loc);
       Object.assign(o, { name, place: $("#t-place").value.trim(), size: $("#t-size").value.trim(), rules: $("#t-rules").value, notes: $("#t-notes").value.trim() });
       if (!id) db.tracks.push(o); save(); closeSheet(); toast("Track saved ✓"); render();
     };
@@ -418,6 +467,7 @@ function kartForm(id) {
     <div class="g2"><div><label>Tires</label><input id="k-tires" value="${esc(k.tires || "")}" placeholder="e.g. Unilli SL"></div>
     <div><label>Kart weight (no driver)</label><input id="k-kw" inputmode="decimal" value="${esc(k.kartWeight || "")}" placeholder="lbs"></div></div>
     <label>Driver weight (in full gear)</label><input id="k-dw" inputmode="decimal" value="${esc(k.driverWeight || "")}" placeholder="lbs">
+    <label>Tech notes (shows on the tech card)</label><textarea id="k-tech" placeholder="Gear rule, plate, tire rule, fuel, anything tech checks at your track">${esc(k.tech || "")}</textarea>
     <label>Notes</label><textarea id="k-notes" placeholder="Baseline numbers from your chassis builder, parts, etc.">${esc(k.notes || "")}</textarea>
     <div class="row" style="margin-top:14px"><button class="btn full" id="k-save">Save kart</button></div>
     ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="k-del">Delete kart</button></div>` : ""}`, () => {
@@ -426,17 +476,214 @@ function kartForm(id) {
       if (!name) return toast("Give the kart a name or number");
       const o = id ? k : { id: uid() };
       Object.assign(o, { name, number: $("#k-number").value.trim().replace(/^#/, ""), cls: $("#k-cls").value, chassis: $("#k-chassis").value.trim(),
-        engine: $("#k-engine").value.trim(), tires: $("#k-tires").value.trim(), kartWeight: $("#k-kw").value.trim(), driverWeight: $("#k-dw").value.trim(), notes: $("#k-notes").value.trim() });
+        engine: $("#k-engine").value.trim(), tires: $("#k-tires").value.trim(), kartWeight: $("#k-kw").value.trim(), driverWeight: $("#k-dw").value.trim(), tech: $("#k-tech").value.trim(), notes: $("#k-notes").value.trim() });
       if (!id) db.karts.push(o); save(); closeSheet(); toast("Kart saved ✓"); render();
     };
     if (id) $("#k-del").onclick = () => {
       const n = db.setups.filter(s => s.kartId === id).length;
       if (confirm(`Delete ${kartName(k)}${n ? ` and its ${n} saved setup${n === 1 ? "" : "s"}` : ""}? This can't be undone.`)) {
-        db.karts = db.karts.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.kartId !== id); db.runs = db.runs.filter(r => r.kartId !== id);
+        db.karts = db.karts.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.kartId !== id); db.runs = db.runs.filter(r => r.kartId !== id); db.tires = db.tires.filter(t => t.kartId !== id);
         if (filt.kart === id) filt.kart = ""; save(); closeSheet(); render(); toast("Deleted");
       }
     };
   });
+}
+
+
+/* ---------- TIRE LOG ---------- */
+let showOldTires = false;
+const tireName = id => { const t = db.tires.find(x => x.id === id); return t ? t.name : ""; };
+function tireOpts(kartId, sel) {
+  const sets = db.tires.filter(t => t.kartId === kartId && (!t.retired || t.id === sel));
+  return `<option value="">—</option>` + sets.map(t => `<option value="${t.id}" ${t.id === sel ? "selected" : ""}>${esc(t.name)}${t.brand ? " · " + esc(t.brand) : ""}</option>`).join("");
+}
+function tireStats(t) {
+  const ss = db.setups.filter(s => s.tireSet === t.id);
+  const nights = new Set(ss.map(s => s.date)).size;
+  return { ss, nights: nights + (+t.startNights || 0) };
+}
+function tireList(k) {
+  const sets = db.tires.filter(t => t.kartId === k.id && (showOldTires || !t.retired));
+  if (!sets.length) return `<p class="muted">No tire sets yet. Give each set a name, like "Set A" or "New rights", then pick it when you save a setup.</p>`;
+  return sets.map(t => { const st = tireStats(t);
+    return `<div class="card tap" data-tire="${t.id}" style="padding:10px 14px"><div class="top"><div><div class="title">${esc(t.name)}${t.retired ? ` <span class="pill">Retired</span>` : ""}</div>
+      <div class="sub">${esc([t.brand, t.compound, t.which].filter(Boolean).join(" · "))}</div></div>
+      <div style="text-align:right"><b>${st.nights}</b><div class="sub">night${st.nights === 1 ? "" : "s"}</div></div></div></div>`; }).join("");
+}
+function tireForm(kartId, tireId) {
+  const t = tireId ? db.tires.find(x => x.id === tireId) : { name: "", brand: (kartById(kartId) || {}).tires || "", compound: "", which: "Full set", bought: today(), prep: "", startNights: "", notes: "" };
+  sheet(`<h2>${tireId ? "Edit tire set" : "Add tire set"} <button class="x" id="ti-x">×</button></h2>
+    <label>Name *</label><input id="ti-name" value="${esc(t.name)}" placeholder="e.g. Set A, or New rights">
+    <div class="g2"><div><label>Brand / tire</label><input id="ti-brand" value="${esc(t.brand)}" placeholder="e.g. Unilli SL"></div>
+    <div><label>Compound</label><input id="ti-comp" value="${esc(t.compound)}" placeholder="e.g. SS-33A"></div></div>
+    <div class="g2"><div><label>Which tires</label><select id="ti-which">${["Full set", "Rears", "Fronts", "Right side", "Left side", "One tire"].map(x => `<option ${x === t.which ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+    <div><label>Bought / mounted</label><input id="ti-bought" type="date" value="${esc(t.bought)}"></div></div>
+    <div class="g2"><div><label>Prep</label><input id="ti-prep" value="${esc(t.prep)}" placeholder="What you put on them"></div>
+    <div><label>Nights already run</label><input id="ti-start" inputmode="numeric" value="${esc(t.startNights)}" placeholder="0"></div></div>
+    <label>Notes</label><textarea id="ti-notes" placeholder="Cut, sipes, how they wore…">${esc(t.notes)}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="ti-save">Save tire set</button></div>
+    ${tireId ? `<div class="row" style="margin-top:8px"><button class="btn ghost" id="ti-ret">${t.retired ? "Put back in use" : "Retire this set"}</button><button class="btn danger" id="ti-del">Delete</button></div>` : ""}`, () => {
+    $("#ti-x").onclick = () => kartDetail(kartId);
+    $("#ti-save").onclick = () => {
+      const name = $("#ti-name").value.trim(); if (!name) return toast("Give the set a name");
+      Object.assign(t, { name, brand: $("#ti-brand").value.trim(), compound: $("#ti-comp").value.trim(), which: $("#ti-which").value, bought: $("#ti-bought").value,
+        prep: $("#ti-prep").value.trim(), startNights: $("#ti-start").value.trim(), notes: $("#ti-notes").value.trim() });
+      if (!tireId) { t.id = uid(); t.kartId = kartId; db.tires.push(t); }
+      save(); kartDetail(kartId); toast("Tire set saved ✓");
+    };
+    if (tireId) {
+      $("#ti-ret").onclick = () => { t.retired = !t.retired; save(); kartDetail(kartId); };
+      $("#ti-del").onclick = () => { if (confirm(`Delete ${t.name}? Setups that used it will keep their other numbers.`)) {
+        db.tires = db.tires.filter(x => x.id !== tireId); db.setups.forEach(s => { if (s.tireSet === tireId) s.tireSet = ""; }); save(); kartDetail(kartId); } };
+    }
+  });
+}
+function tireDetail(tireId) {
+  const t = db.tires.find(x => x.id === tireId); if (!t) return;
+  const st = tireStats(t);
+  const byTrack = db.tracks.map(tr => { const ss = st.ss.filter(s => s.trackId === tr.id); if (!ss.length) return null;
+    const fin = ss.map(s => parseInt(s.finish)).filter(n => n > 0);
+    const rated = ss.filter(s => s.rating); const avgR = rated.length ? rated.reduce((a, s) => a + s.rating, 0) / rated.length : 0;
+    return { tr, n: ss.length, best: fin.length ? Math.min(...fin) : null, avgR }; }).filter(Boolean).sort((a, b) => b.avgR - a.avgR || (a.best || 99) - (b.best || 99));
+  sheet(`<h2>${esc(t.name)} <button class="x" id="td-x">×</button></h2>
+    <p class="muted" style="margin-top:-6px">${esc([t.brand, t.compound, t.which].filter(Boolean).join(" · "))}${t.bought ? " · since " + fmtDate(t.bought) : ""}</p>
+    <div class="kv"><div><b>${st.nights}</b><span>Nights</span></div><div><b>${st.ss.length}</b><span>Setups</span></div>
+      <div><b>${byTrack.length}</b><span>Tracks</span></div><div><b>${t.retired ? "No" : "Yes"}</b><span>In use</span></div></div>
+    ${t.prep ? `<p><b>Prep:</b> ${esc(t.prep)}</p>` : ""}${t.notes ? `<p style="white-space:pre-wrap">${esc(t.notes)}</p>` : ""}
+    <h3>Where this set worked best</h3>
+    ${byTrack.length ? `<table class="mini"><tr><th>Track</th><th>Times</th><th>Best finish</th><th>Rating</th></tr>${byTrack.map(x => `<tr><td style="text-align:left">${esc(x.tr.name)}</td><td>${x.n}</td><td>${x.best || "–"}</td><td class="stars">${x.avgR ? stars(Math.round(x.avgR)) : "–"}</td></tr>`).join("")}</table>`
+      : `<p class="muted">Pick this set when you save a setup and it'll show up here.</p>`}
+    <div class="row" style="margin-top:14px"><button class="btn" id="td-edit">Edit</button></div>`, () => {
+    $("#td-x").onclick = () => kartDetail(t.kartId);
+    $("#td-edit").onclick = () => tireForm(t.kartId, tireId);
+  });
+}
+
+/* ---------- WEATHER (Open-Meteo, free, no account; only the track's location is sent) ---------- */
+async function fillWeather(t, quiet) {
+  const out = $("#wx-out"); if (out) out.textContent = "Getting weather…";
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${t.lat}&longitude=${t.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`;
+    const c = (await (await fetch(u)).json()).current;
+    if (!c || !$("#f-airTemp")) throw 0;
+    $("#f-airTemp").value = Math.round(c.temperature_2m); $("#f-humid").value = Math.round(c.relative_humidity_2m); $("#f-wind").value = Math.round(c.wind_speed_10m);
+    if (out) out.textContent = "Filled in from " + (t.locName || t.name) + ". Track temp you measure yourself.";
+  } catch (e) { if (out) out.textContent = quiet ? "" : "Couldn't get weather (no signal?). You can type it in."; }
+}
+
+/* ---------- COMPARE ---------- */
+function comparePick(id) {
+  const a = db.setups.find(x => x.id === id);
+  const others = db.setups.filter(x => x.id !== id).sort((x, y) => (x.kartId === a.kartId ? 0 : 1) - (y.kartId === a.kartId ? 0 : 1) || (x.trackId === a.trackId ? 0 : 1) - (y.trackId === a.trackId ? 0 : 1) || (y.date || "").localeCompare(x.date || ""));
+  sheet(`<h2>Compare with… <button class="x" id="cp-x">×</button></h2>
+    <p class="muted" style="margin-top:-6px">Same kart and track are listed first.</p>
+    ${others.length ? others.map(setupCard).join("") : `<div class="empty">Save another setup first, then you can compare.</div>`}`, root => {
+    $("#cp-x").onclick = () => setupDetail(id);
+    root.querySelectorAll("[data-setup]").forEach(c => c.onclick = () => compareView(id, c.dataset.setup));
+  });
+}
+const CMP = [["Track", s => (trackById(s.trackId) || {}).name], ["Kart", s => { const k = kartById(s.kartId); return k && kartName(k); }], ["Date", s => fmtDate(s.date)],
+  ["Session", s => s.session], ["Track condition", s => s.cond], ["Air °F", s => s.airTemp, 1], ["Humidity %", s => s.humid, 1], ["Track °F", s => s.trackTemp, 1],
+  ["Rear stagger", s => s.rStag, 1], ["Front stagger", s => s.fStag, 1], ["Cold LF", s => s.pLF, 1], ["Cold RF", s => s.pRF, 1], ["Cold LR", s => s.pLR, 1], ["Cold RR", s => s.pRR, 1],
+  ["Hot LF", s => s.hLF, 1], ["Hot RF", s => s.hRF, 1], ["Hot LR", s => s.hLR, 1], ["Hot RR", s => s.hRR, 1], ["Tire set", s => tireName(s.tireSet)], ["Tire", s => s.tireCompound], ["Prep", s => s.prep],
+  ["Gear", s => s.clutch && s.axle ? `${s.clutch}/${s.axle}` : ""], ["Gear ratio", s => ratio(s.clutch, s.axle), 1],
+  ["Left %", s => pct(s, "L"), 1], ["Nose %", s => pct(s, "N"), 1], ["Cross %", s => pct(s, "X"), 1], ["Total lbs", s => pct(s, "T"), 1],
+  ["Seat", s => s.seat], ["Rear width", s => s.rearWidth], ["Caster", s => s.caster], ["Camber", s => s.camber], ["Toe", s => s.toe], ["Axle / hubs", s => s.axleHubs],
+  ["Handling", s => ({ good: "Good", tight: "Tight", loose: "Loose" })[s.handling]], ["Rating", s => s.rating ? stars(s.rating) : ""], ["Finish", s => s.finish], ["Best lap", s => s.bestLap, 1]];
+function pct(s, w) {
+  const v = ["wLF", "wRF", "wLR", "wRR"].map(n => num(s[n])); if (!v.every(x => x != null)) return "";
+  const [lf, rf, lr, rr] = v, t = lf + rf + lr + rr; if (!t) return "";
+  return w === "T" ? t.toFixed(1) : ((w === "L" ? lf + lr : w === "N" ? lf + rf : rf + lr) / t * 100).toFixed(1);
+}
+function compareView(idA, idB) {
+  const a = db.setups.find(x => x.id === idA), b = db.setups.find(x => x.id === idB);
+  // older one on the left so changes read left → right
+  const [o, n] = (a.date || "") <= (b.date || "") ? [a, b] : [b, a];
+  let changes = 0;
+  const rows = CMP.map(([label, get, isNum]) => {
+    const x = get(o) || "", y = get(n) || ""; if (!x && !y) return "";
+    const diff = String(x) !== String(y); if (diff && label !== "Date") changes++;
+    let d = ""; if (diff && isNum && num(x) != null && num(y) != null) { const dd = +(num(y) - num(x)).toFixed(3); d = ` <small style="color:var(--clay-dark)">(${dd > 0 ? "+" : ""}${dd})</small>`; }
+    return `<tr class="${diff ? "me" : ""}"><td style="text-align:left">${label}</td><td>${esc(x) || "–"}</td><td>${esc(y) || "–"}${d}</td></tr>`;
+  }).join("");
+  sheet(`<h2>Compare <button class="x" id="cv-x">×</button></h2>
+    <p class="muted" style="margin-top:-6px">${changes} thing${changes === 1 ? "" : "s"} different. Changes are highlighted.</p>
+    <table class="mini"><tr><th style="text-align:left">Setting</th><th>${fmtDate(o.date)}</th><th>${fmtDate(n.date)}</th></tr>${rows}</table>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="cv-back">Back</button></div>`, () => {
+    $("#cv-x").onclick = closeSheet; $("#cv-back").onclick = () => setupDetail(idA);
+  });
+}
+
+/* ---------- SEND TO CREW ---------- */
+function setupText(s) {
+  const k = kartById(s.kartId), t = trackById(s.trackId), r = ratio(s.clutch, s.axle);
+  const L = [`${k ? kartName(k) : "Kart"} @ ${t ? t.name : "track"} — ${fmtDate(s.date)}${s.session ? " " + s.session : ""}`];
+  const add = (a, b) => { if (b) L.push(`${a}: ${b}`); };
+  add("Track", s.cond); add("Weather", [s.airTemp && s.airTemp + "°F", s.humid && s.humid + "% hum", s.trackTemp && "track " + s.trackTemp + "°F"].filter(Boolean).join(", "));
+  add("Stagger", [s.rStag && "rear " + s.rStag + "\"", s.fStag && "front " + s.fStag + "\""].filter(Boolean).join(", "));
+  if (s.pLF || s.pRF || s.pLR || s.pRR) L.push(`Cold psi: LF ${s.pLF || "-"} RF ${s.pRF || "-"} LR ${s.pLR || "-"} RR ${s.pRR || "-"}`);
+  if (s.hLF || s.hRF || s.hLR || s.hRR) L.push(`Hot psi: LF ${s.hLF || "-"} RF ${s.hRF || "-"} LR ${s.hLR || "-"} RR ${s.hRR || "-"}`);
+  add("Tires", [tireName(s.tireSet), s.tireCompound, s.prep].filter(Boolean).join(", "));
+  add("Gear", r && `${s.clutch}/${s.axle} = ${r}`);
+  if (pct(s, "T")) L.push(`Scales: ${pct(s, "T")} lbs, left ${pct(s, "L")}%, nose ${pct(s, "N")}%, cross ${pct(s, "X")}%`);
+  add("Seat", s.seat); add("Caster/camber/toe", [s.caster, s.camber, s.toe].filter(Boolean).join(" / "));
+  add("Handling", ({ good: "Good", tight: "Tight", loose: "Loose" })[s.handling]); add("Finish", s.finish && (s.cars ? `${s.finish} of ${s.cars}` : s.finish)); add("Best lap", s.bestLap);
+  add("Notes", s.notes);
+  L.push("— from Clay Lap"); return L.join("\n");
+}
+async function shareSetup(id) {
+  const s = db.setups.find(x => x.id === id), text = setupText(s);
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text); toast("Copied. Paste it in a text."); }
+  catch (e) { sheet(`<h2>Send to crew <button class="x" data-close>×</button></h2><p class="muted">Copy this and paste it in a text:</p><textarea style="min-height:260px">${esc(text)}</textarea>`); }
+}
+
+/* ---------- SEASON RESULTS ---------- */
+function seasonSheet(kartId, year) {
+  const k = kartById(kartId); if (!k) return;
+  const races = db.setups.filter(s => s.kartId === kartId && ["Heat", "Feature"].includes(s.session) && s.finish);
+  const years = [...new Set(races.map(s => (s.date || "").slice(0, 4)))].sort().reverse();
+  year = year || years[0] || today().slice(0, 4);
+  const yr = races.filter(s => (s.date || "").startsWith(year)).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const stat = list => { const f = list.map(s => parseInt(s.finish)).filter(n => n > 0);
+    return { starts: list.length, wins: f.filter(n => n === 1).length, top3: f.filter(n => n <= 3).length, top5: f.filter(n => n <= 5).length,
+      avg: f.length ? (f.reduce((a, b) => a + b, 0) / f.length).toFixed(1) : "–" }; };
+  const fe = stat(yr.filter(s => s.session === "Feature")), he = stat(yr.filter(s => s.session === "Heat"));
+  const pts = yr.reduce((a, s) => a + (num(s.points) || 0), 0);
+  const nights = [...new Set(yr.map(s => s.date))];
+  sheet(`<h2>🏆 ${year} season <button class="x" id="se-x">×</button></h2>
+    <p class="muted" style="margin-top:-6px">${esc(kartName(k))}${k.cls ? " · " + esc(k.cls) : ""}</p>
+    ${years.length > 1 ? `<div class="chips">${years.map(y => `<button data-y="${y}" class="${y === year ? "on" : ""}">${y}</button>`).join("")}</div>` : ""}
+    ${yr.length ? `
+    <h3>Features</h3><div class="kv"><div><b>${fe.starts}</b><span>Starts</span></div><div><b>${fe.wins}</b><span>Wins</span></div><div><b>${fe.top3}</b><span>Top 3</span></div><div><b>${fe.avg}</b><span>Avg finish</span></div></div>
+    <h3>Heats</h3><div class="kv"><div><b>${he.starts}</b><span>Starts</span></div><div><b>${he.wins}</b><span>Wins</span></div><div><b>${he.top3}</b><span>Top 3</span></div><div><b>${he.avg}</b><span>Avg finish</span></div></div>
+    ${pts ? `<div class="calc-out">Points you logged: <b>${pts}</b><div class="hint" style="color:#d8cabb">Your own count. Your track's official points may differ.</div></div>` : ""}
+    <h3>Race by race</h3>
+    <table class="mini"><tr><th>Date</th><th style="text-align:left">Track</th><th>Race</th><th>Finish</th></tr>${nights.map(d => yr.filter(s => s.date === d).map(s =>
+      `<tr><td>${new Date(d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}</td><td style="text-align:left">${esc((trackById(s.trackId) || {}).name || "")}</td><td>${esc(s.session)}</td><td><b>${esc(s.finish)}</b>${s.cars ? `<small> /${esc(s.cars)}</small>` : ""}</td></tr>`).join("")).join("")}</table>`
+    : `<div class="empty"><div class="big">🏁</div>No races logged for ${year} yet.<br>When you save a setup, pick <b>Heat</b> or <b>Feature</b> as the session and type your finish.</div>`}`, root => {
+    $("#se-x").onclick = () => kartDetail(kartId);
+    root.querySelectorAll("[data-y]").forEach(b => b.onclick = () => seasonSheet(kartId, b.dataset.y));
+  });
+}
+
+/* ---------- TECH CARD ---------- */
+function techCard(k) {
+  const c = CLASSES.find(x => x[0] === k.cls), min = c && c[1], plate = c && c[2];
+  const last = db.setups.filter(s => s.kartId === k.id && pct(s, "T")).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
+  const kw = num(k.kartWeight), dw = num(k.driverWeight), est = kw != null && dw != null ? kw + dw : null;
+  const vs = w => min ? (w >= min ? `<span class="pill good">${(w - min).toFixed(1)} over</span>` : `<span class="pill due">${(min - w).toFixed(1)} light!</span>`) : "";
+  return `<div class="card" style="border-left:5px solid var(--clay)"><div class="title">📋 Tech card</div>
+    <div class="detail-grid" style="margin-top:6px;grid-template-columns:1fr">
+      <div><span>Class</span><b>${esc(k.cls || "–")}</b></div>
+      <div><span>Minimum weight</span><b>${min ? min + " lbs" : "Track rules"}</b></div>
+      ${plate ? `<div><span>Restrictor plate</span><b>${plate}</b></div>` : ""}
+      <div><span>Engine</span><b>${esc(k.engine || "–")}</b></div>
+      ${est != null ? `<div><span>Kart + driver</span><b>${est} ${vs(est)}</b></div>` : ""}
+      ${last ? `<div><span>Last on scales</span><b>${pct(last, "T")} ${vs(+pct(last, "T"))}</b></div>` : ""}
+    </div>
+    ${k.tech ? `<p style="white-space:pre-wrap;margin:8px 0 0">${esc(k.tech)}</p>` : ""}
+    <p class="hint">From the 2027 AKRA 4-Cycle rules. Your track's rules come first. Weigh in after the race with fuel burned off.</p></div>`;
 }
 
 /* ---------- MAINTENANCE (per kart, counted in race nights) ---------- */
@@ -469,7 +716,11 @@ function kartDetail(id) {
     : `<span class="pill good">OK</span>`;
   sheet(`<h2>${esc(kartName(k))} <button class="x" data-close>×</button></h2>
     <p class="muted" style="margin-top:-6px">${esc([k.cls, k.chassis, k.engine, k.tires].filter(Boolean).join(" · ")) || "No details yet"}</p>
-    <div class="row"><button class="btn sm ghost" id="kd-edit">Edit kart</button><button class="btn sm ghost" id="kd-setups">See setups</button></div>
+    <div class="row"><button class="btn sm ghost" id="kd-edit">Edit kart</button><button class="btn sm ghost" id="kd-setups">See setups</button><button class="btn sm dark" id="kd-season">🏆 Season results</button></div>
+    ${techCard(k)}
+    <h3>🛞 Tires</h3>
+    ${tireList(k)}
+    <div class="row"><button class="btn sm ghost" id="kd-tire">＋ Add tire set</button><label style="margin:0;font-weight:600;display:flex;gap:6px;align-items:center"><input type="checkbox" id="kd-old" style="width:auto" ${showOldTires ? "checked" : ""}> Show retired</label></div>
     <h3>🔧 Maintenance</h3>
     <div class="card" style="padding:4px 14px">
       <div class="mrow"><div><div class="nm">Race nights logged</div><div class="sub muted">${nights.length ? "Last: " + fmtDate(nights[nights.length - 1]) : "Saving a setup or timing laps counts the night."}</div></div>
@@ -482,6 +733,10 @@ function kartDetail(id) {
     <p class="hint">These are starting points. Tap an item to set how often you do it, or follow what your engine builder says.</p>
     ${k.log.length ? `<h3>History</h3>${k.log.slice().reverse().slice(0, 15).map(l => `<div class="mrow"><span>${esc(l.item)}</span><span class="muted">${fmtDate(l.date)}</span></div>`).join("")}` : ""}`, root => {
     $("#kd-edit").onclick = () => kartForm(id);
+    $("#kd-season").onclick = () => seasonSheet(id);
+    $("#kd-tire").onclick = () => tireForm(id, null);
+    $("#kd-old").onchange = e => { showOldTires = e.target.checked; kartDetail(id); };
+    root.querySelectorAll("[data-tire]").forEach(c => c.onclick = () => tireDetail(c.dataset.tire));
     $("#kd-setups").onclick = () => { closeSheet(); filt = { kart: id, track: "" }; go("setups"); };
     $("#kd-night").onclick = () => { if (!k.nights.includes(today())) k.nights.push(today()); save(); kartDetail(id); toast("Race night logged"); };
     root.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
@@ -649,7 +904,7 @@ function renderMore() {
   const last = db.backedUp ? new Date(db.backedUp).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "never";
   m.innerHTML = `<h2>Your data</h2>
   <div class="card"><div class="title">🔒 It all stays on this phone</div>
-    <p class="muted">No sign-up and nothing is sent anywhere. If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
+    <p class="muted">No sign-up and your setups are never sent anywhere. (The weather button only sends your track's location to a free weather service, Open-Meteo.) If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
     <p class="muted">You have <b>${db.karts.length}</b> kart${db.karts.length === 1 ? "" : "s"}, <b>${db.tracks.length}</b> track${db.tracks.length === 1 ? "" : "s"} and <b>${db.setups.length}</b> setup${db.setups.length === 1 ? "" : "s"}. Last backup: <b>${last}</b>.</p>
     <div class="row"><button class="btn" id="bk">⬇️ Save a backup file</button><button class="btn ghost" id="rs">⬆️ Restore from backup</button></div>
     <input type="file" id="rs-file" accept=".json,application/json" hidden></div>
@@ -676,7 +931,7 @@ function renderMore() {
         const d = JSON.parse(r.result);
         if (!d || !Array.isArray(d.karts) || !Array.isArray(d.tracks) || !Array.isArray(d.setups)) throw 0;
         if (!confirm(`Replace what's on this phone with the backup (${d.karts.length} karts, ${d.tracks.length} tracks, ${d.setups.length} setups)?`)) return;
-        if (!Array.isArray(d.runs)) d.runs = [];
+        if (!Array.isArray(d.runs)) d.runs = []; if (!Array.isArray(d.tires)) d.tires = [];
         db = d; save(); toast("Restored ✓"); renderMore();
       } catch (err) { alert("That file isn't a Clay Lap backup."); }
     };
