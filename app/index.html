@@ -21,6 +21,19 @@
   header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
   header svg{width:30px;height:30px;flex:none}
   header h1{font-size:1.1rem;margin:0;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+  #hdr-more{margin-left:auto;background:none;border:0;font-size:1.5rem;cursor:pointer;padding:4px 6px}
+  details.rule{background:var(--white);border:1px solid var(--sand);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  details.rule>summary{list-style:none;cursor:pointer;padding:14px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  details.rule>summary::-webkit-details-marker{display:none}
+  details.rule>summary::after{content:"＋";color:var(--clay);font-weight:900}
+  details.rule[open]>summary::after{content:"－"}
+  details.rule>summary small{display:block;font-weight:600;color:var(--muted);font-size:.8rem;margin-top:2px}
+  details.rule .body{padding:0 14px 14px}
+  .rt{width:100%;border-collapse:collapse;font-size:.9rem}
+  .rt td{padding:7px 4px;border-top:1px dashed var(--sand);vertical-align:top}
+  .rt td:first-child{font-weight:700;width:38%;color:var(--ink)}
+  .flag{display:inline-block;width:22px;height:15px;border-radius:2px;border:1px solid #999;vertical-align:-2px;margin-right:6px}
+  ul.tight{margin:6px 0 0;padding-left:20px} ul.tight li{margin:4px 0}
   header small{display:block;font-weight:600;letter-spacing:0;text-transform:none;color:#d8cabb;font-size:.75rem}
   main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);display:flex;padding-bottom:env(safe-area-inset-bottom)}
@@ -105,6 +118,7 @@
 <header>
   <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2b2622"/><ellipse cx="32" cy="32" rx="22" ry="14" fill="none" stroke="#c8632b" stroke-width="7"/><circle cx="50" cy="26" r="4" fill="#f7efe4"/></svg>
   <h1>Clay Lap<small id="hdr-sub">Pit Notebook</small></h1>
+  <button id="hdr-more" aria-label="Your data and settings">⚙️</button>
 </header>
 <main id="main"></main>
 <nav class="tabs" id="tabs">
@@ -113,7 +127,7 @@
   <button data-tab="karts"><span class="ic">🏎️</span>Karts</button>
   <button data-tab="timer"><span class="ic">⏱️</span>Timer</button>
   <button data-tab="tools"><span class="ic">🧮</span>Tools</button>
-  <button data-tab="more"><span class="ic">⚙️</span>More</button>
+  <button data-tab="rules"><span class="ic">📖</span>Rules</button>
 </nav>
 
 <script>
@@ -182,7 +196,8 @@ function handPill(h) { const m = { good: ["good", "Good"], tight: ["tight", "Tig
 /* ---------- tabs ---------- */
 function go(t) { tab = t; document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); render(); window.scrollTo(0, 0); }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.tab));
-function render() { if (tab !== "timer") releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, timer: renderTimer, tools: renderTools, more: renderMore })[tab](); }
+$("#hdr-more").onclick = () => go("more");
+function render() { if (tab !== "timer") releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, timer: renderTimer, tools: renderTools, rules: renderRules, more: renderMore })[tab](); }
 
 /* ---------- SETUPS ---------- */
 function setupCard(s) {
@@ -847,6 +862,123 @@ function runDetail(id) {
   });
 }
 
+
+/* ---------- RULES (our plain-words summary of the 2027 AKRA 4-Cycle Tech Manual) ---------- */
+const RULEBOOK = "https://akraracing.com/wp-content/uploads/2026/11/2027_akra_4cycle_tm.pdf";
+const RULE_CLASSES = [
+  { name: "Kid Kart", sub: "Ages 5–7 · Comer 50cc", blurb: "Ages 5–7 on the Comer 50cc. Safety first, and learning to love it.",
+    match: /kid kart/i,
+    rules: [["Age", "5 to 7"], ["Engine", "Comer 50cc box stock, unaltered, fixed-jet carb, stock exhaust"], ["Fuel", "Gas and oil"],
+      ["Gear", "Unaltered 89-tooth sprocket (it's fixed)"], ["Nose height", "14″ max, ground to top of nose"]] },
+  { name: "Rookie: Junior Amateur & Red Plate", sub: "Ages 5–8 · Clone, .375″ red plate", blurb: "Junior Amateur and Red Plate Champ, ages 5–8, with the red .375″ plate.",
+    match: /junior amateur|red plate/i,
+    rules: [["Box Stock Junior Amateur", "Ages 5–8 · <b>230 lbs</b> · .375″ restrictor · steel drum shoe clutch only · 14″ max nose"],
+      ["Red Plate Champ (caged)", "Ages 5–8 · <b>275 lbs</b> · .375″ restrictor · drum or disc clutch"],
+      ["Engine & fuel", "6.5 Clone OHV · 87 octane gas only · AKRA exhaust"], ["Tires & gear", "Your track decides"]] },
+  { name: "Junior 1, 2 & 3", sub: "Ages 8–15 · Clone, green / purple / blue plates", blurb: "Green, purple and blue plates. Weight and plate rules change as kids move up.",
+    match: /junior [123]|green plate|purple plate|blue plate/i,
+    rules: [["Junior 1 (ages 8–10)", "Box Stock <b>265 lbs</b> · Green Plate Champ <b>300 lbs</b> · <b>.425″</b> restrictor · 14″ max nose, no steering fairing"],
+      ["Junior 2 (ages 10–12)", "Box Stock <b>290 lbs</b> · Purple Plate Champ <b>325 lbs</b> · <b>.500″</b> restrictor · 14″ max nose, no steering fairing"],
+      ["Junior 3 (ages 12–15)", "Box Stock <b>320 lbs</b> · Blue Plate Champ <b>350 lbs</b> · <b>.550″</b> restrictor"],
+      ["All juniors", "6.5 Clone OHV · 87 octane gas only · AKRA exhaust · any steel or disc clutch"], ["Tires", "Your track's tire rule"]] },
+  { name: "Box Stock", sub: "Ages 15 & up · the most popular class", blurb: "Lite, Medium, Heavy, Super Heavy, Senior and Pro. Stock Clones, all about setup.",
+    match: /^(pro )?box stock (lite|medium|heavy|super heavy|senior|amateur)/i,
+    rules: [["Box Stock weights", "Lite <b>330</b> · Medium <b>350</b> · Heavy <b>375</b> · Super Heavy <b>425 lbs</b> (200 lb minimum driver)"],
+      ["Box Stock Senior (35+)", "<b>375 lbs</b>"], ["Box Stock Amateur (15–17)", "<b>375 lbs</b> · .550″ restrictor"],
+      ["Pro Box Stock", "Lite 330 · Medium 350 · Heavy 375 · Super Heavy 400 lbs (200 lb max kart) · disc clutch allowed"],
+      ["Engine & fuel", "6.5 Clone OHV · 87 octane gas only · AKRA exhaust · any steel or disc clutch"], ["Tires", "Your track's tire rule"]] },
+  { name: "Champ Karts (caged)", sub: "Sr Champ · Amateur Champ · plate Champ classes", blurb: "Caged karts, from the plated junior Champ classes to Senior Champ.",
+    match: /sr champ|non-pro champ/i,
+    rules: [["Box Stock Sr Champ", "Ages 15 & up · <b>400 lbs</b>"], ["Amateur Non-Pro Champ", "Ages 15–17 · <b>400 lbs</b> · unrestricted"],
+      ["Junior Champ plates", "Red 275 · Green 300 · Purple 325 · Blue 350 lbs (see Rookie and Junior)"],
+      ["Engine & fuel", "6.5 Clone OHV · 87 octane gas only · AKRA exhaust · drum or disc clutch"],
+      ["Note", "A kart with a bolt-on cage is not a champ kart"], ["Gear tip", "Nomex driving suit recommended for champ kart drivers"]] },
+  { name: "Predator & 212", sub: "Track-option 212 classes", blurb: "212 classes run under local track rules, where chassis setup wins races.",
+    match: /predator|212/i,
+    rules: [["AKRA's 212 class", "Dyno Cams Ducar DCD212 is an AKRA <b>track option</b> class: stock Ducar 212, 87 octane only"],
+      ["Plates or coil", "Tracks may use the red / green / purple / blue plates or a 5,200 RPM coil for entry-level classes"],
+      ["Predator classes", "Run under <b>your track's rules</b>, not a national AKRA class. Get your track's rule sheet"],
+      ["Weight", "Set by your track"]] },
+  { name: "Methanol Clone", sub: "Stock Appearing · Builders Prepared / Limited Modified", blurb: "Stock Appearing and Builders Prepared. More power, and setups that keep up.",
+    match: /methanol|builders|stock appearing/i,
+    rules: [["Stock Appearing 6.5 OHV, Heavy", "Ages 15 & up · <b>375 lbs</b> · methanol only · built to AKRA Super Box spec"],
+      ["Builders Prepared / Limited Modified", "Ages 15 & up · methanol only · built to AKRA BP spec"], ["Exhaust", "AKRA approved, per the engine spec"]] },
+  { name: "Briggs", sub: "Animal · Raptor · 206", blurb: "Animal, Raptor and 206, at the tracks that still run them.",
+    match: /briggs/i,
+    rules: [["Heads up", "AKRA says most tracks have swapped the Briggs classes for Clone classes. Check if yours still runs them"],
+      ["Stock (Briggs 5 hp)", "Lite <b>330</b> · Medium <b>350</b> · Heavy <b>375</b> · Senior (35+) <b>375 lbs</b>"],
+      ["Super Heavy / Animal Heavy", "Animal <b>400</b> / Raptor 375 (Super Heavy) · Animal Heavy <b>375 lbs</b>"],
+      ["Fuel", "Methanol only · AKRA exhaust"], ["Briggs 206", "Has its own engine rules. See the 206 section of the rulebook"]] }
+];
+const FLAGS = [["#2f9e44", "Green", "Track is clear. Go racing."],
+  ["#f2c200", "Yellow", "Caution. Waving in a corner = trouble there, no passing in that corner. Shown at the starter's stand = full-course yellow: slow down, no passing until green."],
+  ["#ffffff", "White", "One lap to go (not every track shows it)."],
+  ["repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/8px 8px", "Checkered", "Race is over. Slow down and go straight to post-tech. If it comes out with a red or yellow, the finish is the last scored lap, so don't race back to it."],
+  ["#e03131", "Red", "Race stopped. Slow to a safe stop and go to the starting grid as the workers tell you. Restart in the order of the last scored green lap."],
+  ["#1c7ed6", "Blue", "Faster karts are about to lap you. Let them by safely. Blocking can get you black-flagged."],
+  ["#111", "Black", "Rolled and pointed at you: a warning for driving. Waved: you're disqualified, leave the track now."],
+  ["radial-gradient(circle,#e8590c 30%,#111 32%)", "Meatball (black with a circle)", "Mechanical or tech problem (like losing your neck brace). Pull in to the pits."]];
+function classGroup(cls) { return cls ? RULE_CLASSES.findIndex(g => g.match.test(cls)) : -1; }
+function renderRules() {
+  $("#hdr-sub").textContent = "Rules";
+  const m = $("#main");
+  const mine = db.karts.map(k => ({ k, g: classGroup(k.cls) })).filter(x => x.g >= 0);
+  const rt = rows => `<table class="rt">${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${b}</td></tr>`).join("")}</table>`;
+  m.innerHTML = `<h2>Rules &amp; regulations</h2>
+  <p class="muted">Most dirt ovals race under the <b>AKRA</b> rulebook, so this follows the <b>2027 AKRA 4-Cycle Tech Manual</b>, in plain words. Some tracks run <b>NKA</b> or their own rules. <b>Your track's rules always win</b>, so get their rule sheet too.</p>
+  ${mine.length ? `<div class="note">Your karts: ${mine.map(x => `<button class="btn sm dark" style="margin:4px 4px 0 0" data-open="c${x.g}">${esc(kartName(x.k))} → ${esc(RULE_CLASSES[x.g].name)}</button>`).join("")}</div>` : ""}
+  <h3>Find your class</h3>
+  ${RULE_CLASSES.map((g, i) => `<details class="rule" id="c${i}"><summary><span>${esc(g.name)}<small>${esc(g.sub)}</small></span></summary><div class="body">
+    <p style="margin:0 0 6px">${esc(g.blurb)}</p>${rt(g.rules)}</div></details>`).join("")}
+  <h3>For every class</h3>
+  <details class="rule"><summary><span>🪖 Driver safety gear<small>Checked at pre-tech</small></span></summary><div class="body"><ul class="tight">
+    <li><b>Full-face motorsports helmet</b> with a full visor, strapped on. Must not be expired (see Helmets).</li>
+    <li><b>Collar-type neck brace</b>, unaltered, made for motorsports. Required in all sit-up classes. Lose it during a race and you get the meatball flag.</li>
+    <li><b>Jacket</b> of leather, vinyl, abrasion-resistant nylon or similar, plus <b>full-length pants</b>.</li>
+    <li><b>Gloves, socks and laced shoes</b> (racing shoes or sneakers). No Crocs, slip-ons or open toes.</li>
+    <li>Long hair must be tucked in a head sock or balaclava. No loose clothes, bandanas, scarves, hoods or loose belts.</li>
+    <li>Chest protector (flak jacket) strongly recommended. Nomex recommended for champ karts.</li>
+    <li>No weight added to the driver's clothes. No cameras on the helmet or body; mount them on the kart.</li></ul></div></details>
+  <details class="rule"><summary><span>⛑️ Helmets: is mine still legal?<small>Look at the sticker inside your helmet</small></span></summary><div class="body">
+    ${rt([["Snell SA2020, M2020, K2020", "Good through <b>12/31/2030</b>"], ["Snell SA2015 / M2015", "<b>Expired</b> after 12/31/2025"],
+      ["Snell CMR / CMS (youth)", "10 years from the date it was made"], ["SFI 24.1, 31.1, 41.1 /2025", "Good until 1/1/2037"],
+      ["SFI 24.1, 31.1, 41.1 /2020", "Good until 1/1/2032"], ["SFI 24.1, 31.1, 41.1 /2015", "Runs out <b>1/1/2027</b>: no good for the 2027 season"],
+      ["SFI /2010", "<b>Expired</b> 1/1/2022"], ["FIA 8859 / 8860", "Check the date on the tag (about 10 years)"]])}
+    <p class="hint">SFI 24.1 is the youth helmet. Buying a new one? Get the newest sticker so it lasts the most seasons.</p></div></details>
+  <details class="rule"><summary><span>🧱 Lead (ballast)<small>How weight must be bolted on</small></span></summary><div class="body"><ul class="tight">
+    <li>Every weight bolted to the kart with at least a <b>5/16″ bolt</b>.</li>
+    <li>Any single weight <b>over 7 lbs needs two</b> 5/16″ bolts.</li>
+    <li>Every weight bolt must be <b>cotter keyed, safety wired or double nutted</b>.</li>
+    <li>Bolts through the seat need large fender washers.</li>
+    <li>Lead sitting loose in the seat to make weight for another class is against the rules.</li></ul>
+    <p class="hint">Use the "How much lead do I need?" tool on the Tools tab.</p></div></details>
+  <details class="rule"><summary><span>🏁 Flags<small>What each one means</small></span></summary><div class="body">
+    ${FLAGS.map(([c, n, d]) => `<p style="margin:8px 0"><span class="flag" style="background:${c}"></span><b>${n}:</b> ${d}</p>`).join("")}
+    <p class="hint">Flags can be different at your track. They'll go over it at the drivers' meeting.</p></div></details>
+  <details class="rule"><summary><span>📋 Race-day rules<small>Scales, points, pits, protests</small></span></summary><div class="body"><ul class="tight">
+    <li><b>Drivers' meeting is mandatory.</b> Can't make it? Check in with the race director.</li>
+    <li><b>Pit lane is always a yellow:</b> safe speed, no passing going in. Passing or unsafe driving there = DQ.</li>
+    <li><b>To get points:</b> leave the grid under power, take the green, sign at the scales when you weigh in, and pass post-tech.</li>
+    <li>Your <b>age on January 1st</b> is your age for the whole season. You can move up if you have a birthday, but once you move to a senior class you can't move back to junior.</li>
+    <li>Bring a photo ID or birth certificate. Anyone under 18 needs a minor's release.</li>
+    <li>The kart is the entry. Once it runs a lap in a race, you can't switch karts without the race director's OK.</li>
+    <li><b>Mufflers / approved silencers are required</b> in all classes.</li>
+    <li>Data systems are legal. <b>Two-way radios are not</b> (only the track uses them).</li>
+    <li>Drivers are responsible for their pit crew's behavior.</li>
+    <li><b>Protests:</b> only someone in the same class, turned in within 30 minutes of the race (or of results being posted for scoring).</li></ul></div></details>
+  <details class="rule"><summary><span>🔧 Kart safety checks<small>What pre-tech looks at</small></span></summary><div class="body"><ul class="tight">
+    <li>Kart neat and in good repair, built to the rules for its class.</li>
+    <li>All steering bolts and nuts cotter keyed and/or safety wired, Grade 5 or better.</li>
+    <li>European-style clevis snap pins safety wired.</li>
+    <li>Body panels fastened tight with no sharp edges.</li>
+    <li>Mirrors only on champ karts, mounted to the kart.</li></ul></div></details>
+  <div class="card" style="margin-top:14px"><div class="title">📄 The official rulebook</div>
+    <p class="muted">This is our short version. For every detail (engine specs, measurements, tech), read the real 2027 AKRA 4-Cycle Tech Manual. It needs signal to open.</p>
+    <a class="btn sm" href="${RULEBOOK}" target="_blank" rel="noopener">Open the AKRA rulebook (PDF)</a></div>
+  <p class="hint" style="text-align:center">Clay Lap is not affiliated with or endorsed by AKRA or NKA. Rules change every season. Last checked against the 2027 manual.</p>`;
+  m.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const d = $("#" + b.dataset.open); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); });
+}
+
 /* ---------- TOOLS ---------- */
 function renderTools() {
   $("#hdr-sub").textContent = "Tools";
@@ -889,7 +1021,7 @@ function renderTools() {
     if (!mn || kw == null || dw == null) { $("#l-out").innerHTML = ""; return; }
     const need = mn + cu - kw - dw;
     $("#l-out").innerHTML = `<div class="calc-out">${need > 0 ? `Add about <b>${need.toFixed(1)} lbs</b> of lead` : `No lead needed. You're <b>${(-need).toFixed(1)} lbs</b> over (with cushion).`}</div>
-      ${need > 0 ? `<p class="hint">Bolt it on solid. Where you put it changes how the kart handles, so re-check your scale numbers after. Your track's rules say how lead must be mounted.</p>` : ""}`;
+      ${need > 0 ? `<p class="hint">AKRA: every weight bolted on with at least a 5/16″ bolt, two bolts on any weight over 7 lbs, and every bolt cotter keyed, safety wired or double nutted. Where you put it changes how the kart handles, so re-check your scales after.</p>` : ""}`;
   };
   ["#l-min", "#l-kart", "#l-drv", "#l-cush"].forEach(s => $(s).addEventListener("input", lead)); lead();
   const st = () => { const r = num($("#st-r").value), l = num($("#st-l").value);
@@ -899,7 +1031,7 @@ function renderTools() {
 
 /* ---------- MORE ---------- */
 function renderMore() {
-  $("#hdr-sub").textContent = "More";
+  $("#hdr-sub").textContent = "Your data & info";
   const m = $("#main");
   const last = db.backedUp ? new Date(db.backedUp).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "never";
   m.innerHTML = `<h2>Your data</h2>
@@ -911,9 +1043,23 @@ function renderMore() {
   <div class="card"><div class="title">📲 Put it on your home screen</div>
     <p class="muted"><b>iPhone:</b> in Safari, tap the Share button, then <b>Add to Home Screen</b>.<br><b>Android:</b> in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
     <p class="muted">After that it opens like any other app, even with no signal at the track.</p></div>
-  <div class="card"><div class="title">📘 Need a starting setup?</div>
-    <p class="muted">The Clay Lap Dirt Kart Setup Guide has baseline setups for every AKRA class, tight vs. loose fix charts and a full gear chart.</p>
-    <a class="btn ghost sm" href="../#guides">See the guides</a></div>
+  <h2 style="margin-top:22px">Clay Lap guides</h2>
+  <p class="muted">Printable PDF guides for dirt oval karts, every class. <b>Coming soon.</b></p>
+  ${[["Dirt Kart Setup Guide", "Baseline setups for every class, plus what to change when the kart is tight or loose."],
+    ["Race-Day Checklist Pack", "Printable checklists so nothing gets left at home and nothing gets missed between heats."],
+    ["Dirt Tires & Track Conditions", "How to read the track as it changes from hot laps to the feature, and what to do about it."],
+    ["Kart Engine Care", "Keep the motor healthy and legal, whether it's a Clone, Predator, 212 or Briggs."],
+    ["Junior Racer Parent's Guide", "For moms and dads new to the sport: how to get your kid racing safely without wasting money."],
+    ["Pass Tech Every Time", "The things that get karts sent home at tech, and how to check them yourself first."]]
+    .map(([t, d]) => `<div class="card" style="padding:10px 14px"><div class="title">📘 ${esc(t)}</div><div class="sub">${esc(d)}</div></div>`).join("")}
+  <a class="btn ghost sm" href="../#guides">See the guides on the website</a>
+  <h2 style="margin-top:22px">Questions</h2>
+  ${[["Does it cost anything?", "The app is free right now. No sign-up."],
+    ["Will this work for my class?", "Yes, if you race on a dirt oval: Kid Kart, Rookie, Junior 1, 2 and 3, every Box Stock weight class, Champ Karts, Predator and 212, Methanol Clone and Briggs."],
+    ["Does it follow my track's rules?", "The Rules tab follows the 2027 AKRA 4-Cycle rulebook, which most dirt tracks around here use. Tracks often add their own rules, so check your track's rule sheet too. Your track's rules win."],
+    ["Can other people see my setups?", "No. They stay on this phone unless you tap Send to crew."],
+    ["I got a new phone. How do I keep my setups?", "Tap Save a backup file above on your old phone, send that file to your new phone, then tap Restore from backup."]]
+    .map(([q, a]) => `<details class="rule"><summary><span>${esc(q)}</span></summary><div class="body">${esc(a)}</div></details>`).join("")}
   <p class="muted" style="text-align:center;margin-top:20px">Clay Lap · Setup guides &amp; race-day tools for dirt oval karts<br><a href="../">claylap home</a></p>`;
   $("#bk").onclick = () => {
     db.backedUp = new Date().toISOString(); save();
