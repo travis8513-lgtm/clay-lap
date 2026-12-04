@@ -24,13 +24,13 @@
   header small{display:block;font-weight:600;letter-spacing:0;text-transform:none;color:#d8cabb;font-size:.75rem}
   main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-  nav.tabs button{flex:1;background:none;border:0;color:#bfb1a3;padding:9px 2px 8px;font:700 .72rem inherit;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+  nav.tabs button{flex:1;min-width:0;background:none;border:0;color:#bfb1a3;padding:9px 1px 8px;font-weight:700;font-size:.68rem;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
   nav.tabs button .ic{font-size:1.25rem;line-height:1}
   nav.tabs button.on{color:var(--clay-light)}
   h2{font-size:1.25rem;font-weight:900;text-transform:uppercase;margin:4px 0 10px;color:var(--ink)}
   h3{font-size:1rem;margin:16px 0 6px;color:var(--ink)}
   .muted{color:var(--muted);font-size:.9rem}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font:800 1rem inherit;cursor:pointer;background:var(--clay);color:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:1rem;font-family:inherit;cursor:pointer;background:var(--clay);color:#fff}
   .btn:active{transform:scale(.98)}
   .btn.full{width:100%}
   .btn.ghost{background:var(--white);color:var(--ink);border:1.5px solid var(--sand)}
@@ -52,7 +52,7 @@
   .kv b{display:block;font-size:.98rem}
   .kv span{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
   .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
-  .chips button{flex:none;border:1.5px solid var(--sand);background:var(--white);border-radius:999px;padding:7px 12px;font:700 .85rem inherit;color:var(--ink);cursor:pointer}
+  .chips button{flex:none;border:1.5px solid var(--sand);background:var(--white);border-radius:999px;padding:7px 12px;font-weight:700;font-size:.85rem;font-family:inherit;color:var(--ink);cursor:pointer}
   .chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   .empty{text-align:center;padding:30px 14px;color:var(--muted)}
   .empty .big{font-size:2.4rem}
@@ -71,7 +71,7 @@
   fieldset{border:1px solid var(--sand);border-radius:12px;padding:6px 12px 12px;margin:12px 0 0;background:#fffaf4}
   legend{font-weight:900;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--clay-dark);padding:0 6px}
   .seg{display:flex;gap:6px;flex-wrap:wrap}
-  .seg button{flex:1;min-width:70px;border:1.5px solid var(--sand);background:var(--white);border-radius:10px;padding:9px 6px;font:700 .85rem inherit;cursor:pointer;color:var(--ink)}
+  .seg button{flex:1;min-width:70px;border:1.5px solid var(--sand);background:var(--white);border-radius:10px;padding:9px 6px;font-weight:700;font-size:.85rem;font-family:inherit;cursor:pointer;color:var(--ink)}
   .seg button.on{background:var(--clay);border-color:var(--clay);color:#fff}
   .starpick button{font-size:1.6rem;background:none;border:0;color:var(--sand);cursor:pointer;padding:0 3px}
   .starpick button.on{color:var(--clay)}
@@ -87,6 +87,18 @@
   table.mini td,table.mini th{padding:6px;border-bottom:1px solid var(--sand);text-align:center}
   table.mini th{background:var(--ink);color:#fff}
   table.mini tr.me td{background:var(--clay-pale);font-weight:800}
+  .clock{background:var(--ink);color:#fff;border-radius:16px;padding:16px;text-align:center}
+  .clock .now{font-size:3.4rem;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05}
+  .clock .meta{display:flex;justify-content:space-around;margin-top:8px;font-size:.8rem;color:#d8cabb}
+  .clock .meta b{display:block;color:var(--clay-light);font-size:1.15rem;font-variant-numeric:tabular-nums}
+  .lapbtn{width:100%;height:150px;margin-top:10px;border:0;border-radius:18px;background:var(--clay);color:#fff;font-weight:900;font-size:2.2rem;font-family:inherit;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;user-select:none}
+  .lapbtn:active{background:var(--clay-dark)}
+  .lapbtn.go{background:var(--good)}
+  .laps td{font-variant-numeric:tabular-nums}
+  .laps tr.best td{background:#e3f1e3;font-weight:800}
+  .due{background:#fbe4e1;color:var(--bad)} .soon-p{background:#fff1d6;color:#8a5a00}
+  .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--sand)}
+  .mrow .nm{font-weight:700}
 </style>
 </head>
 <body>
@@ -99,6 +111,7 @@
   <button data-tab="setups"><span class="ic">📋</span>Setups</button>
   <button data-tab="tracks"><span class="ic">🏁</span>Tracks</button>
   <button data-tab="karts"><span class="ic">🏎️</span>Karts</button>
+  <button data-tab="timer"><span class="ic">⏱️</span>Timer</button>
   <button data-tab="tools"><span class="ic">🧮</span>Tools</button>
   <button data-tab="more"><span class="ic">⚙️</span>More</button>
 </nav>
@@ -107,10 +120,10 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const empty = () => ({ v: 1, karts: [], tracks: [], setups: [] });
+const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
-for (const k of ["karts", "tracks", "setups"]) if (!Array.isArray(db[k])) db[k] = [];
+for (const k of ["karts", "tracks", "setups", "runs"]) if (!Array.isArray(db[k])) db[k] = [];
 const save = () => { db.saved = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(db)); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -169,7 +182,7 @@ function handPill(h) { const m = { good: ["good", "Good"], tight: ["tight", "Tig
 /* ---------- tabs ---------- */
 function go(t) { tab = t; document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); render(); window.scrollTo(0, 0); }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.tab));
-function render() { ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, tools: renderTools, more: renderMore })[tab](); }
+function render() { if (tab !== "timer") releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, timer: renderTimer, tools: renderTools, more: renderMore })[tab](); }
 
 /* ---------- SETUPS ---------- */
 function setupCard(s) {
@@ -262,6 +275,7 @@ function setupForm(id, preset = {}) {
       $("#scale-out").textContent = w.every(x => x != null && x >= 0) && w.reduce((a, b) => a + b, 0) > 0 ? scaleText(...w) : "Enter all four corners to see left, nose and cross %.";
     };
     root.querySelectorAll("input").forEach(i => i.addEventListener("input", upd)); upd();
+    if (!ex && !$("#f-bestLap").value) { const b = bestFromRuns($("#f-kartId").value, $("#f-trackId").value, $("#f-date").value); if (b) { $("#f-bestLap").value = b; } }
     const copyBtn = () => { const b = $("#copy-last"); if (b) b.onclick = () => {
       const src = lastSetup($("#f-kartId").value, $("#f-trackId").value); if (!src) return;
       SETUP_FIELDS.filter(n => !["finish", "bestLap", "notes"].includes(n)).forEach(n => { const el = $("#f-" + n); if (el) el.value = src[n] ?? ""; });
@@ -350,7 +364,7 @@ function trackForm(id) {
     if (id) $("#t-del").onclick = () => {
       const n = db.setups.filter(s => s.trackId === id).length;
       if (confirm(`Delete ${t.name}${n ? ` and its ${n} saved setup${n === 1 ? "" : "s"}` : ""}? This can't be undone.`)) {
-        db.tracks = db.tracks.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.trackId !== id);
+        db.tracks = db.tracks.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.trackId !== id); db.runs = db.runs.filter(r => r.trackId !== id);
         if (filt.track === id) filt.track = ""; save(); closeSheet(); render(); toast("Deleted");
       }
     };
@@ -386,11 +400,12 @@ function renderKarts() {
   m.innerHTML = `<h2>Your karts</h2><p class="muted">Run more than one kart or class? Add each one so their setups stay separate.</p>
     <button class="btn full" id="add-kart">＋ Add kart</button><div style="height:10px"></div>
     ${db.karts.length ? db.karts.map(k => { const n = db.setups.filter(s => s.kartId === k.id).length;
+      const due = maintDue(k).filter(x => x.state === "due").length;
       return `<div class="card tap" data-kart="${k.id}"><div class="top"><div><div class="title">${esc(kartName(k))}</div>
-      <div class="sub">${esc([k.cls, k.chassis, k.engine, k.tires].filter(Boolean).join(" · "))}</div></div><span class="pill">${n} setup${n === 1 ? "" : "s"}</span></div></div>`; }).join("")
+      <div class="sub">${esc([k.cls, k.chassis, k.engine, k.tires].filter(Boolean).join(" · "))}</div></div><div style="text-align:right"><span class="pill">${n} setup${n === 1 ? "" : "s"}</span>${due ? `<div style="margin-top:4px"><span class="pill due">🔧 ${due} due</span></div>` : ""}</div></div></div>`; }).join("")
       : `<div class="empty"><div class="big">🏎️</div>No karts yet.</div>`}`;
   $("#add-kart").onclick = () => kartForm();
-  m.querySelectorAll("[data-kart]").forEach(c => c.onclick = () => kartForm(c.dataset.kart));
+  m.querySelectorAll("[data-kart]").forEach(c => c.onclick = () => kartDetail(c.dataset.kart));
 }
 function kartForm(id) {
   const k = id ? kartById(id) : {};
@@ -417,10 +432,163 @@ function kartForm(id) {
     if (id) $("#k-del").onclick = () => {
       const n = db.setups.filter(s => s.kartId === id).length;
       if (confirm(`Delete ${kartName(k)}${n ? ` and its ${n} saved setup${n === 1 ? "" : "s"}` : ""}? This can't be undone.`)) {
-        db.karts = db.karts.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.kartId !== id);
+        db.karts = db.karts.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.kartId !== id); db.runs = db.runs.filter(r => r.kartId !== id);
         if (filt.kart === id) filt.kart = ""; save(); closeSheet(); render(); toast("Deleted");
       }
     };
+  });
+}
+
+/* ---------- MAINTENANCE (per kart, counted in race nights) ---------- */
+// Starting points only; every racer sets their own.
+const DEFAULT_MAINT = [["Oil change", 1], ["Air filter clean", 1], ["Chain clean & lube", 1], ["Clutch clean & check", 3], ["Valve lash check", 3], ["Spark plug", 5]];
+function ensureMaint(k) {
+  if (!Array.isArray(k.maint)) k.maint = DEFAULT_MAINT.map(([name, every]) => ({ id: uid(), name, every, last: "" }));
+  if (!Array.isArray(k.nights)) k.nights = [];
+  if (!Array.isArray(k.log)) k.log = [];
+  return k;
+}
+function raceNights(k) {
+  const d = new Set([...db.setups.filter(s => s.kartId === k.id).map(s => s.date), ...db.runs.filter(r => r.kartId === k.id).map(r => r.date), ...(k.nights || [])]);
+  d.delete(""); d.delete(undefined); return [...d].sort();
+}
+function maintDue(k) {
+  const items = Array.isArray(k.maint) ? k.maint : DEFAULT_MAINT.map(([name, every]) => ({ name, every, last: "" }));
+  const nights = raceNights(k);
+  return items.map(it => {
+    const since = nights.filter(d => !it.last || d > it.last).length, every = +it.every || 0;
+    const state = !every ? "ok" : since >= every ? "due" : (every > 1 && since === every - 1) ? "soon" : "ok";
+    return { ...it, since, state };
+  });
+}
+function kartDetail(id) {
+  const k = kartById(id); if (!k) return;
+  ensureMaint(k); save();
+  const nights = raceNights(k), items = maintDue(k);
+  const pill = it => it.state === "due" ? `<span class="pill due">Due</span>` : it.state === "soon" ? `<span class="pill soon-p">Due next night</span>`
+    : `<span class="pill good">OK</span>`;
+  sheet(`<h2>${esc(kartName(k))} <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">${esc([k.cls, k.chassis, k.engine, k.tires].filter(Boolean).join(" · ")) || "No details yet"}</p>
+    <div class="row"><button class="btn sm ghost" id="kd-edit">Edit kart</button><button class="btn sm ghost" id="kd-setups">See setups</button></div>
+    <h3>🔧 Maintenance</h3>
+    <div class="card" style="padding:4px 14px">
+      <div class="mrow"><div><div class="nm">Race nights logged</div><div class="sub muted">${nights.length ? "Last: " + fmtDate(nights[nights.length - 1]) : "Saving a setup or timing laps counts the night."}</div></div>
+        <button class="btn sm dark" id="kd-night">＋ Ran today</button></div>
+      ${items.map(it => `<div class="mrow"><div class="tap" data-item="${it.id}" style="cursor:pointer"><div class="nm">${esc(it.name)} ✎</div>
+        <div class="sub muted">Every ${+it.every || "?"} night${+it.every === 1 ? "" : "s"} · ${it.last ? `done ${fmtDate(it.last)}, ${it.since} since` : "not logged yet"}</div></div>
+        <div style="text-align:right">${pill(it)}<div style="margin-top:5px"><button class="btn sm" data-done="${it.id}">Done ✓</button></div></div></div>`).join("")}
+      <div style="padding:10px 0"><button class="btn sm ghost" id="kd-add">＋ Add item</button></div>
+    </div>
+    <p class="hint">These are starting points. Tap an item to set how often you do it, or follow what your engine builder says.</p>
+    ${k.log.length ? `<h3>History</h3>${k.log.slice().reverse().slice(0, 15).map(l => `<div class="mrow"><span>${esc(l.item)}</span><span class="muted">${fmtDate(l.date)}</span></div>`).join("")}` : ""}`, root => {
+    $("#kd-edit").onclick = () => kartForm(id);
+    $("#kd-setups").onclick = () => { closeSheet(); filt = { kart: id, track: "" }; go("setups"); };
+    $("#kd-night").onclick = () => { if (!k.nights.includes(today())) k.nights.push(today()); save(); kartDetail(id); toast("Race night logged"); };
+    root.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
+      const it = k.maint.find(x => x.id === b.dataset.done); it.last = today(); k.log.push({ date: today(), item: it.name });
+      save(); kartDetail(id); toast(it.name + " ✓");
+    });
+    root.querySelectorAll("[data-item]").forEach(b => b.onclick = () => maintItemForm(id, b.dataset.item));
+    $("#kd-add").onclick = () => maintItemForm(id, null);
+  });
+}
+function maintItemForm(kartId, itemId) {
+  const k = kartById(kartId), it = itemId ? k.maint.find(x => x.id === itemId) : { name: "", every: 1, last: "" };
+  sheet(`<h2>${itemId ? "Edit item" : "Add item"} <button class="x" id="mi-x">×</button></h2>
+    <label>What needs doing</label><input id="mi-name" value="${esc(it.name)}" placeholder="e.g. Check torque converter">
+    <label>Every how many race nights?</label><input id="mi-every" inputmode="numeric" value="${esc(it.every)}">
+    <label>Last done</label><input id="mi-last" type="date" value="${esc(it.last)}">
+    <div class="row" style="margin-top:14px"><button class="btn full" id="mi-save">Save</button></div>
+    ${itemId ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="mi-del">Remove item</button></div>` : ""}`, () => {
+    $("#mi-x").onclick = () => kartDetail(kartId);
+    $("#mi-save").onclick = () => {
+      const name = $("#mi-name").value.trim(); if (!name) return toast("Give it a name");
+      Object.assign(it, { name, every: Math.max(0, parseInt($("#mi-every").value) || 0), last: $("#mi-last").value });
+      if (!itemId) { it.id = uid(); k.maint.push(it); }
+      save(); kartDetail(kartId);
+    };
+    if (itemId) $("#mi-del").onclick = () => { if (confirm(`Remove ${it.name}?`)) { k.maint = k.maint.filter(x => x.id !== itemId); save(); kartDetail(kartId); } };
+  });
+}
+
+/* ---------- LAP TIMER ---------- */
+const TKEY = "claylap_timer";
+let T; try { T = JSON.parse(localStorage.getItem(TKEY)); } catch (e) {}
+if (!T || !Array.isArray(T.laps)) T = { running: false, start: 0, laps: [], kartId: "", trackId: "", session: "Practice" };
+const saveT = () => localStorage.setItem(TKEY, JSON.stringify(T));
+const fmtLap = ms => { if (ms == null) return "–"; const s = ms / 1000; return s >= 60 ? `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, "0")}` : s.toFixed(2); };
+let raf = 0, wake = null;
+async function holdWake() { try { if ("wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null); } } catch (e) {} }
+function releaseWake() { cancelAnimationFrame(raf); if (wake) { wake.release().catch(() => {}); wake = null; } }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && tab === "timer" && T.running) holdWake(); });
+function bestFromRuns(kartId, trackId, date) {
+  const laps = db.runs.filter(r => r.kartId === kartId && r.trackId === trackId && r.date === date).flatMap(r => r.laps);
+  return laps.length ? fmtLap(Math.min(...laps)) : "";
+}
+function renderTimer() {
+  $("#hdr-sub").textContent = "Lap Timer";
+  const m = $("#main");
+  if (db.karts.length && !kartById(T.kartId)) T.kartId = db.karts[0].id;
+  if (db.tracks.length && !trackById(T.trackId)) T.trackId = db.tracks[0].id;
+  const best = T.laps.length ? Math.min(...T.laps) : null;
+  const avg = T.laps.length ? T.laps.reduce((a, b) => a + b, 0) / T.laps.length : null;
+  const runs = db.runs.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.created - a.created);
+  m.innerHTML = `
+    <div class="g2" style="margin-bottom:8px">
+      <div><label>Kart</label><select id="tm-kart">${db.karts.length ? db.karts.map(k => `<option value="${k.id}" ${k.id === T.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("") : `<option value="">No karts yet</option>`}</select></div>
+      <div><label>Track</label><select id="tm-track">${db.tracks.length ? db.tracks.map(t => `<option value="${t.id}" ${t.id === T.trackId ? "selected" : ""}>${esc(t.name)}</option>`).join("") : `<option value="">No tracks yet</option>`}</select></div></div>
+    <div class="clock"><div class="now" id="tm-now">${T.running ? "" : "0.00"}</div><div style="font-size:.8rem;color:#d8cabb">${T.running ? "Lap " + (T.laps.length + 1) : "Ready"}</div>
+      <div class="meta"><div><b>${T.laps.length}</b>Laps</div><div><b>${fmtLap(best)}</b>Best</div><div><b>${fmtLap(T.laps[T.laps.length - 1])}</b>Last</div><div><b>${fmtLap(avg)}</b>Average</div></div></div>
+    <button class="lapbtn ${T.running ? "" : "go"}" id="tm-big">${T.running ? "LAP" : "START"}</button>
+    <div class="row" style="margin-top:10px">
+      ${T.running ? `<button class="btn dark" id="tm-stop">■ Stop</button>` : ""}
+      ${T.laps.length ? `<button class="btn ghost" id="tm-undo">↶ Undo lap</button>` : ""}
+      ${!T.running && T.laps.length ? `<button class="btn" id="tm-save">Save laps</button><button class="btn danger" id="tm-clear">Clear</button>` : ""}</div>
+    <p class="hint">Start when the kart crosses the line, then tap LAP every time it comes back around. Hit Undo if you tap by mistake. Your screen stays on while it runs.</p>
+    ${T.laps.length ? `<table class="mini laps"><tr><th>Lap</th><th>Time</th><th>vs best</th></tr>${T.laps.map((l, i) => `<tr class="${l === best ? "best" : ""}"><td>${i + 1}</td><td>${fmtLap(l)}</td><td>${l === best ? "best" : "+" + ((l - best) / 1000).toFixed(2)}</td></tr>`).reverse().join("")}</table>` : ""}
+    <h3>Saved sessions</h3>
+    ${runs.length ? runs.map(r => { const k = kartById(r.kartId), t = trackById(r.trackId);
+      return `<div class="card tap" data-run="${r.id}"><div class="top"><div><div class="title">${esc(t ? t.name : "Unknown track")}</div>
+      <div class="sub">${esc(k ? kartName(k) : "")} · ${fmtDate(r.date)}${r.session ? " · " + esc(r.session) : ""}</div></div>
+      <div style="text-align:right"><b>${fmtLap(Math.min(...r.laps))}</b><div class="sub">${r.laps.length} laps</div></div></div></div>`; }).join("")
+      : `<div class="empty" style="padding:14px">No timed sessions saved yet.</div>`}`;
+  $("#tm-kart").onchange = e => { T.kartId = e.target.value; saveT(); };
+  $("#tm-track").onchange = e => { T.trackId = e.target.value; saveT(); };
+  $("#tm-big").onclick = () => {
+    const now = Date.now();
+    if (!T.running) { T.running = true; T.start = now; holdWake(); }
+    else { T.laps.push(now - T.start); T.start = now; if (navigator.vibrate) navigator.vibrate(30); }
+    saveT(); renderTimer();
+  };
+  if ($("#tm-stop")) $("#tm-stop").onclick = () => { T.running = false; saveT(); releaseWake(); renderTimer(); };
+  if ($("#tm-undo")) $("#tm-undo").onclick = () => { const l = T.laps.pop(); if (T.running) T.start -= l; saveT(); renderTimer(); };
+  if ($("#tm-clear")) $("#tm-clear").onclick = () => { if (confirm("Clear these laps without saving?")) { T.laps = []; saveT(); renderTimer(); } };
+  if ($("#tm-save")) $("#tm-save").onclick = () => {
+    if (!db.karts.length || !db.tracks.length) { toast("Add a kart and a track first"); return go(db.karts.length ? "tracks" : "karts"); }
+    sheet(`<h2>Save laps <button class="x" data-close>×</button></h2>
+      <p class="muted" style="margin-top:-6px">${T.laps.length} laps · best ${fmtLap(Math.min(...T.laps))}</p>
+      <label>Session</label><select id="rs-sess">${SESSIONS.map(x => `<option ${x === T.session ? "selected" : ""}>${x}</option>`).join("")}</select>
+      <label>Date</label><input id="rs-date" type="date" value="${today()}">
+      <div class="row" style="margin-top:14px"><button class="btn full" id="rs-ok">Save</button></div>`, () => {
+      $("#rs-ok").onclick = () => {
+        T.session = $("#rs-sess").value;
+        db.runs.push({ id: uid(), created: Date.now(), date: $("#rs-date").value || today(), kartId: T.kartId, trackId: T.trackId, session: T.session, laps: T.laps.slice() });
+        T.laps = []; save(); saveT(); closeSheet(); renderTimer(); toast("Laps saved ✓ Best lap goes in your next setup.");
+      };
+    });
+  };
+  document.querySelectorAll("[data-run]").forEach(c => c.onclick = () => runDetail(c.dataset.run));
+  cancelAnimationFrame(raf);
+  if (T.running) { holdWake(); const el = $("#tm-now"); const tick = () => { if (!el.isConnected) return; el.textContent = fmtLap(Date.now() - T.start); raf = requestAnimationFrame(tick); }; tick(); }
+}
+function runDetail(id) {
+  const r = db.runs.find(x => x.id === id); if (!r) return;
+  const k = kartById(r.kartId), t = trackById(r.trackId), best = Math.min(...r.laps);
+  sheet(`<h2>${esc(t ? t.name : "Session")} <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">${esc(k ? kartName(k) : "")} · ${fmtDate(r.date)} · ${esc(r.session || "")}</p>
+    <table class="mini laps"><tr><th>Lap</th><th>Time</th><th>vs best</th></tr>${r.laps.map((l, i) => `<tr class="${l === best ? "best" : ""}"><td>${i + 1}</td><td>${fmtLap(l)}</td><td>${l === best ? "best" : "+" + ((l - best) / 1000).toFixed(2)}</td></tr>`).join("")}</table>
+    <div class="row" style="margin-top:14px"><button class="btn danger" id="rd-del">Delete</button></div>`, () => {
+    $("#rd-del").onclick = () => { if (confirm("Delete these laps?")) { db.runs = db.runs.filter(x => x.id !== id); save(); closeSheet(); render(); } };
   });
 }
 
@@ -508,6 +676,7 @@ function renderMore() {
         const d = JSON.parse(r.result);
         if (!d || !Array.isArray(d.karts) || !Array.isArray(d.tracks) || !Array.isArray(d.setups)) throw 0;
         if (!confirm(`Replace what's on this phone with the backup (${d.karts.length} karts, ${d.tracks.length} tracks, ${d.setups.length} setups)?`)) return;
+        if (!Array.isArray(d.runs)) d.runs = [];
         db = d; save(); toast("Restored ✓"); renderMore();
       } catch (err) { alert("That file isn't a Clay Lap backup."); }
     };
