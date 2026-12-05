@@ -177,7 +177,8 @@ const CLASSES = [
   ["Stock Appearing 6.5 Heavy (methanol)", 375], ["Builders Prepared / Limited Modified", null],
   ["Predator / 212 (track rules)", null], ["Briggs (Animal / Raptor / 206)", null], ["Other", null]
 ];
-const CONDS = ["Heavy tacky", "Tacky", "Drying", "Dry slick", "Dusty", "Rubbered up", "Wet / muddy"];
+const CONDS = ["Wet / muddy", "Heavy tacky", "Tacky", "Medium", "Drying", "Dry slick", "Dusty", "Rubbered up"];
+const TPREP = ["Kept it wet all night", "Watered between heats", "Watered before the feature", "Worked it in / packed it", "Let it dry out", "No water, let it go dry slick"];
 const SESSIONS = ["Practice", "Hot laps", "Heat", "Feature", "Other"];
 const HANDLING = [["good", "👍 Good"], ["tight", "Tight / push"], ["loose", "Loose"]];
 
@@ -277,8 +278,9 @@ function lastSetup(kartId, trackId) {
 }
 const SETUP_FIELDS = ["rStag", "fStag", "pLF", "pRF", "pLR", "pRR", "hLF", "hRF", "hLR", "hRR", "clutch", "axle",
   "wLF", "wRF", "wLR", "wRR", "seat", "caster", "camber", "toe", "rearWidth", "axleHubs", "tireCompound", "prep", "finish", "bestLap", "notes",
-  "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps"];
-const NO_COPY = ["finish", "bestLap", "notes", "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps"];
+  "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps",
+  "dLF", "dRF", "dLR", "dRR", "casLF", "casRF", "camLF", "camRF", "hubLF", "hubRF", "hubLR", "hubRR", "sTot", "sLeft", "sNose", "sCross", "tprep", "tprepNote"];
+const NO_COPY = ["finish", "bestLap", "notes", "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps", "dLF", "dRF", "dLR", "dRR", "tprep", "tprepNote"];
 function tripNote(trackId) { const t = tripsFor(trackId)[0]; if (!t) return "";
   return `<div class="note">📝 <b>Last trip here (${fmtDate(t.date)}):</b> ${esc(tripLine(t)) || "no conditions logged"}${t.notes ? `<br>${esc(t.notes)}` : ""}</div>`; }
 const engineOpts = sel => `<option value="">—</option>` + db.engines.map(e => `<option value="${e.id}" ${e.id === sel ? "selected" : ""}>${esc(e.name)}</option>`).join("");
@@ -296,7 +298,9 @@ function setupForm(id, preset = {}) {
     <div id="copy-row">${copyFrom ? `<div class="note">You've raced this kart here before. <button type="button" class="btn sm dark" id="copy-last">Start from last time (${fmtDate(copyFrom.date)})</button></div>` : ""}</div>
     <div class="g2"><div><label>Date</label><input id="f-date" type="date" value="${esc(s.date || today())}"></div>
     <div><label>Session</label><select id="f-session"><option value="">—</option>${SESSIONS.map(x => `<option ${x === s.session ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
-    <label>Track condition</label><select id="f-cond"><option value="">—</option>${CONDS.map(x => `<option ${x === s.cond ? "selected" : ""}>${x}</option>`).join("")}</select>
+    <fieldset><legend>The track</legend><div class="g2"><div><label>Track condition</label><select id="f-cond"><option value="">—</option>${CONDS.map(x => `<option ${x === s.cond ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+      <div><label>What the track crew did</label><select id="f-tprep"><option value="">—</option>${TPREP.map(x => `<option ${x === s.tprep ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+      ${f("tprepNote", "Anything else about the track?", "e.g. wet early, dry & dusty by the feature", "text", "text")}</fieldset>
     <fieldset><legend>Weather</legend><div class="g4">${f("airTemp", "Air °F")}${f("humid", "Humid %")}${f("trackTemp", "Track °F")}${f("wind", "Wind mph")}</div>
       <div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" id="wx-btn">🌤️ Get weather now</button><span class="hint" id="wx-out"></span></div></fieldset>
     <fieldset><legend>Stagger (inches)</legend><div class="g2">${f("rStag", "Rear", "e.g. 1.25")}${f("fStag", "Front", "e.g. 1.5")}</div>
@@ -306,16 +310,23 @@ function setupForm(id, preset = {}) {
       <label>Hot (right after)</label><div class="g4">${f("hLF", "LF")}${f("hRF", "RF")}${f("hLR", "LR")}${f("hRR", "RR")}</div>
       <label>Tire set</label><select id="f-tireSet">${tireOpts(s.kartId, s.tireSet)}</select>
       <div class="hint">Add tire sets on the Karts tab to track how many nights each set has run.</div>
-      <div class="g2">${f("tireCompound", "Tire / compound", "e.g. Burris SS-33A", "text", "text")}${f("prep", "Tire prep", "", "text", "text")}</div></fieldset>
+      <div class="g2">${f("tireCompound", "Tire / compound", "e.g. Burris SS-33A", "text", "text")}${f("prep", "Tire prep", "what, which tires, how long on", "text", "text")}</div>
+      <label>Durometer (duro) before the race</label><div class="g4">${f("dLF", "LF", "", "text", "numeric")}${f("dRF", "RF", "", "text", "numeric")}${f("dLR", "LR", "", "text", "numeric")}${f("dRR", "RR", "", "text", "numeric")}</div>
+      <div class="hint">Lower duro = softer tire. Check it at the same tire temperature each time.</div></fieldset>
     <fieldset><legend>Engine</legend><div class="g2"><div><label>Which engine</label><select id="f-engineId">${engineOpts(s.engineId || (kartById(s.kartId) || {}).engineId || "")}</select></div>
       ${f("engineLaps", "Laps on it tonight", "e.g. 30", "text", "numeric")}</div>
       <div class="hint">${db.engines.length ? "Counts toward this engine's laps and oil change." : "Add your engines on the Karts tab → Engines to track laps and oil."}</div></fieldset>
     <fieldset><legend>Gear</legend><div class="g2">${f("clutch", "Clutch teeth", "e.g. 10", "text", "numeric")}${f("axle", "Axle teeth", "e.g. 68", "text", "numeric")}</div>
       <div class="hint" id="gear-out"></div></fieldset>
-    <fieldset><legend>Scales (lbs, with driver)</legend><div class="g4">${f("wLF", "LF")}${f("wRF", "RF")}${f("wLR", "LR")}${f("wRR", "RR")}</div>
-      <div class="hint" id="scale-out">Enter all four corners to see left, nose and cross %.</div></fieldset>
-    <fieldset><legend>Chassis</legend><div class="g2">${f("seat", "Seat position", "", "text", "text")}${f("rearWidth", "Rear track width", "", "text", "text")}
-      ${f("caster", "Caster", "", "text", "text")}${f("camber", "Camber", "", "text", "text")}${f("toe", "Toe", "", "text", "text")}${f("axleHubs", "Axle / hubs", "", "text", "text")}</div></fieldset>
+    <fieldset><legend>Scales (with driver)</legend><label style="margin-top:4px">Corner weights (lbs)</label><div class="g4">${f("wLF", "LF")}${f("wRF", "RF")}${f("wLR", "LR")}${f("wRR", "RR")}</div>
+      <label>Scale numbers</label><div class="g4">${f("sTot", "Total lbs")}${f("sLeft", "Left %")}${f("sNose", "Nose %")}${f("sCross", "Cross %")}</div>
+      <div class="hint" id="scale-out">Type the four corners and these fill in by themselves. Only have the percentages off the scale screen? Type those instead.</div></fieldset>
+    <fieldset><legend>Chassis</legend><div class="g2">${f("seat", "Seat position", "", "text", "text")}${f("rearWidth", "Rear track width", "", "text", "text")}</div>
+      <div class="g4">${f("casLF", "Caster LF", "", "text", "text")}${f("casRF", "Caster RF", "", "text", "text")}${f("camLF", "Camber LF", "", "text", "text")}${f("camRF", "Camber RF", "", "text", "text")}</div>
+      ${s.caster || s.camber ? `<div class="g2">${s.caster ? f("caster", "Caster (earlier note)", "", "text", "text") : ""}${s.camber ? f("camber", "Camber (earlier note)", "", "text", "text") : ""}</div>` : ""}
+      <label>Hub positions (in or out, and how far)</label><div class="g4">${f("hubLF", "LF", "e.g. out ½″", "text", "text")}${f("hubRF", "RF", "e.g. in", "text", "text")}${f("hubLR", "LR", "", "text", "text")}${f("hubRR", "RR", "", "text", "text")}</div>
+      <div class="hint">Spacers count too, like "out 2 spacers".</div>
+      <div class="g2">${f("toe", "Toe", "", "text", "text")}${f("axleHubs", "Axle / rear hub length", "", "text", "text")}</div></fieldset>
     <fieldset><legend>How did it go?</legend><label style="margin-top:4px">Handling</label>${segHTML("handling", HANDLING, s.handling)}
       <label>How well did this setup work?</label>${starHTML(s.rating)}
       <div class="g2">${f("finish", "Finish (place)", "e.g. 2", "text", "text")}${f("cars", "Karts in the race", "e.g. 14", "text", "numeric")}
@@ -338,7 +349,11 @@ function setupForm(id, preset = {}) {
       const g = ratio($("#f-clutch").value, $("#f-axle").value);
       $("#gear-out").textContent = g ? `Gear ratio: ${g}` : "Gear ratio = axle teeth ÷ clutch teeth.";
       const w = ["wLF", "wRF", "wLR", "wRR"].map(n => num($("#f-" + n).value));
-      $("#scale-out").textContent = w.every(x => x != null && x >= 0) && w.reduce((a, b) => a + b, 0) > 0 ? scaleText(...w) : "Enter all four corners to see left, nose and cross %.";
+      const full = w.every(x => x != null && x >= 0) && w.reduce((a, b) => a + b, 0) > 0;
+      if (full) { const [lf, rf, lr, rr] = w, t = lf + rf + lr + rr, q = x => (x / t * 100).toFixed(1);
+        $("#f-sTot").value = t.toFixed(1); $("#f-sLeft").value = q(lf + lr); $("#f-sNose").value = q(lf + rf); $("#f-sCross").value = q(rf + lr); }
+      ["sTot", "sLeft", "sNose", "sCross"].forEach(n => $("#f-" + n).readOnly = full);
+      $("#scale-out").textContent = full ? "Filled in from your corner weights." : "Type the four corners and these fill in by themselves. Only have the percentages off the scale screen? Type those instead.";
     };
     root.querySelectorAll("input").forEach(i => i.addEventListener("input", upd)); upd();
     if (!ex && !$("#f-bestLap").value) { const b = bestFromRuns($("#f-kartId").value, $("#f-trackId").value, $("#f-date").value); if (b) { $("#f-bestLap").value = b; } }
@@ -397,14 +412,17 @@ function setupDetail(id) {
   const rows = [["Rear stagger", s.rStag && s.rStag + "″"], ["Front stagger", s.fStag && s.fStag + "″"],
     ["Cold psi LF/RF", (s.pLF || s.pRF) && `${s.pLF || "–"} / ${s.pRF || "–"}`], ["Cold psi LR/RR", (s.pLR || s.pRR) && `${s.pLR || "–"} / ${s.pRR || "–"}`],
     ["Hot psi LF/RF", (s.hLF || s.hRF) && `${s.hLF || "–"} / ${s.hRF || "–"}`], ["Hot psi LR/RR", (s.hLR || s.hRR) && `${s.hLR || "–"} / ${s.hRR || "–"}`],
-    ["Engine", (engineById(s.engineId) || {}).name && `${engineById(s.engineId).name}${s.engineLaps ? " · " + s.engineLaps + " laps" : ""}`], ["Tire set", tireName(s.tireSet)], ["Tire", s.tireCompound], ["Prep", s.prep], ["Gear", r && `${s.clutch}/${s.axle} = ${r}`],
-    ["Seat", s.seat], ["Rear width", s.rearWidth], ["Caster", s.caster], ["Camber", s.camber], ["Toe", s.toe], ["Axle / hubs", s.axleHubs],
+    ["Engine", (engineById(s.engineId) || {}).name && `${engineById(s.engineId).name}${s.engineLaps ? " · " + s.engineLaps + " laps" : ""}`], ["Tire set", tireName(s.tireSet)], ["Tire", s.tireCompound], ["Prep", s.prep],
+    ["Duro LF/RF", (s.dLF || s.dRF) && `${s.dLF || "–"} / ${s.dRF || "–"}`], ["Duro LR/RR", (s.dLR || s.dRR) && `${s.dLR || "–"} / ${s.dRR || "–"}`], ["Gear", r && `${s.clutch}/${s.axle} = ${r}`],
+    ["Total weight", pct(s, "T") && pct(s, "T") + " lbs"], ["Left", pct(s, "L") && pct(s, "L") + "%"], ["Nose", pct(s, "N") && pct(s, "N") + "%"], ["Cross", pct(s, "X") && pct(s, "X") + "%"],
+    ["Seat", s.seat], ["Rear width", s.rearWidth], ["Caster LF/RF", (s.casLF || s.casRF) && `${s.casLF || "–"} / ${s.casRF || "–"}`], ["Camber LF/RF", (s.camLF || s.camRF) && `${s.camLF || "–"} / ${s.camRF || "–"}`],
+    ["Caster", s.caster], ["Camber", s.camber], ["Hubs LF/RF", (s.hubLF || s.hubRF) && `${s.hubLF || "–"} / ${s.hubRF || "–"}`], ["Hubs LR/RR", (s.hubLR || s.hubRR) && `${s.hubLR || "–"} / ${s.hubRR || "–"}`],
+    ["Toe", s.toe], ["Axle / hubs", s.axleHubs], ["Track crew", s.tprep], ["Track notes", s.tprepNote],
     ["Finish", s.finish && (s.cars ? `${s.finish} of ${s.cars}` : s.finish)], ["Points", s.points], ["Best lap", s.bestLap],
     ["Air", s.airTemp && s.airTemp + "°F"], ["Humidity", s.humid && s.humid + "%"], ["Track temp", s.trackTemp && s.trackTemp + "°F"], ["Wind", s.wind && s.wind + " mph"]].filter(x => x[1]);
   sheet(`<h2>${esc(t ? t.name : "Setup")} <button class="x" data-close>×</button></h2>
     <p class="muted" style="margin-top:-6px">${esc(k ? kartName(k) : "")} · ${fmtDate(s.date)}${s.session ? " · " + esc(s.session) : ""}${s.cond ? " · " + esc(s.cond) : ""}</p>
     <div class="row">${s.rating ? `<span class="stars" style="font-size:1.2rem">${stars(s.rating)}</span>` : ""}${handPill(s.handling)}</div>
-    ${w.every(x => x != null) ? `<div class="note">${scaleText(...w)}</div>` : ""}
     <div class="detail-grid" style="margin-top:10px">${rows.map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join("")}</div>
     ${(s.photos || []).length ? `<h3>Photos</h3><div class="thumbs" id="d-photos"></div>` : ""}
     ${s.notes ? `<h3>Notes</h3><p style="white-space:pre-wrap;margin:0">${esc(s.notes)}</p>` : ""}
@@ -973,15 +991,19 @@ function comparePick(id) {
   });
 }
 const CMP = [["Track", s => (trackById(s.trackId) || {}).name], ["Kart", s => { const k = kartById(s.kartId); return k && kartName(k); }], ["Date", s => fmtDate(s.date)],
-  ["Session", s => s.session], ["Track condition", s => s.cond], ["Air °F", s => s.airTemp, 1], ["Humidity %", s => s.humid, 1], ["Track °F", s => s.trackTemp, 1],
+  ["Session", s => s.session], ["Track condition", s => s.cond], ["Track crew", s => s.tprep], ["Track notes", s => s.tprepNote], ["Air °F", s => s.airTemp, 1], ["Humidity %", s => s.humid, 1], ["Track °F", s => s.trackTemp, 1],
   ["Rear stagger", s => s.rStag, 1], ["Front stagger", s => s.fStag, 1], ["Cold LF", s => s.pLF, 1], ["Cold RF", s => s.pRF, 1], ["Cold LR", s => s.pLR, 1], ["Cold RR", s => s.pRR, 1],
   ["Hot LF", s => s.hLF, 1], ["Hot RF", s => s.hRF, 1], ["Hot LR", s => s.hLR, 1], ["Hot RR", s => s.hRR, 1], ["Tire set", s => tireName(s.tireSet)], ["Tire", s => s.tireCompound], ["Prep", s => s.prep],
+  ["Duro LF", s => s.dLF, 1], ["Duro RF", s => s.dRF, 1], ["Duro LR", s => s.dLR, 1], ["Duro RR", s => s.dRR, 1],
   ["Gear", s => s.clutch && s.axle ? `${s.clutch}/${s.axle}` : ""], ["Gear ratio", s => ratio(s.clutch, s.axle), 1],
   ["Left %", s => pct(s, "L"), 1], ["Nose %", s => pct(s, "N"), 1], ["Cross %", s => pct(s, "X"), 1], ["Total lbs", s => pct(s, "T"), 1],
-  ["Seat", s => s.seat], ["Rear width", s => s.rearWidth], ["Caster", s => s.caster], ["Camber", s => s.camber], ["Toe", s => s.toe], ["Axle / hubs", s => s.axleHubs],
+  ["Seat", s => s.seat], ["Rear width", s => s.rearWidth], ["Caster LF", s => s.casLF, 1], ["Caster RF", s => s.casRF, 1], ["Camber LF", s => s.camLF, 1], ["Camber RF", s => s.camRF, 1],
+  ["Caster", s => s.caster], ["Camber", s => s.camber], ["Hub LF", s => s.hubLF], ["Hub RF", s => s.hubRF], ["Hub LR", s => s.hubLR], ["Hub RR", s => s.hubRR],
+  ["Toe", s => s.toe], ["Axle / hubs", s => s.axleHubs],
   ["Handling", s => ({ good: "Good", tight: "Tight", loose: "Loose" })[s.handling]], ["Rating", s => s.rating ? stars(s.rating) : ""], ["Finish", s => s.finish], ["Best lap", s => s.bestLap, 1]];
 function pct(s, w) {
-  const v = ["wLF", "wRF", "wLR", "wRR"].map(n => num(s[n])); if (!v.every(x => x != null)) return "";
+  const v = ["wLF", "wRF", "wLR", "wRR"].map(n => num(s[n]));
+  if (!v.every(x => x != null)) { const t = num(s[{ T: "sTot", L: "sLeft", N: "sNose", X: "sCross" }[w]]); return t == null ? "" : String(t); }
   const [lf, rf, lr, rr] = v, t = lf + rf + lr + rr; if (!t) return "";
   return w === "T" ? t.toFixed(1) : ((w === "L" ? lf + lr : w === "N" ? lf + rf : rf + lr) / t * 100).toFixed(1);
 }
@@ -1009,14 +1031,20 @@ function setupText(s) {
   const k = kartById(s.kartId), t = trackById(s.trackId), r = ratio(s.clutch, s.axle);
   const L = [`${k ? kartName(k) : "Kart"} @ ${t ? t.name : "track"} — ${fmtDate(s.date)}${s.session ? " " + s.session : ""}`];
   const add = (a, b) => { if (b) L.push(`${a}: ${b}`); };
-  add("Track", s.cond); add("Weather", [s.airTemp && s.airTemp + "°F", s.humid && s.humid + "% hum", s.trackTemp && "track " + s.trackTemp + "°F"].filter(Boolean).join(", "));
+  add("Track", [s.cond, s.tprep, s.tprepNote].filter(Boolean).join(", ")); add("Weather", [s.airTemp && s.airTemp + "°F", s.humid && s.humid + "% hum", s.trackTemp && "track " + s.trackTemp + "°F"].filter(Boolean).join(", "));
   add("Stagger", [s.rStag && "rear " + s.rStag + "\"", s.fStag && "front " + s.fStag + "\""].filter(Boolean).join(", "));
   if (s.pLF || s.pRF || s.pLR || s.pRR) L.push(`Cold psi: LF ${s.pLF || "-"} RF ${s.pRF || "-"} LR ${s.pLR || "-"} RR ${s.pRR || "-"}`);
   if (s.hLF || s.hRF || s.hLR || s.hRR) L.push(`Hot psi: LF ${s.hLF || "-"} RF ${s.hRF || "-"} LR ${s.hLR || "-"} RR ${s.hRR || "-"}`);
   add("Tires", [tireName(s.tireSet), s.tireCompound, s.prep].filter(Boolean).join(", "));
+  if (s.dLF || s.dRF || s.dLR || s.dRR) L.push(`Duro: LF ${s.dLF || "-"} RF ${s.dRF || "-"} LR ${s.dLR || "-"} RR ${s.dRR || "-"}`);
   add("Gear", r && `${s.clutch}/${s.axle} = ${r}`);
-  if (pct(s, "T")) L.push(`Scales: ${pct(s, "T")} lbs, left ${pct(s, "L")}%, nose ${pct(s, "N")}%, cross ${pct(s, "X")}%`);
-  add("Seat", s.seat); add("Caster/camber/toe", [s.caster, s.camber, s.toe].filter(Boolean).join(" / "));
+  const sc = [pct(s, "T") && pct(s, "T") + " lbs", pct(s, "L") && "left " + pct(s, "L") + "%", pct(s, "N") && "nose " + pct(s, "N") + "%", pct(s, "X") && "cross " + pct(s, "X") + "%"].filter(Boolean);
+  if (sc.length) L.push("Scales: " + sc.join(", "));
+  add("Seat", s.seat);
+  add("Caster", [(s.casLF || s.casRF) && `LF ${s.casLF || "-"} RF ${s.casRF || "-"}`, s.caster].filter(Boolean).join(", "));
+  add("Camber", [(s.camLF || s.camRF) && `LF ${s.camLF || "-"} RF ${s.camRF || "-"}`, s.camber].filter(Boolean).join(", "));
+  if (s.hubLF || s.hubRF || s.hubLR || s.hubRR) L.push(`Hubs: LF ${s.hubLF || "-"} RF ${s.hubRF || "-"} LR ${s.hubLR || "-"} RR ${s.hubRR || "-"}`);
+  add("Toe", s.toe); add("Axle / hubs", s.axleHubs);
   add("Handling", ({ good: "Good", tight: "Tight", loose: "Loose" })[s.handling]); add("Finish", s.finish && (s.cars ? `${s.finish} of ${s.cars}` : s.finish)); add("Best lap", s.bestLap);
   add("Notes", s.notes);
   L.push("— from Clay Lap"); return L.join("\n");

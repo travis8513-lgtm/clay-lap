@@ -1,5 +1,5 @@
 // Clay Lap offline cache. Bump VERSION when app files change.
-const VERSION = "claylap-app-12";
+const VERSION = "claylap-app-13";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
