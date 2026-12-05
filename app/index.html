@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Clay Lap — Pit Notebook</title>
+<title>Stagger — Pit Notebook</title>
 <meta name="description" content="Save your dirt kart setups by kart and by track. Works at the track with no signal.">
 <meta name="theme-color" content="#1d1a17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Clay Lap">
+<meta name="apple-mobile-web-app-title" content="Stagger">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
@@ -138,7 +138,7 @@
 <body>
 <header>
   <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2b2622"/><ellipse cx="32" cy="32" rx="22" ry="14" fill="none" stroke="#c8632b" stroke-width="7"/><circle cx="50" cy="26" r="4" fill="#f7efe4"/></svg>
-  <h1>Clay Lap<small id="hdr-sub">Pit Notebook</small></h1>
+  <h1>Stagger<small id="hdr-sub">Pit Notebook</small></h1>
   <button id="hdr-more" aria-label="Your data and settings">⚙️</button>
 </header>
 <main id="main"></main>
@@ -155,7 +155,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 21; // keep in step with VERSION in sw.js
+const APP_VER = 22; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -285,7 +285,7 @@ function renderSetups() {
   $("#hdr-sub").textContent = "Pit Notebook";
   const m = $("#main");
   if (!db.karts.length || !db.tracks.length) {
-    m.innerHTML = `<h2>Welcome to Clay Lap</h2>
+    m.innerHTML = `<h2>Welcome to Stagger</h2>
       <p>Save every setup you run, by kart and by track, so next time you show up you know exactly where to start.</p>
       <div class="card"><div class="title">${db.karts.length ? "✅" : "1."} Add your kart</div><p class="muted">Class, chassis, engine and tires.</p>
         <button class="btn sm" id="w-kart">${db.karts.length ? "Add another kart" : "＋ Add kart"}</button></div>
@@ -648,7 +648,7 @@ function remindForm() {
     $("#rm-go").onclick = () => {
       const pick = items.filter((_, n) => root.querySelector(`[data-rm="${n}"]`).checked); if (!pick.length) return toast("Check at least one thing");
       const date = $("#rm-date").value || today(), time = $("#rm-time").value || "18:00";
-      icsSave([{ uid: uid(), date, time, summary: pick.length === 1 ? pick[0] : `Kart work: ${pick.length} things to do`, desc: "- " + pick.join("\n- ") + "\n\nFrom Clay Lap. Mark them done in the app (Karts tab).", alarm: "PT0M", alarmText: pick.length === 1 ? pick[0] : `Kart work: ${pick.join(", ")}` }], "clay-lap-reminder.ics");
+      icsSave([{ uid: uid(), date, time, summary: pick.length === 1 ? pick[0] : `Kart work: ${pick.length} things to do`, desc: "- " + pick.join("\n- ") + "\n\nFrom Stagger. Mark them done in the app (Karts tab).", alarm: "PT0M", alarmText: pick.length === 1 ? pick[0] : `Kart work: ${pick.join(", ")}` }], "stagger-reminder.ics");
       closeSheet();
     };
   });
@@ -1000,7 +1000,7 @@ function renderParts() {
   m.querySelectorAll("[data-pt]").forEach(r => r.onclick = () => partForm(r.dataset.pt));
   if ($("#pt-share")) $("#pt-share").onclick = async () => {
     const text = `${partList === "need" ? "Parts we need right away" : "Wish list"}:\n` + open.map(p => { const k = kartById(p.kartId);
-      return `- ${num(p.qty) > 1 ? p.qty + "x " : ""}${p.name}${k ? " (" + kartName(k) + ")" : ""}${p.where ? " - " + p.where : ""}`; }).join("\n") + "\n— from Clay Lap";
+      return `- ${num(p.qty) > 1 ? p.qty + "x " : ""}${p.name}${k ? " (" + kartName(k) + ")" : ""}${p.where ? " - " + p.where : ""}`; }).join("\n") + "\n— from Stagger";
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(text); toast("Copied. Paste it in a text."); } catch (e) { sheet(`<h2>Send this list <button class="x" data-close>×</button></h2><textarea style="min-height:220px">${esc(text)}</textarea>`); }
   };
@@ -1110,7 +1110,7 @@ function setupText(s) {
   add("Toe", s.toe); add("Axle / hubs", s.axleHubs);
   add("Handling", ({ good: "Good", tight: "Tight", loose: "Loose" })[s.handling]); add("Finish", s.finish && (s.cars ? `${s.finish} of ${s.cars}` : s.finish)); add("Best lap", s.bestLap);
   add("Notes", s.notes);
-  L.push("— from Clay Lap"); return L.join("\n");
+  L.push("— from Stagger"); return L.join("\n");
 }
 async function shareSetup(id) {
   const s = db.setups.find(x => x.id === id), text = setupText(s);
@@ -1214,7 +1214,7 @@ const DEFAULT_LISTS = {
   teardown: ["Ratchets & sockets for your engine (metric for Clone & Predator, SAE for Briggs)", "Torque wrench to put the head back on right", "Safety wire pliers & stainless safety wire",
     "Side cutters to snip safety wire", "Rags & zip-top bags for bolts, pushrods & lash caps", "Spare gaskets: valve cover, carb & head", "Screwdrivers & needle-nose pliers",
     "Flywheel puller (Clone & Briggs)", "Feeler gauges to reset valve lash", "Flashlight"],
-  after: ["Save tonight's setup in Clay Lap", "Log maintenance", "Drain or seal the fuel", "Clean the air filter", "Wash the kart", "Check for cracks & bent parts", "Charge the starter / batteries"]
+  after: ["Save tonight's setup in Stagger", "Log maintenance", "Drain or seal the fuel", "Clean the air filter", "Wash the kart", "Check for cracks & bent parts", "Charge the starter / batteries"]
 };
 const LIST_NAMES = [["pack", "🧳 Pack the trailer"], ["tech", "🔧 Pre-tech check"], ["race", "🏁 Before every race"], ["teardown", "🧰 Post-race teardown box"], ["after", "🧽 After the night"]];
 let editLists = false;
@@ -1289,7 +1289,7 @@ const dayShift = (d, n) => { const x = new Date(d + "T12:00"); x.setDate(x.getDa
 // ev: {uid, date, time "HH:MM" (optional), summary, desc, alarm (ics TRIGGER), alarmText}
 function icsSave(evs, fileName) {
   const z = d => d.replace(/-/g, ""), stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Clay Lap//EN", "CALSCALE:GREGORIAN"];
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stagger//EN", "CALSCALE:GREGORIAN"];
   for (const e of evs) {
     L.push("BEGIN:VEVENT", `UID:${e.uid}@claylap`, `DTSTAMP:${stamp}`);
     if (e.time) { const t = e.time.replace(":", "") + "00", [h, mi] = e.time.split(":").map(Number), end = String(Math.min(23, h + (mi >= 30 ? 1 : 0))).padStart(2, "0") + String((mi + 30) % 60).padStart(2, "0") + "00";
@@ -1316,12 +1316,12 @@ function icsDownload(evs, checks) {
   const list = attnLines(true), out = [];
   for (const e of evs) { const tr = trackById(e.trackId);
     out.push({ uid: e.id, date: e.date, summary: "Race night" + (tr ? " - " + tr.name : ""), desc: [e.time && "Time: " + e.time, e.note].filter(Boolean).join("\n"),
-      alarm: "-PT12H", alarmText: "Race tomorrow. Check your Clay Lap packing list." });
+      alarm: "-PT12H", alarmText: "Race tomorrow. Check your Stagger packing list." });
     if (checks) out.push({ uid: e.id + "-check", date: dayShift(e.date, -1), time: "18:00", summary: "Kart check for tomorrow" + (tr ? " at " + tr.name : ""),
-      desc: (list.length ? "When you made this reminder, these were due or coming due:\n- " + list.join("\n- ") + "\n\n" : "") + "Open Clay Lap → Karts to see what's due now (oil, maintenance, parts). Then check your packing list.",
+      desc: (list.length ? "When you made this reminder, these were due or coming due:\n- " + list.join("\n- ") + "\n\n" : "") + "Open Stagger → Karts to see what's due now (oil, maintenance, parts). Then check your packing list.",
       alarm: "PT0M", alarmText: "Kart check: oil, maintenance and parts before tomorrow's race" });
   }
-  icsSave(out, "clay-lap-races.ics");
+  icsSave(out, "stagger-races.ics");
 }
 function raceBanner() {
   const t0 = today(), nx = db.events.filter(e => e.date >= t0).sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -1362,7 +1362,7 @@ function renderFix() {
     ${f ? `<div class="card fixbox" style="margin-top:14px;border-left:5px solid var(--clay)"><div class="title">${f[0]}: look at these first</div><ol style="margin:8px 0 0;padding-left:20px">${f[1].map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
     <div class="note"><b>The golden rules:</b> make <b>one change at a time</b>, in small steps, then go run it. Save a setup each time so you know what worked.</div>
     <div class="card" style="background:var(--ink);color:#fff;border:0"><div class="title" style="color:var(--clay-light)">📘 Want the full fix charts?</div>
-      <p style="color:#e3d6c8;margin:6px 0 10px">The <b>Clay Lap Dirt Kart Setup Guide</b> has the complete tight and loose charts in order, why each change works, what drivers say vs. what it means, and baseline setups for every class.</p>
+      <p style="color:#e3d6c8;margin:6px 0 10px">The <b>Stagger Dirt Kart Setup Guide</b> has the complete tight and loose charts in order, why each change works, what drivers say vs. what it means, and baseline setups for every class.</p>
       <a class="btn sm" href="../#guides">See the Setup Guide</a></div>
     <p class="hint">Every track is different. These are places to start, not sure fixes.</p>`;
   m.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => { fixPick = fixPick === b.dataset.fx ? "" : b.dataset.fx; renderFix(); });
@@ -1631,10 +1631,10 @@ td,th{border:1px solid #bbb;padding:6px 8px;vertical-align:top;text-align:left}t
 .ln{border-bottom:1px solid #999;height:28px}.blank td{height:22px}.g4 td{width:25%;background:none;font-weight:normal}.ck{margin:6px 0;font-size:15px}.ck span{display:inline-block;width:16px;height:16px;border:2px solid #333;margin-right:8px;vertical-align:-3px}
 .ft{margin-top:18px;font-size:11px;color:#777}.pb{margin:0 0 14px;padding:10px 16px;font-size:16px;background:#c0562b;color:#fff;border:0;border-radius:8px}
 @media print{body{margin:10mm}.pb{display:none}h2{break-after:avoid}table,.ck{break-inside:avoid}}</style></head><body>
-<button class="pb" onclick="window.print()">🖨️ Print this</button>${body}<p class="ft">Made with Clay Lap</p></body></html>`;
+<button class="pb" onclick="window.print()">🖨️ Print this</button>${body}<p class="ft">Made with Stagger</p></body></html>`;
   const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
   const w = window.open(url, "_blank");
-  if (!w) { const a = document.createElement("a"); a.href = url; a.download = (file || "clay-lap") + ".html"; document.body.appendChild(a); a.click(); a.remove(); toast("Saved it. Open the file to print."); }
+  if (!w) { const a = document.createElement("a"); a.href = url; a.download = (file || "stagger") + ".html"; document.body.appendChild(a); a.click(); a.remove(); toast("Saved it. Open the file to print."); }
 }
 function printSetup(s, rows) {
   const k = kartById(s.kartId), t = trackById(s.trackId);
@@ -1642,26 +1642,26 @@ function printSetup(s, rows) {
 <p class="m">${fmtDate(s.date)}${s.session ? " · " + esc(s.session) : ""}${s.cond ? " · Track: " + esc(s.cond) : ""}${s.rating ? " · " + stars(s.rating) : ""}${s.handling ? " · Handling: " + esc(({ good: "Good", tight: "Tight", loose: "Loose" })[s.handling] || "") : ""}</p>
 <table>${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</table>
 ${s.notes ? `<h2>Notes</h2><p style="white-space:pre-wrap;margin:0">${esc(s.notes)}</p>` : ""}
-<h2>Changes for next time</h2><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>`, `clay-lap-setup-${s.date || "sheet"}`);
+<h2>Changes for next time</h2><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>`, `stagger-setup-${s.date || "sheet"}`);
 }
 // a blank sheet to fill in by hand in the pits
 function printBlankSetup() {
   const corners = (label, n = 1) => `<tr><td>${label}</td><td style="padding:0"><table class="g4" style="margin:0"><tr><td>LF</td><td>RF</td><td>LR</td><td>RR</td></tr>${"<tr><td></td><td></td><td></td><td></td></tr>".repeat(n)}</table></td></tr>`;
   const line = l => `<tr><td>${l}</td><td></td></tr>`;
-  printDoc("Blank setup sheet", `<h1>Setup sheet</h1><p class="m">Fill it in at the track, then type it into Clay Lap later.</p>
+  printDoc("Blank setup sheet", `<h1>Setup sheet</h1><p class="m">Fill it in at the track, then type it into Stagger later.</p>
 <table class="blank">${["Kart / driver", "Track", "Date & session", "Track condition (practice → heats → feature)", "What the track crew did", "Weather: air °F / humidity / track °F"].map(line).join("")}</table>
 <h2>Tires</h2><table class="blank">${corners("Cold psi")}${corners("Hot psi")}${corners("Durometer")}${line("Stagger: rear / front")}${line("Tire set & compound")}${line("Prep: what & how long")}</table>
 <h2>Scales</h2><table class="blank">${corners("Corner weights")}${line("Total / left % / nose % / cross %")}</table>
 <h2>Chassis & gear</h2><table class="blank">${line("Gear: clutch / axle")}${line("Seat position")}${line("Rear track width")}${line("Caster: LF / RF")}${line("Camber: LF / RF")}${corners("Hubs in / out")}${line("Toe")}${line("Axle / rear hub length")}${line("Engine & laps on it")}</table>
 <h2>How it went</h2><table class="blank">${line("Handling (good / tight / loose)")}${line("Finish (place of how many)")}${line("Best lap")}</table>
-<h2>Notes</h2><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>`, "clay-lap-blank-setup-sheet");
+<h2>Notes</h2><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>`, "stagger-blank-setup-sheet");
 }
 function printLists() {
   const L = lists();
-  printDoc("Race day checklists", `<h1>Race day checklists</h1>` + LIST_NAMES.map(([k, name]) => `<h2>${esc(name)}</h2>${L[k].map(i => `<div class="ck"><span></span>${esc(i.t)}</div>`).join("")}`).join(""), "clay-lap-checklists");
+  printDoc("Race day checklists", `<h1>Race day checklists</h1>` + LIST_NAMES.map(([k, name]) => `<h2>${esc(name)}</h2>${L[k].map(i => `<div class="ck"><span></span>${esc(i.t)}</div>`).join("")}`).join(""), "stagger-checklists");
 }
 
-/* ---------- SEND A SETUP TO ANOTHER PHONE (a link that opens in their Clay Lap) ---------- */
+/* ---------- SEND A SETUP TO ANOTHER PHONE (a link that opens in their Stagger) ---------- */
 const b64u = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64u = s => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
 const SEND_KEYS = () => [...SETUP_FIELDS, "date", "session", "cond", "handling", "rating"];
@@ -1672,7 +1672,7 @@ function setupLink(id) {
 }
 async function sendSetupLink(id) {
   const s = db.setups.find(x => x.id === id), k = kartById(s.kartId), t = trackById(s.trackId), url = setupLink(id);
-  const text = `Clay Lap setup: ${k ? kartName(k) : "kart"} @ ${t ? t.name : "track"}, ${fmtDate(s.date)}. Tap the link to save it in your Clay Lap app:`;
+  const text = `Stagger setup: ${k ? kartName(k) : "kart"} @ ${t ? t.name : "track"}, ${fmtDate(s.date)}. Tap the link to save it in your Stagger app:`;
   if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(text + "\n" + url); toast("Link copied. Paste it in a text."); }
   catch (e) { sheet(`<h2>Send to their app <button class="x" data-close>×</button></h2><p class="muted">Copy this and text it to them:</p><textarea style="min-height:160px">${esc(text + "\n" + url)}</textarea>`); }
@@ -1738,7 +1738,7 @@ function renderPrep() {
   m.querySelectorAll("[data-pp-ics]").forEach(b => b.onclick = () => { const p = db.prep.find(x => x.id === b.dataset.ppIcs), e = prepEnd(p), k = kartById(p.kartId);
     const date = `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`, time = String(e.getHours()).padStart(2, "0") + ":" + String(e.getMinutes()).padStart(2, "0");
     const what = `Tire prep done: ${p.which}${k ? " (" + kartName(k) + ")" : ""}`;
-    icsSave([{ uid: p.id, date, time, summary: what, desc: p.what || "From Clay Lap", alarm: "PT0M", alarmText: what }], "clay-lap-prep.ics"); });
+    icsSave([{ uid: p.id, date, time, summary: what, desc: p.what || "From Stagger", alarm: "PT0M", alarmText: what }], "stagger-prep.ics"); });
   clearInterval(prepInt);
   prepInt = setInterval(() => { if (!m.isConnected) return clearInterval(prepInt);
     m.querySelectorAll("[data-pp]").forEach(c => { const p = db.prep.find(x => x.id === c.dataset.pp); if (!p) return; const l = prepLeft(p);
@@ -2174,7 +2174,7 @@ function renderRules() {
   <div class="card" style="margin-top:14px"><div class="title">📄 The official rulebook</div>
     <p class="muted">This is our short version. For every detail (engine specs, measurements, tech), read the real 2027 AKRA 4-Cycle Tech Manual. It needs signal to open.</p>
     <a class="btn sm" href="${RULEBOOK}" target="_blank" rel="noopener">Open the AKRA rulebook (PDF)</a></div>
-  <p class="hint" style="text-align:center">Clay Lap is not affiliated with or endorsed by AKRA or NKA. Rules change every season. Last checked against the 2027 manual.</p>`;
+  <p class="hint" style="text-align:center">Stagger is not affiliated with or endorsed by AKRA or NKA. Rules change every season. Last checked against the 2027 manual.</p>`;
   m.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { const d = $("#" + b.dataset.open); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); });
 }
 
@@ -2237,8 +2237,8 @@ function feedbackCard() {
 }
 function wireFeedback(root) {
   (root || document).querySelectorAll("[data-feedback]").forEach(b => b.onclick = () => {
-    const body = "What I'd like to see / what went wrong:\n\n\n\n— Sent from Clay Lap (" + (navigator.userAgent.match(/iPhone|iPad|Android|Windows|Mac/) || ["phone"])[0] + ")";
-    location.href = "mailto:" + FEEDBACK_TO + "?subject=" + encodeURIComponent("Clay Lap feedback") + "&body=" + encodeURIComponent(body);
+    const body = "What I'd like to see / what went wrong:\n\n\n\n— Sent from Stagger (" + (navigator.userAgent.match(/iPhone|iPad|Android|Windows|Mac/) || ["phone"])[0] + ")";
+    location.href = "mailto:" + FEEDBACK_TO + "?subject=" + encodeURIComponent("Stagger feedback") + "&body=" + encodeURIComponent(body);
     setTimeout(() => toast("No email app? Send it to " + FEEDBACK_TO), 1500);
   });
 }
@@ -2255,7 +2255,7 @@ function renderMore() {
   <div class="card"><div class="title">📲 Put it on your home screen</div>
     <p class="muted"><b>iPhone:</b> in Safari, tap the Share button, then <b>Add to Home Screen</b>.<br><b>Android:</b> in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
     <p class="muted">After that it opens like any other app, even with no signal at the track.</p></div>
-  <h2 style="margin-top:22px">Clay Lap guides</h2>
+  <h2 style="margin-top:22px">Stagger guides</h2>
   <p class="muted">Printable PDF guides for dirt oval karts, every class. <b>Coming soon.</b></p>
   ${[["Dirt Kart Setup Guide", "Baseline setups for every class, plus what to change when the kart is tight or loose."],
     ["Race-Day Checklist Pack", "Printable checklists so nothing gets left at home and nothing gets missed between heats."],
@@ -2272,13 +2272,13 @@ function renderMore() {
     ["Can other people see my setups?", "No. They stay on this phone unless you tap Send to crew."],
     ["I got a new phone. How do I keep my setups?", "Tap Save a backup file above on your old phone, send that file to your new phone, then tap Restore from backup."]]
     .map(([q, a]) => `<details class="rule"><summary><span>${esc(q)}</span></summary><div class="body">${esc(a)}</div></details>`).join("")}
-  <p class="muted" style="text-align:center;margin-top:20px">Clay Lap · Setup guides &amp; race-day tools for dirt oval karts<br><a href="../">claylap home</a></p>`;
+  <p class="muted" style="text-align:center;margin-top:20px">Stagger · Setup guides &amp; race-day tools for dirt oval karts<br><a href="../">Stagger home</a></p>`;
   $("#bk").onclick = async () => {
     db.backedUp = new Date().toISOString(); save();
     const photos = {};
     for (const pid of db.setups.flatMap(x => x.photos || [])) { const b = await photoGet(pid).catch(() => null); if (b) photos[pid] = await blobToURL(b); }
     const blob = new Blob([JSON.stringify({ ...db, photos })], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `clay-lap-backup-${today()}.json`;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `stagger-backup-${today()}.json`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast("Backup saved ✓"); renderMore();
   };
@@ -2297,7 +2297,7 @@ function renderMore() {
         db = d; save();
         for (const [pid, url] of Object.entries(photos)) { try { await photoPut(pid, await (await fetch(url)).blob()); } catch (e) {} }
         toast("Restored ✓"); renderMore();
-      } catch (err) { alert("That file isn't a Clay Lap backup."); }
+      } catch (err) { alert("That file isn't a Stagger backup."); }
     };
     r.readAsText(file);
   };
