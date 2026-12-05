@@ -1380,10 +1380,13 @@ function renderTimer() {
       ${!T.running && T.laps.length ? `<button class="btn" id="tm-save">Save laps</button><button class="btn danger" id="tm-clear">Clear</button>` : ""}</div>
     <p class="hint">Start when the kart crosses the line, then tap LAP every time it comes back around. Hit Undo if you tap by mistake. Your screen stays on while it runs.</p>
     ${T.laps.length ? `<table class="mini laps"><tr><th>Lap</th><th>Time</th><th>vs best</th></tr>${T.laps.map((l, i) => `<tr class="${l === best ? "best" : ""}"><td>${i + 1}</td><td>${fmtLap(l)}</td><td>${l === best ? "best" : "+" + ((l - best) / 1000).toFixed(2)}</td></tr>`).reverse().join("")}</table>` : ""}
+    <div class="card" style="margin-top:14px"><div class="title">📟 Got a MyChron?</div>
+      <div class="sub" style="margin:4px 0 10px">Bring in lap times and tach data from any MyChron. Export the session from AiM Race Studio as a CSV file, then pick it here.</div>
+      <button class="btn dark full" id="tm-mychron">📥 Import MyChron data</button></div>
     <h3>Saved sessions</h3>
     ${runs.length ? runs.map(r => { const k = kartById(r.kartId), t = trackById(r.trackId);
       return `<div class="card tap" data-run="${r.id}"><div class="top"><div><div class="title">${esc(t ? t.name : "Unknown track")}</div>
-      <div class="sub">${esc(k ? kartName(k) : "")} · ${fmtDate(r.date)}${r.session ? " · " + esc(r.session) : ""}</div></div>
+      <div class="sub">${esc(k ? kartName(k) : "")} · ${fmtDate(r.date)}${r.session ? " · " + esc(r.session) : ""}${r.src === "mychron" ? " · 📟 MyChron" : ""}</div></div>
       <div style="text-align:right"><b>${fmtLap(Math.min(...r.laps))}</b><div class="sub">${r.laps.length} laps</div></div></div></div>`; }).join("")
       : `<div class="empty" style="padding:14px">No timed sessions saved yet.</div>`}`;
   $("#tm-kart").onchange = e => { T.kartId = e.target.value; saveT(); };
@@ -1412,15 +1415,219 @@ function renderTimer() {
     });
   };
   document.querySelectorAll("[data-run]").forEach(c => c.onclick = () => runDetail(c.dataset.run));
+  $("#tm-mychron").onclick = importMyChron;
   cancelAnimationFrame(raf);
   if (T.running) { holdWake(); const el = $("#tm-now"); const tick = () => { if (!el.isConnected) return; el.textContent = fmtLap(Date.now() - T.start); raf = requestAnimationFrame(tick); }; tick(); }
 }
+
+/* ---------- MYCHRON / AiM DATA IMPORT ----------
+   Reads CSV files exported from AiM Race Studio 2/3 (any MyChron: 3, 4, 5, 5S, 6, 2T…)
+   or any lap list. Handles comma/semicolon/tab files, decimal commas, units rows,
+   "Segment Times" / "Beacon Markers" lap info, and lap-list tables. Never needs internet. */
+function mcSplit(line, d) {
+  const out = []; let cur = "", q = false;
+  for (let i = 0; i < line.length; i++) { const ch = line[i];
+    if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+    else if (ch === d && !q) { out.push(cur.trim()); cur = ""; } else cur += ch; }
+  out.push(cur.trim()); return out;
+}
+function mcNum(v, dc) { if (v == null) return null; v = String(v).trim(); if (!v) return null;
+  if (dc) v = v.replace(",", "."); return /^-?\d+(\.\d+)?([eE][-+]?\d+)?$/.test(v) ? +v : null; }
+// lap time text -> ms. "1:02.345", "62.345", "0:01:02.345", "1'02.345", "1.02.345", "62,345"
+function mcTime(v) {
+  if (v == null) return null; let s = String(v).trim().replace(/[sS]$/, "").replace(/['"]/g, ":").replace(/:+$/, ""); if (!s) return null;
+  s = s.replace(/,(\d+)$/, ".$1");
+  let m = s.match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/);
+  if (m) return Math.round(((+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3])) * 1000);
+  m = s.match(/^(\d{1,2})\.(\d{2})\.(\d+)$/); if (m) return Math.round(((+m[1]) * 60 + +(m[2] + "." + m[3])) * 1000);
+  m = s.match(/^\d+(\.\d+)?$/); if (m) return Math.round(+s * 1000);
+  return null;
+}
+function parseMyChron(text) {
+  text = text.replace(/^﻿/, "");
+  const lines = text.split(/\r\n|\n|\r/);
+  const head = lines.slice(0, 40).join("\n");
+  const cnt = c => (head.match(new RegExp(c === "\t" ? "\t" : "\\" + c, "g")) || []).length;
+  const d = [";", "\t", ","].sort((a, b) => cnt(b) - cnt(a))[0];
+  const dc = d !== ",";                                   // decimal comma likely when not comma-separated
+  const rows = lines.map(l => mcSplit(l, d));
+  const meta = {}; let seg = null, beacons = null, hdr = -1;
+  const lc = s => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  for (let i = 0; i < Math.min(rows.length, 200); i++) {
+    const r = rows[i], k = lc(r[0]);
+    if (k === "segmenttimes" || k === "laptimes") seg = r.slice(1).filter(Boolean);
+    else if (k === "beaconmarkers") beacons = r.slice(1).map(x => mcNum(x, dc)).filter(x => x != null);
+    if (hdr >= 0) continue;
+    // channel header row: "Time" + other channel names (RPM, Water Temp, GPS Speed…)
+    const named = r.filter(x => x && /[a-z]/i.test(x) && !/^\d{1,2}:\d\d(:\d\d)?\s*(am|pm)?$/i.test(x));
+    if (named.length >= 2 && named.some(x => /^time\b/i.test(x)) && named.some(x => /rpm|temp|speed|egt|cht|water|lambda|throttle|acc|gps/i.test(x))) { hdr = i; continue; }
+    if (["venue", "track", "vehicle", "racer", "driver", "date", "time", "session", "championship", "comment"].includes(k) && r[1]) meta[k] = r[1];
+  }
+  const res = { laps: [], stats: [], meta, channels: [], kind: "" };
+  // ---- 1) AiM CSV with lap info ----
+  let lapMs = null;
+  if (seg && seg.length) lapMs = seg.map(mcTime).filter(x => x != null && x > 0);
+  if ((!lapMs || !lapMs.length) && beacons && beacons.length) {
+    lapMs = beacons.map((b, i) => Math.round((b - (i ? beacons[i - 1] : 0)) * 1000)).filter(x => x > 0);
+  }
+  // ---- channel data (RPM, temps, speed) ----
+  let data = null;
+  if (hdr >= 0) {
+    const H = rows[hdr]; res.channels = H.filter(Boolean);
+    const ti = H.findIndex(x => /^time$|^time ?\(s\)|^time ?\[s\]|^elapsed/i.test(x));
+    const pick = re => H.findIndex(x => re.test(x));
+    const ri = pick(/^rpm$|^rpm\b|engine ?rpm|^rpm ?\(|\brpm$/i);
+    let tpi = pick(/water|head|cht|egt|exhaust|cyl/i); if (tpi < 0) tpi = pick(/temp/i);
+    const si = pick(/speed/i);
+    let start = hdr + 1;
+    while (start < rows.length && start < hdr + 4 && rows[start].filter(x => mcNum(x, dc) != null).length < Math.max(1, rows[start].filter(Boolean).length / 2)) start++;
+    if (ti >= 0 && (ri >= 0 || tpi >= 0 || si >= 0)) {
+      data = { t: [], rpm: [], temp: [], spd: [] };
+      for (let i = start; i < rows.length; i++) { const r = rows[i]; const t = mcNum(r[ti], dc); if (t == null) continue;
+        data.t.push(t); data.rpm.push(ri >= 0 ? mcNum(r[ri], dc) : null); data.temp.push(tpi >= 0 ? mcNum(r[tpi], dc) : null); data.spd.push(si >= 0 ? mcNum(r[si], dc) : null); }
+      data.names = { rpm: H[ri], temp: H[tpi], spd: H[si] };
+      if (!data.t.length) data = null;
+    }
+  }
+  // ---- 2) lap-list table (Lap | Time ...) ----
+  if (!lapMs || !lapMs.length) {
+    for (let i = 0; i < Math.min(rows.length, 200); i++) { const r = rows[i]; if (i === hdr) continue;
+      const tcol = r.findIndex(x => /^(lap ?time|laptime|time|lap ?time ?\(s\)|lap ?time ?\[s\])$/i.test(x));
+      if (tcol < 0 || !r.some(x => /lap/i.test(x))) continue;
+      const out = [], st = [];
+      const rc = r.findIndex(x => /max ?rpm|rpm ?max|^rpm/i.test(x)), mn = r.findIndex(x => /min ?rpm|rpm ?min/i.test(x)), tc = r.findIndex(x => /temp|egt|cht|water/i.test(x));
+      for (let j = i + 1; j < rows.length; j++) { const ms = mcTime(rows[j][tcol]); if (ms == null || ms < 3000 || ms > 900000) { if (out.length && !rows[j].some(Boolean)) break; continue; }
+        out.push(ms); st.push({ rpmMax: rc >= 0 ? mcNum(rows[j][rc], dc) : null, rpmMin: mn >= 0 ? mcNum(rows[j][mn], dc) : null, temp: tc >= 0 ? mcNum(rows[j][tc], dc) : null }); }
+      if (out.length) { lapMs = out; res.stats = st; res.kind = "list"; break; }
+    }
+  }
+  // ---- 3) last try: any column full of lap-looking times ----
+  if (!lapMs || !lapMs.length) {
+    const cand = rows.map(r => r.filter(x => /^\d{1,2}:\d\d[.,]\d+$/.test(x))).filter(a => a.length === 1).map(a => mcTime(a[0])).filter(ms => ms >= 3000 && ms <= 900000);
+    if (cand.length >= 2) { lapMs = cand; res.kind = "times"; }
+  }
+  if (!lapMs || !lapMs.length) { res.data = data; res.error = data ? "nolaps" : "unknown"; return res; }
+  res.laps = lapMs; res.kind = res.kind || "aim";
+  // per-lap stats from channel data
+  if (data && !res.stats.length) {
+    const t0 = data.t[0] || 0; let edge;
+    if (beacons && beacons.length === lapMs.length - 1) edge = [t0, ...beacons, Infinity];   // out-lap + laps + in-lap
+    else if (beacons && beacons.length >= lapMs.length) edge = [t0, ...beacons];
+    else { let acc = t0; edge = [acc]; lapMs.forEach(ms => { acc += ms / 1000; edge.push(acc); }); }
+    let j = 0;
+    res.stats = lapMs.map((_, i) => { const a = edge[i], b = edge[i + 1]; let rx = -Infinity, rn = Infinity, tx = -Infinity, sx = -Infinity, n = 0;
+      while (j < data.t.length && data.t[j] < a) j++;
+      for (let q = j; q < data.t.length && data.t[q] <= b; q++) { n++;
+        const r = data.rpm[q], tp = data.temp[q], sp = data.spd[q];
+        if (r != null && r > 0) { rx = Math.max(rx, r); rn = Math.min(rn, r); } if (tp != null) tx = Math.max(tx, tp); if (sp != null) sx = Math.max(sx, sp); }
+      return n ? { rpmMax: isFinite(rx) ? Math.round(rx) : null, rpmMin: isFinite(rn) ? Math.round(rn) : null, temp: isFinite(tx) ? Math.round(tx * 10) / 10 : null, spd: isFinite(sx) ? Math.round(sx * 10) / 10 : null } : {}; });
+    res.names = data.names;
+  }
+  return res;
+}
+// out-laps / in-laps / pit stops: way off the middle lap time
+function mcGoodLaps(laps) {
+  const s = laps.slice().sort((a, b) => a - b), med = s[Math.floor(s.length / 2)];
+  return laps.map(l => laps.length < 3 || (l >= med * 0.75 && l <= med * 1.25));
+}
+function mcDate(meta, file) {
+  const v = meta.date || "";
+  let m = v.match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  m = v.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+  if (m) { let [a, b, y] = [+m[1], +m[2], +m[3]]; if (y < 100) y += 2000; const mo = a > 12 ? b : a, da = a > 12 ? a : b; return `${y}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}`; }
+  const p = Date.parse(v.replace(/^[A-Za-z]+,\s*/, "")); if (!isNaN(p)) { const d = new Date(p); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+  if (file && file.lastModified) { const d = new Date(file.lastModified); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+  return today();
+}
+const mcMatch = (list, name, label) => { const n = (name || "").toLowerCase().trim(); if (!n) return "";
+  const hit = list.find(x => { const l = label(x).toLowerCase(); return l && (l.includes(n) || n.includes(l)); }); return hit ? hit.id : ""; };
+function importMyChron() {
+  if (!db.karts.length || !db.tracks.length) { toast("Add a kart and a track first"); return go(db.karts.length ? "tracks" : "karts"); }
+  const inp = document.createElement("input"); inp.type = "file"; inp.multiple = true; inp.accept = ".csv,.txt,.tsv,text/csv,text/plain";
+  inp.onchange = async () => {
+    const files = [...inp.files]; if (!files.length) return;
+    const got = [];
+    for (const f of files) {
+      if (/\.(xrk|xrz|drk|drz|xrkz)$/i.test(f.name)) { got.push({ f, err: "raw" }); continue; }
+      if (f.size > 60e6) { got.push({ f, err: "big" }); continue; }
+      try { const r = parseMyChron(await f.text()); got.push({ f, r, err: r.error }); } catch (e) { got.push({ f, err: "unknown" }); }
+    }
+    mcReview(got, 0);
+  };
+  inp.click();
+}
+function mcReview(list, i) {
+  if (i >= list.length) { render(); return; }
+  const { f, r, err } = list[i], more = list.length > 1 ? ` (${i + 1} of ${list.length})` : "";
+  const nextBtn = list.length > i + 1 ? `<button class="btn ghost" id="mc-skip">Skip this file</button>` : "";
+  if (err) {
+    const why = err === "raw" ? `That's the MyChron's own data file. The app can't open those (AiM keeps that format private). In <b>Race Studio 3</b> on a computer, export the session as a <b>CSV</b> file, then import that.`
+      : err === "big" ? "That file is too big for a phone. In Race Studio, export just the laps you want, or the lap list."
+      : err === "nolaps" ? `This file has the tach data but <b>no lap times</b>. In Race Studio, make sure the lap beacon / track is set so the laps are split, then export again. You can also export the lap list.`
+      : `Couldn't find lap times in this file. Export it from <b>Race Studio</b> as a CSV (File/Export → CSV), or export the lap list, and try again.`;
+    sheet(`<h2>MyChron import${more} <button class="x" data-close>×</button></h2><p class="muted">${esc(f.name)}</p><div class="note">${why}</div>
+      <div class="row" style="margin-top:14px">${nextBtn || `<button class="btn" data-close>OK</button>`}</div>`, () => { if ($("#mc-skip")) $("#mc-skip").onclick = () => mcReview(list, i + 1); });
+    return;
+  }
+  const keep = mcGoodLaps(r.laps), st = r.stats || [];
+  const has = k => st.some(x => x && x[k] != null);
+  const kartId = mcMatch(db.karts, r.meta.vehicle || r.meta.racer, k => kartName(k)) || T.kartId || db.karts[0].id;
+  const trackId = mcMatch(db.tracks, r.meta.venue || r.meta.track, t => t.name) || T.trackId || db.tracks[0].id;
+  const sess = SESSIONS.find(s => (r.meta.session || "").toLowerCase().includes(s.toLowerCase())) || "Practice";
+  const fileDate = mcDate(r.meta, f);
+  const row = (l, n) => { const s = st[n] || {};
+    return `<tr><td><input type="checkbox" data-keep="${n}" ${keep[n] ? "checked" : ""} style="width:auto;margin:0"></td><td>${n + 1}</td><td>${fmtLap(l)}</td>
+      ${has("rpmMax") ? `<td>${s.rpmMax ?? "–"}</td>` : ""}${has("rpmMin") ? `<td>${s.rpmMin ?? "–"}</td>` : ""}${has("temp") ? `<td>${s.temp ?? "–"}</td>` : ""}</tr>`; };
+  const e = engineById((kartById(kartId) || {}).engineId);
+  sheet(`<h2>📟 MyChron import${more} <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">${esc(f.name)}${r.meta.venue ? " · " + esc(r.meta.venue) : ""}${r.meta.vehicle ? " · " + esc(r.meta.vehicle) : ""}</p>
+    <div class="g2"><div><label>Kart</label><select id="mc-kart">${db.karts.map(k => `<option value="${k.id}" ${k.id === kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("")}</select></div>
+    <div><label>Track</label><select id="mc-track">${db.tracks.map(t => `<option value="${t.id}" ${t.id === trackId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div></div>
+    <div class="g2"><div><label>Date</label><input id="mc-date" type="date" value="${fileDate}"></div>
+    <div><label>Session</label><select id="mc-sess">${SESSIONS.map(x => `<option ${x === sess ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+    <p class="hint">Unchecked laps (out-laps, in-laps, pit stops) aren't counted in your best or average. Check or uncheck any lap.</p>
+    <div style="overflow-x:auto"><table class="mini laps"><tr><th>Use</th><th>Lap</th><th>Time</th>${has("rpmMax") ? "<th>Top RPM</th>" : ""}${has("rpmMin") ? "<th>Low RPM</th>" : ""}${has("temp") ? `<th>${esc((r.names && r.names.temp) || "Temp")}</th>` : ""}</tr>
+      ${r.laps.map(row).join("")}</table></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:12px"><input type="checkbox" id="mc-eng" style="width:auto" ${e ? "checked" : ""} ${e ? "" : "disabled"}>
+      <span id="mc-eng-l">${e ? `Count these laps on ${esc(e.name)} (oil change)` : "No engine picked for this kart"}</span></label>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="mc-save">Save ${keep.filter(Boolean).length} laps</button></div>
+    ${nextBtn ? `<div class="row" style="margin-top:8px">${nextBtn}</div>` : ""}`, root => {
+    const upd = () => { const ee = engineById((kartById($("#mc-kart").value) || {}).engineId); const cb = $("#mc-eng");
+      cb.disabled = !ee; if (!ee) cb.checked = false; $("#mc-eng-l").textContent = ee ? `Count these laps on ${ee.name} (oil change)` : "No engine picked for this kart"; };
+    $("#mc-kart").onchange = upd;
+    root.querySelectorAll("[data-keep]").forEach(c => c.onchange = () => { $("#mc-save").textContent = `Save ${root.querySelectorAll("[data-keep]:checked").length} laps`; });
+    if ($("#mc-skip")) $("#mc-skip").onclick = () => mcReview(list, i + 1);
+    $("#mc-save").onclick = () => {
+      const use = [...root.querySelectorAll("[data-keep]")].map(c => c.checked);
+      if (!use.some(Boolean)) return toast("Check at least one lap");
+      const run = { id: uid(), created: Date.now(), date: $("#mc-date").value || fileDate, kartId: $("#mc-kart").value, trackId: $("#mc-track").value, session: $("#mc-sess").value,
+        laps: r.laps.filter((_, n) => use[n]), src: "mychron", file: f.name };
+      if (st.length) run.stats = st.filter((_, n) => use[n]);
+      if (r.names && r.names.temp) run.tempName = r.names.temp;
+      db.runs.push(run);
+      const ee = engineById((kartById(run.kartId) || {}).engineId);
+      if (ee && $("#mc-eng").checked) db.elog.push({ id: uid(), type: "run", engineId: ee.id, date: run.date, trackId: run.trackId, kartId: run.kartId, laps: String(r.laps.length), note: "MyChron " + run.session, created: Date.now() });
+      save(); toast(`Saved ✓ Best ${fmtLap(Math.min(...run.laps))}`);
+      if (i + 1 < list.length) mcReview(list, i + 1); else { closeSheet(); render(); }
+    };
+  });
+}
+
 function runDetail(id) {
   const r = db.runs.find(x => x.id === id); if (!r) return;
   const k = kartById(r.kartId), t = trackById(r.trackId), best = Math.min(...r.laps);
+  const st = r.stats || [], has = key => st.some(x => x && x[key] != null);
+  const bi = r.laps.indexOf(best), bs = st[bi] || {};
+  const avg = r.laps.reduce((a, b) => a + b, 0) / r.laps.length;
+  const topRpm = has("rpmMax") ? Math.max(...st.map(x => x.rpmMax || 0)) : null, hot = has("temp") ? Math.max(...st.map(x => x.temp ?? -1e9)) : null;
   sheet(`<h2>${esc(t ? t.name : "Session")} <button class="x" data-close>×</button></h2>
-    <p class="muted" style="margin-top:-6px">${esc(k ? kartName(k) : "")} · ${fmtDate(r.date)} · ${esc(r.session || "")}</p>
-    <table class="mini laps"><tr><th>Lap</th><th>Time</th><th>vs best</th></tr>${r.laps.map((l, i) => `<tr class="${l === best ? "best" : ""}"><td>${i + 1}</td><td>${fmtLap(l)}</td><td>${l === best ? "best" : "+" + ((l - best) / 1000).toFixed(2)}</td></tr>`).join("")}</table>
+    <p class="muted" style="margin-top:-6px">${esc(k ? kartName(k) : "")} · ${fmtDate(r.date)} · ${esc(r.session || "")}${r.src === "mychron" ? " · 📟 MyChron" : ""}</p>
+    <div class="kv"><div><b>${fmtLap(best)}</b><span>Best</span></div><div><b>${fmtLap(avg)}</b><span>Average</span></div><div><b>${r.laps.length}</b><span>Laps</span></div>
+      ${topRpm ? `<div><b>${topRpm}</b><span>Top RPM</span></div>` : ""}${hot != null ? `<div><b>${hot}</b><span>${esc(r.tempName || "Hottest")}</span></div>` : ""}</div>
+    ${bs.rpmMax ? `<p class="hint">Best lap: ${bs.rpmMin ? bs.rpmMin + " RPM low in the corner, " : ""}${bs.rpmMax} RPM at the end of the straight. Compare these after a gear change (rule of thumb: going up one axle tooth often adds about 100 RPM).</p>` : ""}
+    <div style="overflow-x:auto"><table class="mini laps"><tr><th>Lap</th><th>Time</th><th>vs best</th>${has("rpmMax") ? "<th>Top RPM</th>" : ""}${has("rpmMin") ? "<th>Low RPM</th>" : ""}${has("temp") ? `<th>${esc(r.tempName || "Temp")}</th>` : ""}</tr>${r.laps.map((l, i) => { const x = st[i] || {};
+      return `<tr class="${l === best ? "best" : ""}"><td>${i + 1}</td><td>${fmtLap(l)}</td><td>${l === best ? "best" : "+" + ((l - best) / 1000).toFixed(2)}</td>${has("rpmMax") ? `<td>${x.rpmMax ?? "–"}</td>` : ""}${has("rpmMin") ? `<td>${x.rpmMin ?? "–"}</td>` : ""}${has("temp") ? `<td>${x.temp ?? "–"}</td>` : ""}</tr>`; }).join("")}</table></div>
+    ${r.file ? `<p class="hint">From file: ${esc(r.file)}</p>` : ""}
     <div class="row" style="margin-top:14px"><button class="btn danger" id="rd-del">Delete</button></div>`, () => {
     $("#rd-del").onclick = () => { if (confirm("Delete these laps?")) { db.runs = db.runs.filter(x => x.id !== id); save(); closeSheet(); render(); } };
   });
