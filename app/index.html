@@ -519,10 +519,10 @@ function trackDetail(id) {
 }
 
 /* ---------- KARTS ---------- */
-function kartAttn(k) {
+function kartAttn(k, withSoon) {
   const out = [], e = engineById(k.engineId);
-  if (e) { const o = engineOil(e); if (o.state === "due") out.push(`🛢️ Oil due on ${e.name}`); }
-  maintDue(k).filter(x => x.state === "due").forEach(x => { if (!(e && /^oil change$/i.test(x.name))) out.push(`🔧 ${x.name}`); });
+  if (e) { const o = engineOil(e); if (o.state === "due") out.push(`🛢️ Oil due on ${e.name}`); else if (withSoon && o.state === "soon") out.push(`🛢️ Oil change soon on ${e.name}`); }
+  maintDue(k).filter(x => x.state === "due" || (withSoon && x.state === "soon")).forEach(x => { if (!(e && /^oil change$/i.test(x.name))) out.push(`🔧 ${x.name}${x.state === "soon" ? " (due after next race)" : ""}`); });
   const need = db.parts.filter(p => p.kartId === k.id && p.list === "need" && !p.got).length;
   if (need) out.push(`🛒 ${need} part${need === 1 ? "" : "s"} needed`);
   return out;
@@ -546,13 +546,33 @@ function renderKartList() {
     ${db.karts.length > 1 || attn.length ? `<div class="card" style="border-left:5px solid ${attn.length ? "var(--bad)" : "var(--good)"}">
       <div class="title">${attn.length ? "⚠️ Needs attention" : "✅ All karts are good to go"}</div>
       ${attn.map(([k, a]) => `<div class="sub" style="margin-top:6px"><b>${esc(kartName(k))}:</b> ${esc(a.join(" · "))}</div>`).join("")}
-      ${shopNeed ? `<div class="sub" style="margin-top:6px"><b>Shop:</b> 🛒 ${shopNeed} part${shopNeed === 1 ? "" : "s"} needed</div>` : ""}</div>` : ""}
+      ${shopNeed ? `<div class="sub" style="margin-top:6px"><b>Shop:</b> 🛒 ${shopNeed} part${shopNeed === 1 ? "" : "s"} needed</div>` : ""}
+      ${attn.length || shopNeed ? `<button class="btn ghost sm" id="k-remind" style="margin-top:10px">📲 Remind me on my phone</button>` : ""}</div>` : ""}
     <div class="row"><button class="btn" id="add-kart" style="flex:1">＋ Add kart</button>${db.karts.length ? `<button class="btn dark" id="log-all" style="flex:1">✅ Ran tonight</button>` : ""}</div>
     <div style="height:10px"></div>
     ${db.karts.length ? db.karts.map(card).join("") : `<div class="empty"><div class="big">🏎️</div>No karts yet. Add every kart you run.</div>`}`;
   $("#add-kart").onclick = () => kartForm();
   if ($("#log-all")) $("#log-all").onclick = logAllForm;
+  if ($("#k-remind")) $("#k-remind").onclick = remindForm;
   m.querySelectorAll("[data-kart]").forEach(c => c.onclick = () => kartDetail(c.dataset.kart));
+}
+function remindForm() {
+  const items = attnLines(true); if (!items.length) return toast("Nothing due right now 👍");
+  const next = db.events.filter(e => e.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const def = next ? (next.date > today() ? dayShift(next.date, -1) : today()) : dayShift(today(), 1);
+  sheet(`<h2>Remind me <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">Puts a reminder on your phone's calendar, so it goes off even when the app is closed.${next ? ` Your next race is ${evDate(next.date)}.` : ""}</p>
+    <div class="g2"><div><label>Day</label><input id="rm-date" type="date" value="${def}"></div><div><label>Time</label><input id="rm-time" type="time" value="18:00"></div></div>
+    <label>What to remind you about</label>
+    <div class="card" style="padding:4px 14px">${items.map((x, n) => `<label class="mrow" style="margin:0;display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" data-rm="${n}" checked style="width:auto"> ${esc(x)}</label>`).join("")}</div>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="rm-go">📲 Add to my calendar</button></div>`, root => {
+    $("#rm-go").onclick = () => {
+      const pick = items.filter((_, n) => root.querySelector(`[data-rm="${n}"]`).checked); if (!pick.length) return toast("Check at least one thing");
+      const date = $("#rm-date").value || today(), time = $("#rm-time").value || "18:00";
+      icsSave([{ uid: uid(), date, time, summary: pick.length === 1 ? pick[0] : `Kart work: ${pick.length} things to do`, desc: "- " + pick.join("\n- ") + "\n\nFrom Clay Lap. Mark them done in the app (Karts tab).", alarm: "PT0M", alarmText: pick.length === 1 ? pick[0] : `Kart work: ${pick.join(", ")}` }], "clay-lap-reminder.ics");
+      closeSheet();
+    };
+  });
 }
 /* Log one race night for several karts at once (counts maintenance + engine oil) */
 function logAllForm() {
@@ -1136,10 +1156,11 @@ function renderCal() {
     <h3>Coming up</h3>${up.length ? up.map(card).join("") : `<div class="empty" style="padding:14px">No races on the calendar yet.</div>`}
     ${past.length ? `<h3>Past races</h3>${past.map(card).join("")}` : ""}
     ${up.length ? `<button class="btn ghost full" id="ev-ics" style="margin-top:10px">📲 Put these on my phone's calendar</button>
-      <p class="hint">Makes a calendar file with a reminder the night before each race. Open it and tap Add.</p>` : ""}`;
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:8px"><input type="checkbox" id="ev-checks" style="width:auto" checked> Also remind me at 6 PM the night before to check oil, maintenance and parts</label>
+      <p class="hint">Makes a calendar file. Open it and tap Add. Your phone's calendar does the reminding, even when the app is closed.</p>` : ""}`;
   $("#ev-add").onclick = () => eventForm();
   m.querySelectorAll("[data-ev]").forEach(c => c.onclick = () => eventForm(c.dataset.ev));
-  if ($("#ev-ics")) $("#ev-ics").onclick = () => icsDownload(up);
+  if ($("#ev-ics")) $("#ev-ics").onclick = () => icsDownload(up, $("#ev-checks").checked);
 }
 function eventForm(id) {
   if (!db.tracks.length) { toast("Add a track first"); return trackForm(); }
@@ -1160,17 +1181,45 @@ function eventForm(id) {
     }
   });
 }
-function icsDownload(evs) {
-  const z = d => d.replace(/-/g, ""), nxt = d => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + 1); return x.toISOString().slice(0, 10); };
-  const escI = s => String(s || "").replace(/[\\;,]/g, m => "\\" + m).replace(/\n/g, "\\n");
-  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Clay Lap//EN"];
-  for (const e of evs) { const tr = trackById(e.trackId);
-    L.push("BEGIN:VEVENT", `UID:${e.id}@claylap`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, `DTSTART;VALUE=DATE:${z(e.date)}`, `DTEND;VALUE=DATE:${z(nxt(e.date))}`,
-      `SUMMARY:${escI("Race night" + (tr ? " - " + tr.name : ""))}`, `DESCRIPTION:${escI([e.time && "Time: " + e.time, e.note].filter(Boolean).join("\n"))}`,
-      "BEGIN:VALARM", "TRIGGER:-PT12H", "ACTION:DISPLAY", "DESCRIPTION:Race tomorrow. Check your Clay Lap packing list.", "END:VALARM", "END:VEVENT"); }
+/* Calendar files (.ics): the phone's own calendar does the reminding, even with the app closed. */
+const icsEsc = v => String(v || "").replace(/[\\;,]/g, m => "\\" + m).replace(/\n/g, "\\n");
+const dayShift = (d, n) => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+// ev: {uid, date, time "HH:MM" (optional), summary, desc, alarm (ics TRIGGER), alarmText}
+function icsSave(evs, fileName) {
+  const z = d => d.replace(/-/g, ""), stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Clay Lap//EN", "CALSCALE:GREGORIAN"];
+  for (const e of evs) {
+    L.push("BEGIN:VEVENT", `UID:${e.uid}@claylap`, `DTSTAMP:${stamp}`);
+    if (e.time) { const t = e.time.replace(":", "") + "00", [h, mi] = e.time.split(":").map(Number), end = String(Math.min(23, h + (mi >= 30 ? 1 : 0))).padStart(2, "0") + String((mi + 30) % 60).padStart(2, "0") + "00";
+      L.push(`DTSTART:${z(e.date)}T${t}`, `DTEND:${z(e.date)}T${end}`); }
+    else L.push(`DTSTART;VALUE=DATE:${z(e.date)}`, `DTEND;VALUE=DATE:${z(dayShift(e.date, 1))}`);
+    L.push(`SUMMARY:${icsEsc(e.summary)}`, `DESCRIPTION:${icsEsc(e.desc)}`);
+    if (e.alarm) L.push("BEGIN:VALARM", `TRIGGER:${e.alarm}`, "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(e.alarmText || e.summary)}`, "END:VALARM");
+    L.push("END:VEVENT");
+  }
   L.push("END:VCALENDAR");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/calendar" })); a.download = "clay-lap-races.ics";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/calendar" })); a.download = fileName;
   document.body.appendChild(a); a.click(); a.remove();
+  toast("Open the file and tap Add to put it on your calendar");
+}
+// what needs doing across every kart; withSoon adds things that come due after one more night
+function attnLines(withSoon) {
+  const out = [];
+  db.karts.forEach(k => kartAttn(k, withSoon).forEach(x => out.push(`${kartName(k)}: ${x.replace(/^\S+\s/, "")}`)));
+  const shop = db.parts.filter(p => !p.kartId && p.list === "need" && !p.got).length;
+  if (shop) out.push(`Shop: ${shop} part${shop === 1 ? "" : "s"} needed`);
+  return out;
+}
+function icsDownload(evs, checks) {
+  const list = attnLines(true), out = [];
+  for (const e of evs) { const tr = trackById(e.trackId);
+    out.push({ uid: e.id, date: e.date, summary: "Race night" + (tr ? " - " + tr.name : ""), desc: [e.time && "Time: " + e.time, e.note].filter(Boolean).join("\n"),
+      alarm: "-PT12H", alarmText: "Race tomorrow. Check your Clay Lap packing list." });
+    if (checks) out.push({ uid: e.id + "-check", date: dayShift(e.date, -1), time: "18:00", summary: "Kart check for tomorrow" + (tr ? " at " + tr.name : ""),
+      desc: (list.length ? "When you made this reminder, these were due or coming due:\n- " + list.join("\n- ") + "\n\n" : "") + "Open Clay Lap → Karts to see what's due now (oil, maintenance, parts). Then check your packing list.",
+      alarm: "PT0M", alarmText: "Kart check: oil, maintenance and parts before tomorrow's race" });
+  }
+  icsSave(out, "clay-lap-races.ics");
 }
 function raceBanner() {
   const t0 = today(), nx = db.events.filter(e => e.date >= t0).sort((a, b) => a.date.localeCompare(b.date))[0];
