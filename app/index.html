@@ -97,6 +97,10 @@
   .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .g4 label,.g2 label{margin-top:6px}
+  /* iPhone date/time boxes won't shrink on their own and spill into the next box */
+  .g2>*,.g4>*{min-width:0}
+  input[type=date],input[type=time]{min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;min-height:46px}
+  input::-webkit-date-and-time-value{text-align:left}
   fieldset{border:1px solid var(--sand);border-radius:12px;padding:6px 12px 12px;margin:12px 0 0;background:#fffaf4}
   legend{font-weight:900;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--clay-dark);padding:0 6px}
   .seg{display:flex;gap:6px;flex-wrap:wrap}
@@ -151,7 +155,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 19; // keep in step with VERSION in sw.js
+const APP_VER = 20; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
