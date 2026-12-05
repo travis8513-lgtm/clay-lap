@@ -263,7 +263,8 @@ function renderSetups() {
   m.innerHTML = `${raceBanner()}<button class="btn full" id="new-setup">＋ New setup</button>
     <h3>Kart</h3><div class="chips" id="fk"><button data-v="" class="${!filt.kart ? "on" : ""}">All</button>${db.karts.map(k => `<button data-v="${k.id}" class="${filt.kart === k.id ? "on" : ""}">${esc(kartName(k))}</button>`).join("")}</div>
     <h3 style="margin-top:4px">Track</h3><div class="chips" id="ft"><button data-v="" class="${!filt.track ? "on" : ""}">All</button>${db.tracks.map(t => `<button data-v="${t.id}" class="${filt.track === t.id ? "on" : ""}">${esc(t.name)}</button>`).join("")}</div>
-    <div id="list">${list.length ? list.map(setupCard).join("") : `<div class="empty"><div class="big">📋</div>No setups saved${filt.kart || filt.track ? " for this filter" : " yet"}.<br>Tap <b>New setup</b> after your next session.</div>`}</div>`;
+    <div id="list">${list.length ? list.map(setupCard).join("") : `<div class="empty"><div class="big">📋</div>No setups saved${filt.kart || filt.track ? " for this filter" : " yet"}.<br>Tap <b>New setup</b> after your next session.</div>`}</div>${feedbackCard()}`;
+  wireFeedback(m);
   $("#new-setup").onclick = () => setupForm(null, { kartId: filt.kart, trackId: filt.track });
   bannerWire();
   $("#fk").querySelectorAll("button").forEach(b => b.onclick = () => { filt.kart = b.dataset.v; render(); });
@@ -1800,11 +1801,25 @@ function renderCalc() {
 }
 
 /* ---------- MORE ---------- */
+/* ---------- FEEDBACK (opens the racer's own email app) ---------- */
+const FEEDBACK_TO = "travis8513@gmail.com";
+function feedbackCard() {
+  return `<div class="card" style="margin-top:14px"><div class="title">💬 Tell us what to add</div>
+    <div class="sub" style="margin:4px 0 10px">Something missing, confusing or broken? Ideas from real racers are how this app gets better.</div>
+    <button class="btn ghost full" data-feedback>✉️ Send feedback</button></div>`;
+}
+function wireFeedback(root) {
+  (root || document).querySelectorAll("[data-feedback]").forEach(b => b.onclick = () => {
+    const body = "What I'd like to see / what went wrong:\n\n\n\n— Sent from Clay Lap (" + (navigator.userAgent.match(/iPhone|iPad|Android|Windows|Mac/) || ["phone"])[0] + ")";
+    location.href = "mailto:" + FEEDBACK_TO + "?subject=" + encodeURIComponent("Clay Lap feedback") + "&body=" + encodeURIComponent(body);
+    setTimeout(() => toast("No email app? Send it to " + FEEDBACK_TO), 1500);
+  });
+}
 function renderMore() {
   $("#hdr-sub").textContent = "Your data & info";
   const m = $("#main");
   const last = db.backedUp ? new Date(db.backedUp).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "never";
-  m.innerHTML = `<h2>Your data</h2>
+  m.innerHTML = `${feedbackCard()}<h2>Your data</h2>
   <div class="card"><div class="title">🔒 It all stays on this phone</div>
     <p class="muted">No sign-up and your setups are never sent anywhere. (The weather button only sends your track's location to a free weather service, Open-Meteo.) If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
     <p class="muted">You have <b>${db.karts.length}</b> kart${db.karts.length === 1 ? "" : "s"}, <b>${db.tracks.length}</b> track${db.tracks.length === 1 ? "" : "s"} and <b>${db.setups.length}</b> setup${db.setups.length === 1 ? "" : "s"}${db.setups.some(x => (x.photos || []).length) ? " (photos go in the backup too)" : ""}. Last backup: <b>${last}</b>.</p>
@@ -1840,6 +1855,7 @@ function renderMore() {
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast("Backup saved ✓"); renderMore();
   };
+  wireFeedback(m);
   $("#rs").onclick = () => $("#rs-file").click();
   $("#rs-file").onchange = e => {
     const file = e.target.files[0]; if (!file) return;
