@@ -1164,12 +1164,22 @@ const DEFAULT_LISTS = {
     "ID, membership card & minor release", "Cash for pit pass & entry", "Water & snacks", "Chairs & canopy", "Phone charger"],
   race: ["Tire pressures set", "Lug nuts tight", "Chain tension & lube", "Fuel topped off", "Right gear for tonight", "Seat & lead bolts tight", "Steering bolts & cotter pins",
     "Throttle returns & kill switch works", "Transponder on", "Driver: helmet strapped, neck brace on"],
+  tech: ["Steering shaft bolts pinned or safety-wired, top & bottom", "Tie rods: jam nuts tight, rod-end bolts pinned or clipped", "Spindle / kingpin bolts wired, pinned or lock nuts with threads showing",
+    "Axle hubs tight; front wheel nuts pinned or clipped", "Bumpers & nerf bars tight, no broken welds or sharp edges", "Brake pedal firm, no leaks, pads not worn out",
+    "Brake rod double-nutted or pinned at both ends", "Caliper & rotor bolts wired or pinned", "Throttle snaps back, return spring hooked up",
+    "Header bolts safety-wired (pipe brace if it sticks out past the bumper)", "Chain guard covers the clutch & chain", "Catch can hooked to the valve cover breather",
+    "Lead: 5/16″ bolts, 2 bolts if over 7 lbs, double-nutted or wired (painted with your number if your track wants it)", "Numbers clean on the front, back & both sides",
+    "Helmet sticker still legal (Rules → Helmets), visor & strap OK", "Neck brace, jacket, gloves, shoes & chest protector"],
+  teardown: ["Ratchets & sockets for your engine (metric for Clone & Predator, SAE for Briggs)", "Torque wrench to put the head back on right", "Safety wire pliers & stainless safety wire",
+    "Side cutters to snip safety wire", "Rags & zip-top bags for bolts, pushrods & lash caps", "Spare gaskets: valve cover, carb & head", "Screwdrivers & needle-nose pliers",
+    "Flywheel puller (Clone & Briggs)", "Feeler gauges to reset valve lash", "Flashlight"],
   after: ["Save tonight's setup in Clay Lap", "Log maintenance", "Drain or seal the fuel", "Clean the air filter", "Wash the kart", "Check for cracks & bent parts", "Charge the starter / batteries"]
 };
-const LIST_NAMES = [["pack", "🧳 Pack the trailer"], ["race", "🏁 Before every race"], ["after", "🧽 After the night"]];
+const LIST_NAMES = [["pack", "🧳 Pack the trailer"], ["tech", "🔧 Pre-tech check"], ["race", "🏁 Before every race"], ["teardown", "🧰 Post-race teardown box"], ["after", "🧽 After the night"]];
 let editLists = false;
 function lists() {
-  if (!db.lists) { db.lists = {}; for (const [k, items] of Object.entries(DEFAULT_LISTS)) db.lists[k] = items.map(t => ({ id: uid(), t })); }
+  if (!db.lists) db.lists = {};
+  for (const [k, items] of Object.entries(DEFAULT_LISTS)) if (!db.lists[k]) db.lists[k] = items.map(t => ({ id: uid(), t }));
   if (!db.checks || db.checks.date !== today()) db.checks = { date: today(), on: {} };
   return db.lists;
 }
@@ -1877,7 +1887,20 @@ function renderRules() {
     <li>All steering bolts and nuts cotter keyed and/or safety wired, Grade 5 or better.</li>
     <li>European-style clevis snap pins safety wired.</li>
     <li>Body panels fastened tight with no sharp edges.</li>
-    <li>Mirrors only on champ karts, mounted to the kart.</li></ul></div></details>
+    <li>Mirrors only on champ karts, mounted to the kart.</li>
+    <li><b>Also commonly checked:</b> tie-rod jam nuts, kingpin bolts, front wheel nuts pinned, brake rod double-nutted or pinned, caliper and rotor bolts wired, firm brake pedal with no leaks, throttle that snaps back, safety-wired header bolts, a chain guard, a catch can on the breather, and numbers on all four sides.</li>
+    <li>There's a tap-to-check <b>Pre-tech check</b> list on Race Day → Checklist.</li></ul></div></details>
+  <details class="rule"><summary><span>🔍 Post-race tech<small>Weigh-in, fuel and teardown</small></span></summary><div class="body"><ul class="tight">
+    <li>Finish in the top spots and you go <b>straight to the scales / impound</b>. Don't touch the kart or leave until tech lets you go.</li>
+    <li><b>Weight:</b> kart and driver together, right after the race, against your class minimum.</li>
+    <li><b>Fuel:</b> tech may test it with a fuel meter to catch additives or the wrong fuel.</li>
+    <li><b>Teardown:</b> <b>you or your crew</b> take the engine apart, not tech, and there's often a time limit. Tech then checks with gauges: carb venturi and E-tube, cc of the chamber, valve springs, cam lift, flywheel and piston pop-out (see Clone engine tech for the numbers).</li>
+    <li><b>Tires:</b> some tracks check hardness with a durometer or swab tires for prep, mainly in no-prep classes.</li></ul>
+    ${rt([["Predator 212", "8 & 10 mm, screwdrivers, needle-nose. Tech pulls the air box, carb bowl / jet, muffler and valve cover"],
+      ["Clone 196 / 212", "10, 12 & 14 mm, flywheel nut socket, flywheel puller, feeler gauges. Tech pulls the carb, flywheel and head"],
+      ["Briggs LO206", "5/16, 3/8 & 7/16″, flat screwdriver, flashlight to see the factory seals. Tech checks the carb slide and header"],
+      ["Briggs 5 hp flathead", "3/8, 7/16 & 1/2″, flywheel puller, strap wrench, valve spring compressor. Tech pulls the head, breather cover and flywheel"]])}
+    <p class="hint">Bring spare gaskets and safety wire so you can put it back together. There's a <b>Post-race teardown box</b> list on Race Day → Checklist.</p></div></details>
   <div class="card" style="margin-top:14px"><div class="title">📄 The official rulebook</div>
     <p class="muted">This is our short version. For every detail (engine specs, measurements, tech), read the real 2027 AKRA 4-Cycle Tech Manual. It needs signal to open.</p>
     <a class="btn sm" href="${RULEBOOK}" target="_blank" rel="noopener">Open the AKRA rulebook (PDF)</a></div>
