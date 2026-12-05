@@ -323,7 +323,8 @@ function setupForm(id, preset = {}) {
       <label class="btn sm ghost" style="display:inline-flex;margin-top:6px">📷 Add photo<input type="file" accept="image/*" id="f-photo-in" multiple hidden></label>
       <div class="hint">Tire wear, the track, the scale screen… Saved on this phone with the setup.</div>
       <label for="f-notes">Notes</label><textarea id="f-notes" placeholder="What did the kart do? What would you change next time?">${esc(s.notes || "")}</textarea></fieldset>
-    <div class="row" style="margin-top:14px"><button class="btn full" id="save-setup">Save setup</button></div>`, root => {
+    <div class="row" style="margin-top:14px"><button class="btn full" id="save-setup">Save setup</button></div>
+    ${!ex && db.karts.length > 1 ? `<div class="row" style="margin-top:8px"><button class="btn dark full" id="save-next">Save &amp; next kart →</button></div>` : ""}`, root => {
     segInit(root);
     let photos = (s.photos || []).slice();
     const drawThumbs = () => showThumbs($("#f-photos"), photos, pid => { photos = photos.filter(x => x !== pid); drawThumbs(); });
@@ -363,7 +364,7 @@ function setupForm(id, preset = {}) {
         ["airTemp", "humid", "wind"].forEach(n => $("#f-" + n).value = ""); $("#wx-out").textContent = "Weather cleared: it was for today, not this date.";
       } else if (!ex) autoWx();
     });
-    $("#save-setup").onclick = () => {
+    const doSave = goNext => {
       const o = ex || { id: uid(), created: Date.now() };
       o.kartId = $("#f-kartId").value; o.trackId = $("#f-trackId").value; o.date = $("#f-date").value || today();
       o.session = $("#f-session").value; o.cond = $("#f-cond").value; o.tireSet = $("#f-tireSet").value; o.engineId = $("#f-engineId").value;
@@ -373,8 +374,13 @@ function setupForm(id, preset = {}) {
       o.rating = +root.querySelector('.starpick').dataset.val || 0;
       o.photos = photos;
       if (!ex) db.setups.push(o);
-      save(); closeSheet(); toast("Setup saved ✓"); render(); cleanPhotos();
+      save(); closeSheet(); render(); cleanPhotos();
+      if (goNext) { const i = db.karts.findIndex(k => k.id === o.kartId), nk = db.karts[(i + 1) % db.karts.length];
+        toast(`Saved ✓ Now ${kartName(nk)}`); setupForm(null, { kartId: nk.id, trackId: o.trackId, date: o.date }); }
+      else toast("Setup saved ✓");
     };
+    $("#save-setup").onclick = () => doSave(false);
+    if ($("#save-next")) $("#save-next").onclick = () => doSave(true);
   });
 }
 function scaleText(lf, rf, lr, rr) {
@@ -512,23 +518,74 @@ function trackDetail(id) {
 }
 
 /* ---------- KARTS ---------- */
+function kartAttn(k) {
+  const out = [], e = engineById(k.engineId);
+  if (e) { const o = engineOil(e); if (o.state === "due") out.push(`🛢️ Oil due on ${e.name}`); }
+  maintDue(k).filter(x => x.state === "due").forEach(x => { if (!(e && /^oil change$/i.test(x.name))) out.push(`🔧 ${x.name}`); });
+  const need = db.parts.filter(p => p.kartId === k.id && p.list === "need" && !p.got).length;
+  if (need) out.push(`🛒 ${need} part${need === 1 ? "" : "s"} needed`);
+  return out;
+}
 function renderKartList() {
   const m = $("#sub");
-  m.innerHTML = `<p class="muted" style="margin-top:0">Run more than one kart or class? Add each one so their setups stay separate.</p>
-    <button class="btn full" id="add-kart">＋ Add kart</button><div style="height:10px"></div>
-    ${db.karts.length ? db.karts.map(k => { const n = db.setups.filter(s => s.kartId === k.id).length;
-      const due = maintDue(k).filter(x => x.state === "due").length;
-      return `<div class="card tap" data-kart="${k.id}"><div class="top"><div><div class="title">${esc(kartName(k))}</div>
-      <div class="sub">${esc([k.cls, k.chassis, (engineById(k.engineId) || {}).name || k.engine, k.tires].filter(Boolean).join(" · "))}</div></div><div style="text-align:right"><span class="pill">${n} setup${n === 1 ? "" : "s"}</span>${due ? `<div style="margin-top:4px"><span class="pill due">🔧 ${due} due</span></div>` : ""}</div></div></div>`; }).join("")
-      : `<div class="empty"><div class="big">🏎️</div>No karts yet.</div>`}`;
+  const attn = db.karts.map(k => [k, kartAttn(k)]).filter(([, a]) => a.length);
+  const shopNeed = db.parts.filter(p => !p.kartId && p.list === "need" && !p.got).length;
+  const card = k => {
+    const n = db.setups.filter(s => s.kartId === k.id).length, e = engineById(k.engineId), a = kartAttn(k).filter(x => !x.startsWith("🛢️"));
+    const last = db.setups.filter(s => s.kartId === k.id).sort((x, y) => (y.date || "").localeCompare(x.date || "") || (y.created || 0) - (x.created || 0))[0];
+    const lt = last && trackById(last.trackId);
+    return `<div class="card tap" data-kart="${k.id}"><div class="top"><div style="min-width:0"><div class="title">${esc(kartName(k))}</div>
+      <div class="sub">${esc([k.driver && "🧑 " + k.driver, k.cls, k.chassis].filter(Boolean).join(" · ")) || "Tap to add details"}</div></div>
+      <div style="text-align:right"><span class="pill">${n} setup${n === 1 ? "" : "s"}</span></div></div>
+      <div class="sub" style="margin-top:6px">${e ? `🔧 ${esc(e.name)} ${oilPill(engineOil(e))}` : esc(k.engine ? "Engine: " + k.engine : "No engine picked")}</div>
+      ${last ? `<div class="sub" style="margin-top:4px">🏁 Last: ${esc([fmtDate(last.date), lt && lt.name, last.finish && "finished " + last.finish].filter(Boolean).join(" · "))}</div>` : ""}
+      ${a.length ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">${a.map(x => `<span class="pill due">${esc(x)}</span>`).join("")}</div>` : kartAttn(k).length ? "" : `<div style="margin-top:6px"><span class="pill good">✓ Nothing due</span></div>`}</div>`;
+  };
+  m.innerHTML = `<p class="muted" style="margin-top:0">Every kart you run, all in one place. Each kart keeps its own setups, engine, tires, maintenance and parts.</p>
+    ${db.karts.length > 1 || attn.length ? `<div class="card" style="border-left:5px solid ${attn.length ? "var(--bad)" : "var(--good)"}">
+      <div class="title">${attn.length ? "⚠️ Needs attention" : "✅ All karts are good to go"}</div>
+      ${attn.map(([k, a]) => `<div class="sub" style="margin-top:6px"><b>${esc(kartName(k))}:</b> ${esc(a.join(" · "))}</div>`).join("")}
+      ${shopNeed ? `<div class="sub" style="margin-top:6px"><b>Shop:</b> 🛒 ${shopNeed} part${shopNeed === 1 ? "" : "s"} needed</div>` : ""}</div>` : ""}
+    <div class="row"><button class="btn" id="add-kart" style="flex:1">＋ Add kart</button>${db.karts.length ? `<button class="btn dark" id="log-all" style="flex:1">✅ Ran tonight</button>` : ""}</div>
+    <div style="height:10px"></div>
+    ${db.karts.length ? db.karts.map(card).join("") : `<div class="empty"><div class="big">🏎️</div>No karts yet. Add every kart you run.</div>`}`;
   $("#add-kart").onclick = () => kartForm();
+  if ($("#log-all")) $("#log-all").onclick = logAllForm;
   m.querySelectorAll("[data-kart]").forEach(c => c.onclick = () => kartDetail(c.dataset.kart));
+}
+/* Log one race night for several karts at once (counts maintenance + engine oil) */
+function logAllForm() {
+  sheet(`<h2>Ran tonight <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">Check every kart that ran. It counts the night for maintenance, and for each kart's engine oil.</p>
+    <div class="g2"><div><label>Date</label><input id="la-date" type="date" value="${today()}"></div>
+    <div><label>Track</label><select id="la-track"><option value="">—</option>${db.tracks.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select></div></div>
+    <div class="card" style="padding:4px 14px;margin-top:12px">${db.karts.map(k => { const e = engineById(k.engineId);
+      return `<div class="mrow"><label style="margin:0;display:flex;gap:8px;align-items:center;flex:1;min-width:0"><input type="checkbox" data-la="${k.id}" checked style="width:auto">
+        <span><b>${esc(kartName(k))}</b><br><span class="sub muted">${e ? "🔧 " + esc(e.name) : "No engine picked"}</span></span></label>
+        ${e ? `<input data-laps="${k.id}" inputmode="numeric" placeholder="laps" style="width:72px">` : ""}</div>`; }).join("")}</div>
+    <p class="hint">Laps are optional. If you already put laps in a saved setup tonight, leave them blank so they don't count twice.</p>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="la-save">Log it</button></div>`, root => {
+    $("#la-save").onclick = () => {
+      const date = $("#la-date").value || today(), trackId = $("#la-track").value; let n = 0;
+      root.querySelectorAll("[data-la]").forEach(cb => { if (!cb.checked) return;
+        const k = kartById(cb.dataset.la); if (!k) return; ensureMaint(k); n++;
+        if (!k.nights.includes(date)) k.nights.push(date);
+        const e = engineById(k.engineId); if (!e) return;
+        const li = root.querySelector(`[data-laps="${k.id}"]`), laps = li ? li.value.trim() : "";
+        const already = db.setups.some(s => s.engineId === e.id && s.date === date) || db.elog.some(l => l.engineId === e.id && l.type === "run" && l.date === date);
+        if (laps || !already) db.elog.push({ id: uid(), type: "run", engineId: e.id, date, trackId, kartId: k.id, laps, note: "", created: Date.now() });
+      });
+      if (!n) return toast("Check at least one kart");
+      save(); closeSheet(); render(); toast(`Logged for ${n} kart${n === 1 ? "" : "s"} ✓`);
+    };
+  });
 }
 function kartForm(id) {
   const k = id ? kartById(id) : {};
   sheet(`<h2>${id ? "Edit kart" : "Add kart"} <button class="x" data-close>×</button></h2>
     <div class="g2"><div><label>Number</label><input id="k-number" value="${esc(k.number || "")}" placeholder="e.g. 10X"></div>
     <div><label>Name *</label><input id="k-name" value="${esc(k.name || "")}" placeholder="e.g. Box Stock kart"></div></div>
+    <label>Driver</label><input id="k-driver" value="${esc(k.driver || "")}" placeholder="Who drives it">
     <label>Class</label><select id="k-cls"><option value="">—</option>${CLASSES.map(([c]) => `<option ${c === k.cls ? "selected" : ""}>${c}</option>`).join("")}</select>
     <div class="g2"><div><label>Chassis</label><input id="k-chassis" value="${esc(k.chassis || "")}" placeholder="e.g. Phantom Icon"></div>
     <div><label>Engine</label><input id="k-engine" value="${esc(k.engine || "")}" placeholder="e.g. Clone 6.5"></div></div>
@@ -543,7 +600,7 @@ function kartForm(id) {
       const name = $("#k-name").value.trim() || ($("#k-number").value.trim() ? "Kart" : "");
       if (!name) return toast("Give the kart a name or number");
       const o = id ? k : { id: uid() };
-      Object.assign(o, { name, number: $("#k-number").value.trim().replace(/^#/, ""), cls: $("#k-cls").value, chassis: $("#k-chassis").value.trim(),
+      Object.assign(o, { driver: $("#k-driver").value.trim(), name, number: $("#k-number").value.trim().replace(/^#/, ""), cls: $("#k-cls").value, chassis: $("#k-chassis").value.trim(),
         engine: $("#k-engine").value.trim(), tires: $("#k-tires").value.trim(), kartWeight: $("#k-kw").value.trim(), driverWeight: $("#k-dw").value.trim(), tech: $("#k-tech").value.trim(), notes: $("#k-notes").value.trim() });
       if (!id) db.karts.push(o); save(); closeSheet(); toast("Kart saved ✓"); render();
     };
@@ -551,6 +608,7 @@ function kartForm(id) {
       const n = db.setups.filter(s => s.kartId === id).length;
       if (confirm(`Delete ${kartName(k)}${n ? ` and its ${n} saved setup${n === 1 ? "" : "s"}` : ""}? This can't be undone.`)) {
         db.karts = db.karts.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.kartId !== id); db.runs = db.runs.filter(r => r.kartId !== id); db.tires = db.tires.filter(t => t.kartId !== id);
+        db.parts.forEach(p => { if (p.kartId === id) p.kartId = ""; }); db.elog.forEach(l => { if (l.kartId === id) l.kartId = ""; });
         if (filt.kart === id) filt.kart = ""; db.costs.forEach(c => { if (c.kartId === id) c.kartId = ""; }); save(); closeSheet(); render(); toast("Deleted"); cleanPhotos();
       }
     };
@@ -1237,7 +1295,7 @@ function kartDetail(id) {
   const pill = it => it.state === "due" ? `<span class="pill due">Due</span>` : it.state === "soon" ? `<span class="pill soon-p">Due next night</span>`
     : `<span class="pill good">OK</span>`;
   sheet(`<h2>${esc(kartName(k))} <button class="x" data-close>×</button></h2>
-    <p class="muted" style="margin-top:-6px">${esc([k.cls, k.chassis, k.engine, k.tires].filter(Boolean).join(" · ")) || "No details yet"}</p>
+    <p class="muted" style="margin-top:-6px">${esc([k.driver && "🧑 " + k.driver, k.cls, k.chassis, (engineById(k.engineId) || {}).name || k.engine, k.tires].filter(Boolean).join(" · ")) || "No details yet"}</p>
     <div class="row"><button class="btn sm ghost" id="kd-edit">Edit kart</button><button class="btn sm ghost" id="kd-setups">See setups</button><button class="btn sm dark" id="kd-season">🏆 Season results</button></div>
     ${techCard(k)}
     <h3>🛞 Tires</h3>
