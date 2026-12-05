@@ -155,7 +155,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 22; // keep in step with VERSION in sw.js
+const APP_VER = 23; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -300,7 +300,7 @@ function renderSetups() {
   let list = db.setups.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0));
   if (filt.kart) list = list.filter(s => s.kartId === filt.kart);
   if (filt.track) list = list.filter(s => s.trackId === filt.track);
-  m.innerHTML = `${raceBanner()}<button class="btn full" id="new-setup">＋ New setup</button>
+  m.innerHTML = `${raceBanner()}${backupNag()}<button class="btn full" id="new-setup">＋ New setup</button>
     <button class="btn ghost full" id="print-blank" style="margin-top:8px">🖨️ Print a blank setup sheet</button>
     <h3>Kart</h3><div class="chips" id="fk"><button data-v="" class="${!filt.kart ? "on" : ""}">All</button>${db.karts.map(k => `<button data-v="${k.id}" class="${filt.kart === k.id ? "on" : ""}">${esc(kartName(k))}</button>`).join("")}</div>
     <h3 style="margin-top:4px">Track</h3><div class="chips" id="ft"><button data-v="" class="${!filt.track ? "on" : ""}">All</button>${db.tracks.map(t => `<button data-v="${t.id}" class="${filt.track === t.id ? "on" : ""}">${esc(t.name)}</button>`).join("")}</div>
@@ -309,7 +309,7 @@ ${feedbackCard()}`;
   $("#print-blank").onclick = printBlankSetup;
   wireFeedback(m);
   $("#new-setup").onclick = () => setupForm(null, { kartId: filt.kart, trackId: filt.track });
-  bannerWire();
+  bannerWire(); backupNagWire();
   $("#fk").querySelectorAll("button").forEach(b => b.onclick = () => { filt.kart = b.dataset.v; render(); });
   $("#ft").querySelectorAll("button").forEach(b => b.onclick = () => { filt.track = b.dataset.v; render(); });
   m.querySelectorAll("[data-setup]").forEach(c => c.onclick = () => setupDetail(c.dataset.setup));
@@ -481,6 +481,7 @@ function setupDetail(id) {
     <p class="muted" style="margin-top:-6px">${esc(k ? kartName(k) : "")} · ${fmtDate(s.date)}${s.session ? " · " + esc(s.session) : ""}${s.cond ? " · " + esc(s.cond) : ""}</p>
     <div class="row">${s.rating ? `<span class="stars" style="font-size:1.2rem">${stars(s.rating)}</span>` : ""}${handPill(s.handling)}</div>
     <div class="detail-grid" style="margin-top:10px">${rows.map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join("")}</div>
+    ${changesHTML(s)}
     ${(s.photos || []).length ? `<h3>Photos</h3><div class="thumbs" id="d-photos"></div>` : ""}
     ${s.notes ? `<h3>Notes</h3><p style="white-space:pre-wrap;margin:0">${esc(s.notes)}</p>` : ""}
     <div class="row" style="margin-top:16px">
@@ -580,6 +581,7 @@ function trackDetail(id) {
   }).join("");
   sheet(`<h2>${esc(t.name)} <button class="x" data-close>×</button></h2>
     <p class="muted" style="margin-top:-6px">${esc([t.place, t.size, t.clay, t.rules].filter(Boolean).join(" · "))}</p>
+    <button class="btn full" id="td-cheat">📄 Cheat sheet &amp; lap-time chart</button>
     ${t.notes ? `<div class="note" style="white-space:pre-wrap">${esc(t.notes)}</div>` : ""}
     <h3>📝 Track log</h3>
     ${tripsFor(id).slice(0, 5).map(tripCard).join("") || `<p class="muted">Write down what the track was like each trip: moisture, clay, where the groove went.</p>`}
@@ -590,6 +592,7 @@ function trackDetail(id) {
       <button class="btn ghost" id="td-all">See all ${ss.length}</button><button class="btn ghost" id="td-edit">Edit track</button></div>`, root => {
     root.querySelectorAll("[data-setup]").forEach(c => c.onclick = () => setupDetail(c.dataset.setup));
     $("#td-new").onclick = () => setupForm(null, { trackId: id });
+    $("#td-cheat").onclick = () => cheatSheet(id);
     $("#td-all").onclick = () => { closeSheet(); filt = { kart: "", track: id }; go("setups"); };
     $("#td-edit").onclick = () => trackForm(id);
     $("#td-trip").onclick = () => tripForm(id);
@@ -1253,7 +1256,7 @@ function renderCal() {
   const card = e => { const tr = trackById(e.trackId), n = daysTo(e.date), saved = db.setups.some(s => s.date === e.date && s.trackId === e.trackId);
     return `<div class="card tap" data-ev="${e.id}"><div class="top"><div><div class="title">${evDate(e.date)}${e.time ? " · " + esc(e.time) : ""}</div>
       <div class="sub">${esc(tr ? tr.name : "Track?")}${e.note ? " · " + esc(e.note) : ""}</div></div>
-      <span class="pill ${n === 0 ? "due" : ""}">${n === 0 ? "Today!" : n > 0 ? `in ${n} day${n === 1 ? "" : "s"}` : saved ? "✓ setup saved" : "no setup yet"}</span></div></div>`; };
+      <span class="pill ${n === 0 ? "due" : ""}">${n === 0 ? "Today!" : n > 0 ? `in ${n} day${n === 1 ? "" : "s"}` : saved ? "✓ setup saved" : "no setup yet"}</span></div>${n >= 0 ? `<div data-wx="${e.id}" style="margin-top:8px"></div>` : ""}</div>`; };
   m.innerHTML = `<button class="btn full" id="ev-add">＋ Add a race night</button>
     <h3>Coming up</h3>${up.length ? up.map(card).join("") : `<div class="empty" style="padding:14px">No races on the calendar yet.</div>`}
     ${past.length ? `<h3>Past races</h3>${past.map(card).join("")}` : ""}
@@ -1263,6 +1266,7 @@ function renderCal() {
   $("#ev-add").onclick = () => eventForm();
   m.querySelectorAll("[data-ev]").forEach(c => c.onclick = () => eventForm(c.dataset.ev));
   if ($("#ev-ics")) $("#ev-ics").onclick = () => icsDownload(up, $("#ev-checks").checked);
+  fillForecasts(up.slice(0, 8));
 }
 function eventForm(id) {
   if (!db.tracks.length) { toast("Add a track first"); return trackForm(); }
@@ -1621,6 +1625,267 @@ function simHTML(r) {
 }
 const condSel = (n, l, cur) => `<div><label for="f-${n}" style="font-size:.8rem">${l}</label><select id="f-${n}"><option value="">—</option>${CONDS.map(x => `<option ${x === cur ? "selected" : ""}>${x}</option>`).join("")}</select></div>`;
 const nightLine = s => [s.condP && "Practice " + s.condP, s.condH && "Heats " + s.condH, s.condF && "Feature " + s.condF].filter(Boolean).join(" → ");
+
+/* ---------- BACKUPS & MOVING TO A NEW PHONE ---------- */
+async function backupBlob() {
+  const photos = {};
+  for (const pid of db.setups.flatMap(x => x.photos || [])) { const b = await photoGet(pid).catch(() => null); if (b) photos[pid] = await blobToURL(b); }
+  return new Blob([JSON.stringify({ ...db, photos })], { type: "application/json" });
+}
+// viaShare: on a phone, open the share sheet (Save to Files, email, AirDrop...). Falls back to a plain download.
+async function saveBackup(viaShare) {
+  const name = `stagger-backup-${today()}.json`, blob = await backupBlob();
+  const done = () => { db.backedUp = new Date().toISOString(); db.bkSnooze = 0; save(); toast("Backup saved ✓"); return true; };
+  if (viaShare) {
+    const file = new File([blob], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return done(); }
+      catch (e) { if (e.name === "AbortError") return false; }
+    }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  return done();
+}
+function backupNag() {
+  if (db.setups.length < 3) return "";
+  const last = db.backedUp ? Date.parse(db.backedUp) : 0, now = Date.now();
+  if (now - last < 30 * 864e5 || (db.bkSnooze || 0) > now) return "";
+  return `<div class="banner">💾 <b>Back up your setups.</b> They only live on this phone. ${last ? `Your last backup was ${Math.floor((now - last) / 864e5)} days ago.` : "You haven't saved a backup yet."}
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="bn-bk">Save a backup now</button><button class="btn sm ghost" id="bn-later">Later</button></div></div>`;
+}
+function backupNagWire() {
+  if (!$("#bn-bk")) return;
+  $("#bn-bk").onclick = async () => { if (await saveBackup(true)) render(); };
+  $("#bn-later").onclick = () => { db.bkSnooze = Date.now() + 7 * 864e5; save(); render(); };
+}
+
+/* ---------- RACE-NIGHT FORECAST (calendar cards) ---------- */
+const WXKEY = "claylap_wx";
+let wxMem = null;
+function wxStore() { if (!wxMem) { try { wxMem = JSON.parse(localStorage.getItem(WXKEY)) || {}; } catch (e) { wxMem = {}; } } return wxMem; }
+async function trackForecast(t) {
+  const st = wxStore(), c = st[t.id];
+  if (c && Date.now() - c.at < 3 * 36e5 && c.lat === t.lat && c.lon === t.lon) return c;
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${t.lat}&longitude=${t.lon}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,wind_speed_10m&daily=precipitation_sum&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=1&forecast_days=16`;
+    const j = await (await fetch(u)).json(); if (!j.hourly || !j.daily) throw 0;
+    const o = { at: Date.now(), lat: t.lat, lon: t.lon, h: j.hourly, d: j.daily }; st[t.id] = o;
+    try { localStorage.setItem(WXKEY, JSON.stringify(st)); } catch (e) {}
+    return o;
+  } catch (e) { return c && c.lat === t.lat ? c : null; }
+}
+// "6:30 PM" → 18. Races are at night, so a bare "7" means 7 PM.
+function raceHour(time) {
+  const m = String(time || "").match(/(\d{1,2})(?::(\d{2}))?\s*([ap])?/i); if (!m) return 19;
+  let h = +m[1]; const ap = (m[3] || "").toLowerCase(); if (h > 23) return 19;
+  if (ap === "p" && h < 12) h += 12; else if (ap === "a" && h === 12) h = 0; else if (!ap && h >= 1 && h <= 11) h += 12;
+  return h;
+}
+const hourLabel = h => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
+function wxAt(f, date, hour) {
+  const i = f.h.time.indexOf(`${date}T${String(hour).padStart(2, "0")}:00`); if (i < 0) return null;
+  const r = v => v == null ? null : Math.round(v);
+  const air = r(f.h.temperature_2m[i]); if (air == null) return null;
+  const di = f.d.time.indexOf(dayShift(date, -1));
+  return { air, humid: r(f.h.relative_humidity_2m[i]), rain: r(f.h.precipitation_probability[i]), wind: r(f.h.wind_speed_10m[i]), rainBefore: di >= 0 ? f.d.precipitation_sum[di] : null };
+}
+async function fillForecasts(evs) {
+  for (const e of evs) {
+    const el = document.querySelector(`[data-wx="${e.id}"]`), t = trackById(e.trackId); if (!el || !t) continue;
+    if (t.lat == null) { el.innerHTML = `<div class="sub">🌤️ Set this track's location (Tracks → the track → Edit track) to see the race-night forecast here.</div>`; continue; }
+    if (daysTo(e.date) > 15) { el.innerHTML = `<div class="sub">🌤️ The forecast shows up here about 2 weeks before.</div>`; continue; }
+    el.innerHTML = `<div class="sub">🌤️ Getting the forecast…</div>`;
+    const h = raceHour(e.time), f = await trackForecast(t), w = f && wxAt(f, e.date, h);
+    if (!document.body.contains(el)) continue;
+    if (!w) { el.innerHTML = `<div class="sub">🌤️ No forecast right now (no signal?).</div>`; continue; }
+    const sim = similarNights({ trackId: t.id, kartId: (db.karts[0] || {}).id, air: w.air, humid: w.humid }, null), near = sim && sim.list[0];
+    el.innerHTML = `<div style="font-weight:600">🌤️ ${w.air}°F · ${w.humid}% humid${w.rain != null ? ` · ${w.rain}% chance of rain` : ""}${w.wind != null ? ` · wind ${w.wind} mph` : ""} <span class="muted" style="font-weight:400">around ${hourLabel(h)}</span></div>
+      ${w.rainBefore >= 0.1 ? `<div class="sub">🌧️ About ${w.rainBefore.toFixed(1)}″ of rain the day before. Expect a heavier, wetter track early.</div>` : ""}
+      ${near ? `<div class="sub" style="margin-top:4px">📊 Your night here most like it: <b>${fmtDate(near.date)}</b> (${esc([near.airTemp && near.airTemp + "°F", near.humid && near.humid + "% humid", near.cond].filter(Boolean).join(", "))}) ${near.rating ? stars(near.rating) : ""} ${handPill(near.handling)}</div>
+        <button class="btn sm dark" data-near="${near.id}" style="margin-top:6px">See that setup</button>` : ""}`;
+    const b = el.querySelector("[data-near]"); if (b) b.onclick = ev => { ev.stopPropagation(); setupDetail(b.dataset.near); };
+  }
+}
+
+/* ---------- WHAT CHANGED, AND DID IT HELP? ---------- */
+const CHG = new Set(["Rear stagger", "Front stagger", "Cold LF", "Cold RF", "Cold LR", "Cold RR", "Tire set", "Tire", "Prep", "Gear", "Left %", "Nose %", "Cross %", "Total lbs",
+  "Seat", "Rear width", "Caster LF", "Caster RF", "Camber LF", "Camber RF", "Caster", "Camber", "Hub LF", "Hub RF", "Hub LR", "Hub RR", "Toe", "Axle / hubs"]);
+// "17.23" or "1:02.30" → milliseconds (same as the timer)
+function lapMs(v) {
+  const s = String(v || "").trim(); if (!s) return null;
+  const m = s.match(/^(\d+):(\d+(?:\.\d+)?)$/), x = m ? +m[1] * 60 + +m[2] : parseFloat(s);
+  return isFinite(x) && x > 0 ? Math.round(x * 1000) : null;
+}
+const setupOrder = (a, b) => (a.date || "").localeCompare(b.date || "") || (a.created || 0) - (b.created || 0);
+function prevSetup(s) {
+  return db.setups.filter(x => x.id !== s.id && x.kartId === s.kartId && x.trackId === s.trackId && setupOrder(x, s) < 0).sort(setupOrder).pop();
+}
+function setupChanges(a, b) {
+  return CMP.filter(c => CHG.has(c[0])).map(([l, f]) => { const x = f(a), y = f(b), sx = x == null ? "" : String(x).trim(), sy = y == null ? "" : String(y).trim();
+    return sx !== sy ? [l, sx || "–", sy || "–"] : null; }).filter(Boolean);
+}
+const HNAME = { good: "Good", tight: "Tight", loose: "Loose" };
+function resultLines(a, b) {
+  const out = [], la = lapMs(a.bestLap), lb = lapMs(b.bestLap);
+  if (la && lb) { const d = (lb - la) / 1000;
+    out.push(Math.abs(d) < 0.005 ? `Best lap: the same (${esc(b.bestLap)})` : `Best lap: <b style="color:var(--${d < 0 ? "good" : "bad"})">${Math.abs(d).toFixed(2)} sec ${d < 0 ? "faster" : "slower"}</b> (${esc(a.bestLap)} → ${esc(b.bestLap)})`); }
+  if (a.handling && b.handling) out.push(a.handling === b.handling ? `Handling: still ${HNAME[b.handling].toLowerCase()}` : `Handling: ${HNAME[a.handling]} → <b>${HNAME[b.handling]}</b>`);
+  if (a.rating && b.rating && a.rating !== b.rating) out.push(`Your rating: ${stars(a.rating)} → ${stars(b.rating)}`);
+  return out;
+}
+// true = it helped, false = it didn't, null = can't tell
+function helped(a, b) {
+  const la = lapMs(a.bestLap), lb = lapMs(b.bestLap);
+  if (la && lb && Math.abs(lb - la) >= 20) return lb < la;
+  if (a.handling && b.handling && a.handling !== b.handling) return b.handling === "good" ? true : a.handling === "good" ? false : null;
+  if (a.rating && b.rating && a.rating !== b.rating) return b.rating > a.rating;
+  return null;
+}
+function changesHTML(s) {
+  const p = prevSetup(s); if (!p) return "";
+  const ch = setupChanges(p, s), res = resultLines(p, s), h = helped(p, s);
+  return `<h3>🔁 What changed since ${fmtDate(p.date)}${p.session ? " " + esc(p.session) : ""}</h3><div class="note" style="margin-top:4px">
+    ${ch.length ? ch.map(([l, x, y]) => `<div>${esc(l)}: ${esc(x)} → <b>${esc(y)}</b></div>`).join("") : "<div>Nothing on the kart changed.</div>"}
+    ${p.cond && s.cond && p.cond !== s.cond ? `<div class="sub" style="margin-top:6px">The track was ${esc(p.cond.toLowerCase())}, then ${esc(s.cond.toLowerCase())}. Lap times change with the track too.</div>` : ""}
+    ${res.length ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.12)">${res.join("<br>")}</div>` : `<div class="sub" style="margin-top:6px">Add a best lap or how it handled, and this will tell you if the change helped.</div>`}
+    ${ch.length && h === true ? `<div style="margin-top:6px">✅ <b>Looks like it helped.</b></div>` : ch.length && h === false ? `<div style="margin-top:6px">↩️ <b>Didn't seem to help.</b> Think about going back.</div>` : ""}</div>`;
+}
+
+/* ---------- TRACK CHEAT SHEET + LAP-TIME CHART ---------- */
+function nightBests(kartId, trackId) {
+  const by = {}, add = (d, v) => { if (d && v > 0 && (!by[d] || v < by[d])) by[d] = v; };
+  db.setups.filter(s => s.kartId === kartId && s.trackId === trackId).forEach(s => add(s.date, lapMs(s.bestLap)));
+  db.runs.filter(r => r.kartId === kartId && r.trackId === trackId).forEach(r => { const l = (r.laps || []).filter(x => x > 0); if (l.length) add(r.date, Math.min(...l)); });
+  return Object.entries(by).map(([date, v]) => ({ date, v })).sort((a, b) => a.date.localeCompare(b.date));
+}
+function lapChart(pts) {
+  if (pts.length < 2) return "";
+  const W = 330, H = 160, pl = 50, pr = 12, pt = 12, pb = 28, vs = pts.map(p => p.v), lo = Math.min(...vs), hi = Math.max(...vs);
+  const pad = Math.max((hi - lo) * 0.15, 50), y0 = lo - pad, y1 = hi + pad;
+  const t = pts.map(p => Date.parse(p.date + "T12:00")), t0 = t[0], t1 = t[t.length - 1];
+  const X = i => pl + (t1 === t0 ? i / (pts.length - 1) : (t[i] - t0) / (t1 - t0)) * (W - pl - pr);
+  const Y = v => pt + (v - y0) / (y1 - y0) * (H - pt - pb); // faster = higher up
+  const bi = vs.indexOf(lo), d = pts.map((p, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join("");
+  const short = s => new Date(s + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:6px" role="img" aria-label="Best lap each night">
+    <line x1="${pl}" y1="${pt}" x2="${pl}" y2="${H - pb}" stroke="#d9c7b0"/><line x1="${pl}" y1="${H - pb}" x2="${W - pr}" y2="${H - pb}" stroke="#d9c7b0"/>
+    <text x="${pl - 6}" y="${Y(lo) + 4}" font-size="11" fill="#2f7d32" text-anchor="end" font-weight="bold">${fmtLap(lo)}</text>
+    ${hi !== lo ? `<text x="${pl - 6}" y="${Y(hi) + 4}" font-size="11" fill="#6e6258" text-anchor="end">${fmtLap(hi)}</text>` : ""}
+    <path d="${d}" fill="none" stroke="#c8632b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === bi ? 5.5 : 3.5}" fill="${i === bi ? "#2f7d32" : "#c8632b"}" stroke="#fff" stroke-width="1.5"/>`).join("")}
+    <text x="${pl}" y="${H - 10}" font-size="11" fill="#6e6258">${short(pts[0].date)}</text><text x="${W - pr}" y="${H - 10}" font-size="11" fill="#6e6258" text-anchor="end">${short(pts[pts.length - 1].date)}</text>
+  </svg>`;
+}
+function cheatData(trackId) {
+  const ss = db.setups.filter(s => s.trackId === trackId), trips = tripsFor(trackId);
+  const mode = arr => { const c = {}; arr.filter(Boolean).forEach(x => c[x] = (c[x] || 0) + 1); const e = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return e ? e[0] : ""; };
+  const night = [["Practice / hot laps", mode([...ss.map(s => s.condP), ...trips.map(x => x.early)])], ["Heats", mode(ss.map(s => s.condH))],
+    ["Feature", mode([...ss.map(s => s.condF), ...trips.map(x => x.late)])], ["Groove", mode(trips.map(x => x.groove))], ["Track crew usually", mode(ss.map(s => s.tprep))]].filter(x => x[1]);
+  const karts = db.karts.filter(k => ss.some(s => s.kartId === k.id) || db.runs.some(r => r.kartId === k.id && r.trackId === trackId)).map(k => {
+    const mine = ss.filter(s => s.kartId === k.id).sort(setupOrder);
+    const top = mine.slice().sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.handling === "good") - (a.handling === "good") || (b.date || "").localeCompare(a.date || ""))[0];
+    const g = {}; mine.filter(s => s.clutch && s.axle).forEach(s => { const key = `${s.clutch}/${s.axle}`, o = g[key] || (g[key] = { key, r: ratio(s.clutch, s.axle), n: 0, lap: null, fin: null });
+      o.n++; const l = lapMs(s.bestLap); if (l && (!o.lap || l < o.lap)) o.lap = l; const f = parseInt(s.finish); if (f > 0 && (!o.fin || f < o.fin)) o.fin = f; });
+    const pts = nightBests(k.id, trackId), best = pts.length ? pts.reduce((a, b) => b.v < a.v ? b : a) : null;
+    const lessons = []; for (let i = 1; i < mine.length; i++) { const a = mine[i - 1], b = mine[i], ch = setupChanges(a, b);
+      if (ch.length && ch.length <= 4 && helped(a, b) === true) lessons.push({ date: b.date, ch, res: resultLines(a, b) }); }
+    return { k, mine, top, gears: Object.values(g).sort((a, b) => b.n - a.n), pts, best, lessons: lessons.slice(-5).reverse() };
+  });
+  return { night, karts, ss };
+}
+function cheatSheet(trackId) {
+  const t = trackById(trackId); if (!t) return;
+  const D = cheatData(trackId), grid = rows => `<div class="detail-grid">${rows.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}</div>`;
+  sheet(`<h2>📄 ${esc(t.name)} cheat sheet <button class="x" id="cs-x">×</button></h2>
+    <p class="muted" style="margin-top:-6px">Everything you've learned here, on one page.</p>
+    <div class="row"><button class="btn sm" id="cs-print">🖨️ Print it</button></div>
+    ${t.notes ? `<div class="note" style="white-space:pre-wrap">${esc(t.notes)}</div>` : ""}
+    <h3>How this track usually goes</h3>${D.night.length ? grid(D.night) : `<p class="muted">Log a trip or pick the track condition in your setups, and this fills in.</p>`}
+    ${D.karts.map(x => `<h3 style="margin-top:20px">${esc(kartName(x.k))}</h3>
+      ${x.best ? `<p style="margin:0 0 4px">🏆 Fastest lap here: <b>${fmtLap(x.best.v)}</b> on ${fmtDate(x.best.date)}${x.pts.length > 1 ? (() => { const d = (x.pts[0].v - x.pts[x.pts.length - 1].v) / 1000;
+        return Math.abs(d) >= 0.01 ? ` · your latest night was <b style="color:var(--${d > 0 ? "good" : "bad"})">${Math.abs(d).toFixed(2)} sec ${d > 0 ? "faster" : "slower"}</b> than your first` : ""; })() : ""}</p>` : ""}
+      ${x.pts.length > 1 ? `<div class="card" style="padding:10px 12px"><div class="title" style="font-size:.95rem">📈 Best lap each night</div>${lapChart(x.pts)}<p class="hint" style="margin:2px 0 0">Higher on the chart = faster. Green dot = your fastest night.</p></div>`
+        : `<p class="hint">Save best laps (or use the lap timer) on 2 or more nights here to see your progress chart.</p>`}
+      ${x.top ? `<div class="sub" style="margin:8px 0 4px;font-weight:700">Best setup here</div>${setupCard(x.top)}` : ""}
+      ${x.gears.length ? `<div class="sub" style="margin:8px 0 4px;font-weight:700">Gears you've run here</div>${grid(x.gears.map(o => [`${o.key} (${o.r})`, [`${o.n} time${o.n === 1 ? "" : "s"}`, o.lap && "best " + fmtLap(o.lap), o.fin && "best finish " + o.fin].filter(Boolean).join(" · ")]))}` : ""}
+      ${x.lessons.length ? `<div class="sub" style="margin:8px 0 4px;font-weight:700">✅ Changes that helped here</div>${x.lessons.map(l => `<div class="note" style="margin:6px 0"><b>${fmtDate(l.date)}:</b> ${l.ch.map(([a, b, c]) => `${esc(a)} ${esc(b)} → ${esc(c)}`).join(", ")}<div class="sub">${l.res.join(" · ")}</div></div>`).join("")}` : ""}`).join("")
+    || `<div class="empty">Save a setup at this track and your cheat sheet starts filling in.</div>`}`, root => {
+    $("#cs-x").onclick = () => trackDetail(trackId);
+    $("#cs-print").onclick = () => printCheat(trackId);
+    root.querySelectorAll("[data-setup]").forEach(c => c.onclick = () => setupDetail(c.dataset.setup));
+  });
+}
+function printCheat(trackId) {
+  const t = trackById(trackId), D = cheatData(trackId), tbl = rows => `<table>${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</table>`;
+  const setupRows = s => [["Date", fmtDate(s.date) + (s.session ? " · " + s.session : "")], ["Track", s.cond], ["Rear / front stagger", [s.rStag, s.fStag].filter(Boolean).join(" / ")],
+    ["Cold psi LF RF LR RR", [s.pLF, s.pRF, s.pLR, s.pRR].map(v => v || "–").join("  ")], ["Gear", s.clutch && s.axle ? `${s.clutch}/${s.axle} = ${ratio(s.clutch, s.axle)}` : ""],
+    ["Left / nose / cross %", [pct(s, "L"), pct(s, "N"), pct(s, "X")].map(v => v || "–").join(" / ")], ["Tire / prep", [s.tireCompound, s.prep].filter(Boolean).join(" · ")],
+    ["Seat", s.seat], ["How it went", [HNAME[s.handling], s.rating && stars(s.rating), s.finish && "finished " + s.finish, s.bestLap && "best lap " + s.bestLap].filter(Boolean).join(" · ")]].filter(x => x[1] && x[1] !== "– / – / –" && x[1] !== "–  –  –  –");
+  printDoc(`${t.name} cheat sheet`, `<h1>${esc(t.name)} cheat sheet</h1><p class="m">${esc([t.place, t.size, t.clay].filter(Boolean).join(" · "))}</p>
+${t.notes ? `<p style="white-space:pre-wrap">${esc(t.notes)}</p>` : ""}${D.night.length ? `<h2>How this track usually goes</h2>${tbl(D.night)}` : ""}
+${D.karts.map(x => `<h2>${esc(kartName(x.k))}${x.best ? ` · fastest lap ${fmtLap(x.best.v)} (${fmtDate(x.best.date)})` : ""}</h2>
+${x.pts.length > 1 ? lapChart(x.pts) : ""}${x.top ? `<p class="m" style="margin:8px 0 4px"><b>Best setup here</b></p>${tbl(setupRows(x.top))}` : ""}
+${x.gears.length ? `<p class="m" style="margin:8px 0 4px"><b>Gears run here</b></p>${tbl(x.gears.map(o => [`${o.key} (${o.r})`, [`${o.n}×`, o.lap && "best " + fmtLap(o.lap), o.fin && "best finish " + o.fin].filter(Boolean).join(" · ")]))}` : ""}
+${x.lessons.length ? `<p class="m" style="margin:8px 0 4px"><b>Changes that helped</b></p>${tbl(x.lessons.map(l => [fmtDate(l.date), l.ch.map(([a, b, c]) => `${a} ${b} → ${c}`).join(", ") + " — " + l.res.join(" · ").replace(/<[^>]+>/g, "")]))}` : ""}`).join("")}
+<h2>Notes for next time</h2><div class="ln"></div><div class="ln"></div><div class="ln"></div>`, `stagger-${t.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-cheat-sheet`);
+}
+
+/* ---------- TELL A FRIEND ---------- */
+const APP_URL = "https://travis8513-lgtm.github.io/clay-lap/app/";
+function tellFriend() {
+  sheet(`<h2>📣 Tell a racer <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">Have them point their phone camera at this. Stagger opens right up. It's free, no sign-up.</p>
+    <div style="background:#fff;border-radius:16px;padding:16px;text-align:center;margin:10px 0"><img src="qr.svg" alt="QR code for the Stagger app" style="width:100%;max-width:300px;image-rendering:pixelated"></div>
+    <p class="hint" style="text-align:center;word-break:break-all">${APP_URL}</p>
+    <div class="row"><button class="btn full" id="tf-share">📤 Send them the link</button></div>`, () => {
+    $("#tf-share").onclick = async () => {
+      const text = "Stagger: a free pit notebook for dirt kart racers. Save your setups by track, lap timer, rules and more.";
+      if (navigator.share) { try { await navigator.share({ title: "Stagger", text, url: APP_URL }); } catch (e) {} return; }
+      try { await navigator.clipboard.writeText(APP_URL); toast("Link copied ✓"); } catch (e) { toast(APP_URL); }
+    };
+  });
+}
+
+/* ---------- BEGINNER'S CORNER (Rules tab) ---------- */
+const GLOSSARY = [["Stagger", "How much bigger around the right rear tire is than the left rear. More stagger helps the kart turn left. Too much and it gets loose or slow down the straights."],
+  ["Tight / push", "The front tires won't turn. The kart wants to go straight toward the wall."],
+  ["Loose", "The rear tires slide out. The kart wants to spin."],
+  ["Bite", "Grip. \"The track has bite\" means it's sticky and fast."],
+  ["Groove", "The line around the track where the grip is. It often moves up or down as the night goes on."],
+  ["Cushion", "The loose dirt that piles up near the outside wall. It can be fast if you can run against it, but easy to get caught in."],
+  ["Tacky / heavy", "Sticky, damp track with lots of grip. Usually early in the night."],
+  ["Dry slick", "The track has dried out hard and shiny, with little grip. Usually late in the night."],
+  ["Rubbered up", "The groove turns black from tire rubber. Very slick."],
+  ["Cross weight", "The percent of weight on the right front plus left rear. Small changes change how the kart turns. Many racers find more cross makes it tighter; check your chassis builder's numbers."],
+  ["Left side % / nose %", "How much of the total weight is on the left tires, and on the front tires. You find these on four corner scales."],
+  ["Corner scales", "Four pads, one under each tire, that weigh the kart with the driver in the seat."],
+  ["Lead / ballast", "Weight bolted on to reach your class minimum. Rules → Lead says how it has to be bolted."],
+  ["Gear ratio", "Axle sprocket teeth divided by clutch teeth. A bigger number pulls harder off the corner but tops out sooner."],
+  ["Durometer (duro)", "A gauge that reads how hard a tire is. A higher number means a harder tire."],
+  ["Tire prep", "Stuff put on tires to soften them for more grip, in classes that allow it. Some classes are no-prep."],
+  ["Hubs in / out", "Sliding the wheel hubs in or out on the axle or spindle to change how wide the kart is."],
+  ["Caster / camber", "The angle of the front spindles (caster) and how much the front tires lean in or out at the top (camber)."],
+  ["Box stock", "An engine raced the way it came out of the box, with only the changes the rules allow."],
+  ["Clone", "An engine built off the Honda GX200 design, like the Ducar or Tillotson. The most common kart engine on dirt."],
+  ["Hot laps", "Practice laps before the racing starts. Use them to learn the track and check your setup."],
+  ["Heat", "A short race that sets the lineup for the feature."],
+  ["Feature", "The main race of the night. The one that pays and counts the most points."],
+  ["Invert", "When the top finishers of the heats start at the back of the feature."],
+  ["Pre-tech / post-tech", "Inspection before you race (safety) and after (rules and weight)."],
+  ["Grid / staging", "Where karts line up before going on the track. Be there early."],
+  ["DQ", "Disqualified. Thrown out of that race, usually for a rule or driving problem."]];
+const FIRST_NIGHT = ["<b>Before you go:</b> check the helmet sticker (Rules → Helmets), pack your gear, scale the kart to make weight, and run your packing list (Race Day → Checklist).",
+  "<b>Get there early.</b> Buy pit passes, sign the release (anyone under 18 needs a parent), then sign in your class and number.",
+  "<b>Set up your pit.</b> Unload, fuel up, and set tire pressures.",
+  "<b>Pre-tech.</b> Take the kart and the driver's gear to tech before hot laps. There's a Pre-tech check list in Race Day → Checklist.",
+  "<b>Drivers' meeting.</b> Required. Listen for the lineup rules, how many laps, and anything special about the flags.",
+  "<b>Hot laps.</b> Take it easy and learn the track. Watch where the fast karts run. After, check pressures and save a setup in Stagger with how it felt.",
+  "<b>Heats.</b> Find the lineup sheet, and be in staging early. Start smooth and stay out of trouble on the first lap.",
+  "<b>Between races,</b> check the chain, bolts and fuel. Change only one or two things at a time, so you know what worked.",
+  "<b>Feature.</b> Same as the heats, just longer. When the blue flag comes out, hold your line and let faster karts by.",
+  "<b>After the checkered,</b> go straight to the scales if they wave you in. Don't touch the kart until tech is done.",
+  "<b>Before you leave,</b> save how it went in Stagger. Next time at this track, you'll know where to start."];
 
 /* ---------- PRINTABLE SETUP SHEET ---------- */
 // opens a clean printable page (its own tab) with a Print button
@@ -2113,6 +2378,12 @@ function renderRules() {
   m.innerHTML = `<h2>Rules &amp; regulations</h2>
   <p class="muted">Most dirt ovals race under the <b>AKRA</b> rulebook, so this follows the <b>2027 AKRA 4-Cycle Tech Manual</b>, in plain words. Some tracks run <b>NKA</b> or their own rules. <b>Your track's rules always win</b>, so get their rule sheet too.</p>
   ${mine.length ? `<div class="note">Your karts: ${mine.map(x => `<button class="btn sm dark" style="margin:4px 4px 0 0" data-open="c${x.g}">${esc(kartName(x.k))} → ${esc(RULE_CLASSES[x.g].name)}</button>`).join("")}</div>` : ""}
+  <h3>New to dirt kart racing?</h3>
+  <details class="rule"><summary><span>🏁 Your first race night<small>What happens, step by step</small></span></summary><div class="body">
+    <ol style="margin:0;padding-left:20px">${FIRST_NIGHT.map(x => `<li style="margin:6px 0">${x}</li>`).join("")}</ol>
+    <p class="hint">Don't be shy about asking the racers pitted next to you. Most are glad to help a rookie.</p></div></details>
+  <details class="rule"><summary><span>📖 Words you'll hear in the pits<small>Stagger, cross, bite, push, cushion…</small></span></summary><div class="body">
+    ${GLOSSARY.map(([w, d]) => `<p style="margin:8px 0"><b>${esc(w)}:</b> ${esc(d)}</p>`).join("")}</div></details>
   <h3>Find your class</h3>
   ${RULE_CLASSES.map((g, i) => `<details class="rule" id="c${i}"><summary><span>${esc(g.name)}<small>${esc(g.sub)}</small></span></summary><div class="body">
     <p style="margin:0 0 6px">${esc(g.blurb)}</p>${rt(g.rules)}</div></details>`).join("")}
@@ -2250,8 +2521,17 @@ function renderMore() {
   <div class="card"><div class="title">🔒 It all stays on this phone</div>
     <p class="muted">No sign-up and your setups are never sent anywhere. (The weather button only sends your track's location to a free weather service, Open-Meteo.) If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
     <p class="muted">You have <b>${db.karts.length}</b> kart${db.karts.length === 1 ? "" : "s"}, <b>${db.tracks.length}</b> track${db.tracks.length === 1 ? "" : "s"} and <b>${db.setups.length}</b> setup${db.setups.length === 1 ? "" : "s"}${db.setups.some(x => (x.photos || []).length) ? " (photos go in the backup too)" : ""}. Last backup: <b>${last}</b>.</p>
-    <div class="row"><button class="btn" id="bk">⬇️ Save a backup file</button><button class="btn ghost" id="rs">⬆️ Restore from backup</button></div>
+    <div class="row"><button class="btn" id="bk">💾 Save a backup</button><button class="btn ghost" id="rs">⬆️ Restore from backup</button></div>
+    <p class="hint">On iPhone, pick <b>Save to Files</b> (iCloud Drive) or email it to yourself, so it's safe even if the phone isn't. The app reminds you once a month.</p>
     <input type="file" id="rs-file" accept=".json,application/json" hidden></div>
+  <div class="card"><div class="title">📱 Moving to a new phone</div>
+    <ol style="margin:6px 0 0;padding-left:20px"><li style="margin:4px 0">On your <b>old</b> phone, tap the button below and send the file to yourself (AirDrop, text or email).</li>
+      <li style="margin:4px 0">On the <b>new</b> phone, open Stagger (scan the QR code from Tell a racer below) and add it to your home screen.</li>
+      <li style="margin:4px 0">On the new phone, save the file you sent, then open Stagger <b>from the home screen</b>, go to More and tap <b>Restore from backup</b>.</li></ol>
+    <p class="hint">iPhone keeps the home-screen app separate from Safari, so restore inside the home-screen app.</p>
+    <button class="btn ghost" id="mv">📤 Send everything to my new phone</button></div>
+  <div class="card"><div class="title">📣 Tell a racer</div><p class="muted">Show a QR code they can scan in the pits, or send them the link.</p>
+    <button class="btn ghost" id="tf">Show the QR code</button></div>
   <div class="card"><div class="title">📲 Put it on your home screen</div>
     <p class="muted"><b>iPhone:</b> in Safari, tap the Share button, then <b>Add to Home Screen</b>.<br><b>Android:</b> in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
     <p class="muted">After that it opens like any other app, even with no signal at the track.</p></div>
@@ -2270,18 +2550,12 @@ function renderMore() {
     ["Will this work for my class?", "Yes, if you race on a dirt oval: Kid Kart, Rookie, Junior 1, 2 and 3, every Clone weight class, Tru Box Stock, Modified Box Stock and Gulf Coast Predator, Champ Karts, Methanol and Briggs."],
     ["Does it follow my track's rules?", "The Rules tab follows the 2027 AKRA 4-Cycle rulebook, which most dirt tracks around here use. Tracks often add their own rules, so check your track's rule sheet too. Your track's rules win."],
     ["Can other people see my setups?", "No. They stay on this phone unless you tap Send to crew."],
-    ["I got a new phone. How do I keep my setups?", "Tap Save a backup file above on your old phone, send that file to your new phone, then tap Restore from backup."]]
+    ["I got a new phone. How do I keep my setups?", "Follow Moving to a new phone above: send the backup from your old phone, then tap Restore from backup on the new one."]]
     .map(([q, a]) => `<details class="rule"><summary><span>${esc(q)}</span></summary><div class="body">${esc(a)}</div></details>`).join("")}
   <p class="muted" style="text-align:center;margin-top:20px">Stagger · Setup guides &amp; race-day tools for dirt oval karts<br><a href="../">Stagger home</a></p>`;
-  $("#bk").onclick = async () => {
-    db.backedUp = new Date().toISOString(); save();
-    const photos = {};
-    for (const pid of db.setups.flatMap(x => x.photos || [])) { const b = await photoGet(pid).catch(() => null); if (b) photos[pid] = await blobToURL(b); }
-    const blob = new Blob([JSON.stringify({ ...db, photos })], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `stagger-backup-${today()}.json`;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast("Backup saved ✓"); renderMore();
-  };
+  $("#bk").onclick = async () => { if (await saveBackup(true)) renderMore(); };
+  $("#mv").onclick = async () => { if (await saveBackup(true)) renderMore(); };
+  $("#tf").onclick = tellFriend;
   wireFeedback(m);
   $("#rs").onclick = () => $("#rs-file").click();
   $("#rs-file").onchange = e => {
@@ -2292,7 +2566,7 @@ function renderMore() {
         const d = JSON.parse(r.result);
         if (!d || !Array.isArray(d.karts) || !Array.isArray(d.tracks) || !Array.isArray(d.setups)) throw 0;
         if (!confirm(`Replace what's on this phone with the backup (${d.karts.length} karts, ${d.tracks.length} tracks, ${d.setups.length} setups)?`)) return;
-        for (const k of ["runs", "tires", "costs", "events", "engines", "elog", "trips", "parts"]) if (!Array.isArray(d[k])) d[k] = [];
+        for (const k of ["runs", "tires", "costs", "events", "engines", "elog", "trips", "parts", "prep"]) if (!Array.isArray(d[k])) d[k] = [];
         const photos = d.photos || {}; delete d.photos;
         db = d; save();
         for (const [pid, url] of Object.entries(photos)) { try { await photoPut(pid, await (await fetch(url)).blob()); } catch (e) {} }
