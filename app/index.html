@@ -155,7 +155,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 20; // keep in step with VERSION in sw.js
+const APP_VER = 21; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2305,7 +2305,11 @@ function renderMore() {
 
 go("setups");
 checkImport();
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => { r.update().catch(() => {});
+    // check for a new version whenever the app comes back to the screen
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") r.update().catch(() => {}); }); }).catch(() => {});
+}
 </script>
 </body>
 </html>
