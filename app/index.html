@@ -149,10 +149,10 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [] });
+const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
-for (const k of ["karts", "tracks", "setups", "runs", "tires", "costs", "events"]) if (!Array.isArray(db[k])) db[k] = [];
+for (const k of ["karts", "tracks", "setups", "runs", "tires", "costs", "events", "engines", "elog", "trips"]) if (!Array.isArray(db[k])) db[k] = [];
 const save = () => { db.saved = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(db)); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -276,8 +276,11 @@ function lastSetup(kartId, trackId) {
 }
 const SETUP_FIELDS = ["rStag", "fStag", "pLF", "pRF", "pLR", "pRR", "hLF", "hRF", "hLR", "hRR", "clutch", "axle",
   "wLF", "wRF", "wLR", "wRR", "seat", "caster", "camber", "toe", "rearWidth", "axleHubs", "tireCompound", "prep", "finish", "bestLap", "notes",
-  "airTemp", "humid", "trackTemp", "wind", "cars", "points"];
-const NO_COPY = ["finish", "bestLap", "notes", "airTemp", "humid", "trackTemp", "wind", "cars", "points"];
+  "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps"];
+const NO_COPY = ["finish", "bestLap", "notes", "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps"];
+function tripNote(trackId) { const t = tripsFor(trackId)[0]; if (!t) return "";
+  return `<div class="note">📝 <b>Last trip here (${fmtDate(t.date)}):</b> ${esc(tripLine(t)) || "no conditions logged"}${t.notes ? `<br>${esc(t.notes)}` : ""}</div>`; }
+const engineOpts = sel => `<option value="">—</option>` + db.engines.map(e => `<option value="${e.id}" ${e.id === sel ? "selected" : ""}>${esc(e.name)}</option>`).join("");
 function setupForm(id, preset = {}) {
   if (!db.karts.length) { toast("Add a kart first"); return kartForm(); }
   if (!db.tracks.length) { toast("Add a track first"); return trackForm(); }
@@ -288,6 +291,7 @@ function setupForm(id, preset = {}) {
   sheet(`<h2>${ex ? "Edit setup" : "New setup"} <button class="x" data-close>×</button></h2>
     <div class="g2"><div><label>Kart</label><select id="f-kartId">${db.karts.map(k => `<option value="${k.id}" ${k.id === s.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("")}</select></div>
     <div><label>Track</label><select id="f-trackId">${db.tracks.map(t => `<option value="${t.id}" ${t.id === s.trackId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div></div>
+    <div id="trip-row">${tripNote(s.trackId)}</div>
     <div id="copy-row">${copyFrom ? `<div class="note">You've raced this kart here before. <button type="button" class="btn sm dark" id="copy-last">Start from last time (${fmtDate(copyFrom.date)})</button></div>` : ""}</div>
     <div class="g2"><div><label>Date</label><input id="f-date" type="date" value="${esc(s.date || today())}"></div>
     <div><label>Session</label><select id="f-session"><option value="">—</option>${SESSIONS.map(x => `<option ${x === s.session ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
@@ -302,6 +306,9 @@ function setupForm(id, preset = {}) {
       <label>Tire set</label><select id="f-tireSet">${tireOpts(s.kartId, s.tireSet)}</select>
       <div class="hint">Add tire sets on the Karts tab to track how many nights each set has run.</div>
       <div class="g2">${f("tireCompound", "Tire / compound", "e.g. Burris SS-33A", "text", "text")}${f("prep", "Tire prep", "", "text", "text")}</div></fieldset>
+    <fieldset><legend>Engine</legend><div class="g2"><div><label>Which engine</label><select id="f-engineId">${engineOpts(s.engineId || (kartById(s.kartId) || {}).engineId || "")}</select></div>
+      ${f("engineLaps", "Laps on it tonight", "e.g. 30", "text", "numeric")}</div>
+      <div class="hint">${db.engines.length ? "Counts toward this engine's laps and oil change." : "Add your engines on the Karts tab → Engines to track laps and oil."}</div></fieldset>
     <fieldset><legend>Gear</legend><div class="g2">${f("clutch", "Clutch teeth", "e.g. 10", "text", "numeric")}${f("axle", "Axle teeth", "e.g. 68", "text", "numeric")}</div>
       <div class="hint" id="gear-out"></div></fieldset>
     <fieldset><legend>Scales (lbs, with driver)</legend><div class="g4">${f("wLF", "LF")}${f("wRF", "RF")}${f("wLR", "LR")}${f("wRR", "RR")}</div>
@@ -341,8 +348,9 @@ function setupForm(id, preset = {}) {
     copyBtn();
     const refreshCopy = () => { const src = lastSetup($("#f-kartId").value, $("#f-trackId").value);
       $("#copy-row").innerHTML = src && !ex ? `<div class="note">You've raced this kart here before. <button type="button" class="btn sm dark" id="copy-last">Start from last time (${fmtDate(src.date)})</button></div>` : ""; copyBtn(); };
-    $("#f-kartId").onchange = () => { refreshCopy(); $("#f-tireSet").innerHTML = tireOpts($("#f-kartId").value, ""); };
-    $("#f-trackId").onchange = () => { refreshCopy(); if (!ex) autoWx(); };
+    $("#f-kartId").onchange = () => { refreshCopy(); $("#f-tireSet").innerHTML = tireOpts($("#f-kartId").value, "");
+      const ke = (kartById($("#f-kartId").value) || {}).engineId; if (ke) $("#f-engineId").value = ke; };
+    $("#f-trackId").onchange = () => { refreshCopy(); $("#trip-row").innerHTML = tripNote($("#f-trackId").value); if (!ex) autoWx(); };
     const autoWx = () => { const t = trackById($("#f-trackId").value);
       if (t && t.lat != null && $("#f-date").value === today() && !$("#f-airTemp").value && navigator.onLine) fillWeather(t, true); };
     $("#wx-btn").onclick = () => { const t = trackById($("#f-trackId").value);
@@ -358,7 +366,8 @@ function setupForm(id, preset = {}) {
     $("#save-setup").onclick = () => {
       const o = ex || { id: uid(), created: Date.now() };
       o.kartId = $("#f-kartId").value; o.trackId = $("#f-trackId").value; o.date = $("#f-date").value || today();
-      o.session = $("#f-session").value; o.cond = $("#f-cond").value; o.tireSet = $("#f-tireSet").value;
+      o.session = $("#f-session").value; o.cond = $("#f-cond").value; o.tireSet = $("#f-tireSet").value; o.engineId = $("#f-engineId").value;
+      if (o.engineId) { const kk = kartById(o.kartId); if (kk) kk.engineId = o.engineId; }
       SETUP_FIELDS.forEach(n => { const el = $("#f-" + n); if (el) o[n] = el.value.trim(); });
       o.handling = root.querySelector('.seg[data-name="handling"]').dataset.val || "";
       o.rating = +root.querySelector('.starpick').dataset.val || 0;
@@ -381,7 +390,7 @@ function setupDetail(id) {
   const rows = [["Rear stagger", s.rStag && s.rStag + "″"], ["Front stagger", s.fStag && s.fStag + "″"],
     ["Cold psi LF/RF", (s.pLF || s.pRF) && `${s.pLF || "–"} / ${s.pRF || "–"}`], ["Cold psi LR/RR", (s.pLR || s.pRR) && `${s.pLR || "–"} / ${s.pRR || "–"}`],
     ["Hot psi LF/RF", (s.hLF || s.hRF) && `${s.hLF || "–"} / ${s.hRF || "–"}`], ["Hot psi LR/RR", (s.hLR || s.hRR) && `${s.hLR || "–"} / ${s.hRR || "–"}`],
-    ["Tire set", tireName(s.tireSet)], ["Tire", s.tireCompound], ["Prep", s.prep], ["Gear", r && `${s.clutch}/${s.axle} = ${r}`],
+    ["Engine", (engineById(s.engineId) || {}).name && `${engineById(s.engineId).name}${s.engineLaps ? " · " + s.engineLaps + " laps" : ""}`], ["Tire set", tireName(s.tireSet)], ["Tire", s.tireCompound], ["Prep", s.prep], ["Gear", r && `${s.clutch}/${s.axle} = ${r}`],
     ["Seat", s.seat], ["Rear width", s.rearWidth], ["Caster", s.caster], ["Camber", s.camber], ["Toe", s.toe], ["Axle / hubs", s.axleHubs],
     ["Finish", s.finish && (s.cars ? `${s.finish} of ${s.cars}` : s.finish)], ["Points", s.points], ["Best lap", s.bestLap],
     ["Air", s.airTemp && s.airTemp + "°F"], ["Humidity", s.humid && s.humid + "%"], ["Track temp", s.trackTemp && s.trackTemp + "°F"], ["Wind", s.wind && s.wind + " mph"]].filter(x => x[1]);
@@ -418,7 +427,7 @@ function renderTracks() {
     <button class="btn full" id="add-track">＋ Add track</button><div style="height:10px"></div>
     ${db.tracks.length ? db.tracks.map(t => { const n = db.setups.filter(s => s.trackId === t.id).length;
       return `<div class="card tap" data-track="${t.id}"><div class="top"><div><div class="title">${esc(t.name)}</div>
-      <div class="sub">${esc([t.place, t.size, t.rules].filter(Boolean).join(" · "))}</div></div><span class="pill">${n} setup${n === 1 ? "" : "s"}</span></div></div>`; }).join("")
+      <div class="sub">${esc([t.place, t.size, t.rules].filter(Boolean).join(" · "))}</div>${tripsFor(t.id)[0] ? `<div class="sub">Last trip: ${esc(tripLine(tripsFor(t.id)[0]) || fmtDate(tripsFor(t.id)[0].date))}</div>` : ""}</div><span class="pill">${n} setup${n === 1 ? "" : "s"}</span></div></div>`; }).join("")
       : `<div class="empty"><div class="big">🏁</div>No tracks yet.</div>`}`;
   $("#add-track").onclick = () => trackForm();
   m.querySelectorAll("[data-track]").forEach(c => c.onclick = () => trackDetail(c.dataset.track));
@@ -430,6 +439,7 @@ function trackForm(id) {
     <label>City, state</label><input id="t-place" value="${esc(t.place || "")}" placeholder="e.g. Camden, TN">
     <div class="g2"><div><label>Size</label><input id="t-size" value="${esc(t.size || "")}" placeholder="e.g. 1/8 mile"></div>
     <div><label>Rules</label><select id="t-rules">${["", "AKRA", "NKA", "Track rules", "Other"].map(x => `<option ${x === (t.rules || "") ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+    <label>Clay type</label><select id="t-clay"><option value="">—</option>${CLAY.map(x => `<option ${x === t.clay ? "selected" : ""}>${x}</option>`).join("")}</select>
     <label>Track location (for weather)</label>
     <div class="hint" id="t-loc">${t.lat != null ? "📍 " + esc(t.locName || "Location set") : "Not set. Weather won't fill in by itself until it is."}</div>
     <div class="row" style="margin-top:6px"><button type="button" class="btn sm ghost" id="t-find">🔎 Find by city</button><button type="button" class="btn sm ghost" id="t-here">📍 I'm at the track</button></div>
@@ -460,6 +470,7 @@ function trackForm(id) {
       const name = $("#t-name").value.trim(); if (!name) return toast("Give the track a name");
       const o = id ? t : { id: uid() };
       if (loc) Object.assign(o, loc);
+      o.clay = $("#t-clay").value;
       Object.assign(o, { name, place: $("#t-place").value.trim(), size: $("#t-size").value.trim(), rules: $("#t-rules").value, notes: $("#t-notes").value.trim() });
       if (!id) db.tracks.push(o); save(); closeSheet(); toast("Track saved ✓"); render();
     };
@@ -467,7 +478,7 @@ function trackForm(id) {
       const n = db.setups.filter(s => s.trackId === id).length;
       if (confirm(`Delete ${t.name}${n ? ` and its ${n} saved setup${n === 1 ? "" : "s"}` : ""}? This can't be undone.`)) {
         db.tracks = db.tracks.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.trackId !== id); db.runs = db.runs.filter(r => r.trackId !== id);
-        if (filt.track === id) filt.track = ""; db.events = db.events.filter(e => e.trackId !== id); save(); closeSheet(); render(); toast("Deleted"); cleanPhotos();
+        if (filt.track === id) filt.track = ""; db.events = db.events.filter(e => e.trackId !== id); db.trips = db.trips.filter(x => x.trackId !== id); db.elog.forEach(l => { if (l.trackId === id) l.trackId = ""; }); save(); closeSheet(); render(); toast("Deleted"); cleanPhotos();
       }
     };
   });
@@ -482,8 +493,11 @@ function trackDetail(id) {
     return `<h3>${esc(kartName(k))} <span class="muted">· ${mine.length} saved</span></h3>${setupCard(top)}`;
   }).join("");
   sheet(`<h2>${esc(t.name)} <button class="x" data-close>×</button></h2>
-    <p class="muted" style="margin-top:-6px">${esc([t.place, t.size, t.rules].filter(Boolean).join(" · "))}</p>
+    <p class="muted" style="margin-top:-6px">${esc([t.place, t.size, t.clay, t.rules].filter(Boolean).join(" · "))}</p>
     ${t.notes ? `<div class="note" style="white-space:pre-wrap">${esc(t.notes)}</div>` : ""}
+    <h3>📝 Track log</h3>
+    ${tripsFor(id).slice(0, 5).map(tripCard).join("") || `<p class="muted">Write down what the track was like each trip: moisture, clay, where the groove went.</p>`}
+    <button class="btn sm dark" id="td-trip">＋ Log a trip</button>
     <h3>Best setup here, by kart</h3>
     ${best || `<div class="empty">Nothing saved at this track yet.</div>`}
     <div class="row" style="margin-top:14px"><button class="btn" id="td-new">＋ New setup here</button>
@@ -492,19 +506,20 @@ function trackDetail(id) {
     $("#td-new").onclick = () => setupForm(null, { trackId: id });
     $("#td-all").onclick = () => { closeSheet(); filt = { kart: "", track: id }; go("setups"); };
     $("#td-edit").onclick = () => trackForm(id);
+    $("#td-trip").onclick = () => tripForm(id);
+    root.querySelectorAll("[data-trip]").forEach(c => c.onclick = () => tripForm(id, c.dataset.trip));
   });
 }
 
 /* ---------- KARTS ---------- */
-function renderKarts() {
-  $("#hdr-sub").textContent = "Karts";
-  const m = $("#main");
-  m.innerHTML = `<h2>Your karts</h2><p class="muted">Run more than one kart or class? Add each one so their setups stay separate.</p>
+function renderKartList() {
+  const m = $("#sub");
+  m.innerHTML = `<p class="muted" style="margin-top:0">Run more than one kart or class? Add each one so their setups stay separate.</p>
     <button class="btn full" id="add-kart">＋ Add kart</button><div style="height:10px"></div>
     ${db.karts.length ? db.karts.map(k => { const n = db.setups.filter(s => s.kartId === k.id).length;
       const due = maintDue(k).filter(x => x.state === "due").length;
       return `<div class="card tap" data-kart="${k.id}"><div class="top"><div><div class="title">${esc(kartName(k))}</div>
-      <div class="sub">${esc([k.cls, k.chassis, k.engine, k.tires].filter(Boolean).join(" · "))}</div></div><div style="text-align:right"><span class="pill">${n} setup${n === 1 ? "" : "s"}</span>${due ? `<div style="margin-top:4px"><span class="pill due">🔧 ${due} due</span></div>` : ""}</div></div></div>`; }).join("")
+      <div class="sub">${esc([k.cls, k.chassis, (engineById(k.engineId) || {}).name || k.engine, k.tires].filter(Boolean).join(" · "))}</div></div><div style="text-align:right"><span class="pill">${n} setup${n === 1 ? "" : "s"}</span>${due ? `<div style="margin-top:4px"><span class="pill due">🔧 ${due} due</span></div>` : ""}</div></div></div>`; }).join("")
       : `<div class="empty"><div class="big">🏎️</div>No karts yet.</div>`}`;
   $("#add-kart").onclick = () => kartForm();
   m.querySelectorAll("[data-kart]").forEach(c => c.onclick = () => kartDetail(c.dataset.kart));
@@ -547,7 +562,7 @@ function kartForm(id) {
 let showOldTires = false;
 const tireName = id => { const t = db.tires.find(x => x.id === id); return t ? t.name : ""; };
 function tireOpts(kartId, sel) {
-  const sets = db.tires.filter(t => t.kartId === kartId && (!t.retired || t.id === sel));
+  const sets = db.tires.filter(t => (t.kartId === kartId || !t.kartId) && (!t.retired || t.id === sel));
   return `<option value="">—</option>` + sets.map(t => `<option value="${t.id}" ${t.id === sel ? "selected" : ""}>${esc(t.name)}${t.brand ? " · " + esc(t.brand) : ""}</option>`).join("");
 }
 function tireStats(t) {
@@ -556,17 +571,20 @@ function tireStats(t) {
   return { ss, nights: nights + (+t.startNights || 0) };
 }
 function tireList(k) {
-  const sets = db.tires.filter(t => t.kartId === k.id && (showOldTires || !t.retired));
+  const sets = db.tires.filter(t => (t.kartId === k.id || !t.kartId) && (showOldTires || !t.retired));
   if (!sets.length) return `<p class="muted">No tire sets yet. Give each set a name, like "Set A" or "New rights", then pick it when you save a setup.</p>`;
   return sets.map(t => { const st = tireStats(t);
     return `<div class="card tap" data-tire="${t.id}" style="padding:10px 14px"><div class="top"><div><div class="title">${esc(t.name)}${t.retired ? ` <span class="pill">Retired</span>` : ""}</div>
       <div class="sub">${esc([t.brand, t.compound, t.which].filter(Boolean).join(" · "))}</div></div>
       <div style="text-align:right"><b>${st.nights}</b><div class="sub">night${st.nights === 1 ? "" : "s"}</div></div></div></div>`; }).join("");
 }
+let tireBack = null; // where the X on a tire screen goes
+const goTireBack = () => { if (tireBack) tireBack(); else { closeSheet(); render(); } };
 function tireForm(kartId, tireId) {
-  const t = tireId ? db.tires.find(x => x.id === tireId) : { name: "", brand: (kartById(kartId) || {}).tires || "", compound: "", which: "Full set", bought: today(), prep: "", startNights: "", notes: "" };
+  const t = tireId ? db.tires.find(x => x.id === tireId) : { name: "", kartId: kartId || "", brand: (kartById(kartId) || {}).tires || "", compound: "", which: "Full set", bought: today(), prep: "", startNights: "", notes: "" };
   sheet(`<h2>${tireId ? "Edit tire set" : "Add tire set"} <button class="x" id="ti-x">×</button></h2>
-    <label>Name *</label><input id="ti-name" value="${esc(t.name)}" placeholder="e.g. Set A, or New rights">
+    <label>Name *</label><input id="ti-name" value="${esc(t.name)}" placeholder="e.g. Set A, Set #3, or New rights">
+    <label>Kart</label><select id="ti-kart"><option value="">Any kart (team set)</option>${db.karts.map(k => `<option value="${k.id}" ${k.id === t.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("")}</select>
     <div class="g2"><div><label>Brand / tire</label><input id="ti-brand" value="${esc(t.brand)}" placeholder="e.g. Unilli SL"></div>
     <div><label>Compound</label><input id="ti-comp" value="${esc(t.compound)}" placeholder="e.g. SS-33A"></div></div>
     <div class="g2"><div><label>Which tires</label><select id="ti-which">${["Full set", "Rears", "Fronts", "Right side", "Left side", "One tire"].map(x => `<option ${x === t.which ? "selected" : ""}>${x}</option>`).join("")}</select></div>
@@ -576,41 +594,220 @@ function tireForm(kartId, tireId) {
     <label>Notes</label><textarea id="ti-notes" placeholder="Cut, sipes, how they wore…">${esc(t.notes)}</textarea>
     <div class="row" style="margin-top:14px"><button class="btn full" id="ti-save">Save tire set</button></div>
     ${tireId ? `<div class="row" style="margin-top:8px"><button class="btn ghost" id="ti-ret">${t.retired ? "Put back in use" : "Retire this set"}</button><button class="btn danger" id="ti-del">Delete</button></div>` : ""}`, () => {
-    $("#ti-x").onclick = () => kartDetail(kartId);
+    $("#ti-x").onclick = goTireBack;
     $("#ti-save").onclick = () => {
       const name = $("#ti-name").value.trim(); if (!name) return toast("Give the set a name");
-      Object.assign(t, { name, brand: $("#ti-brand").value.trim(), compound: $("#ti-comp").value.trim(), which: $("#ti-which").value, bought: $("#ti-bought").value,
+      Object.assign(t, { name, kartId: $("#ti-kart").value, brand: $("#ti-brand").value.trim(), compound: $("#ti-comp").value.trim(), which: $("#ti-which").value, bought: $("#ti-bought").value,
         prep: $("#ti-prep").value.trim(), startNights: $("#ti-start").value.trim(), notes: $("#ti-notes").value.trim() });
-      if (!tireId) { t.id = uid(); t.kartId = kartId; db.tires.push(t); }
-      save(); kartDetail(kartId); toast("Tire set saved ✓");
+      if (!tireId) { t.id = uid(); db.tires.push(t); }
+      save(); goTireBack(); toast("Tire set saved ✓");
     };
     if (tireId) {
-      $("#ti-ret").onclick = () => { t.retired = !t.retired; save(); kartDetail(kartId); };
+      $("#ti-ret").onclick = () => { t.retired = !t.retired; save(); goTireBack(); };
       $("#ti-del").onclick = () => { if (confirm(`Delete ${t.name}? Setups that used it will keep their other numbers.`)) {
-        db.tires = db.tires.filter(x => x.id !== tireId); db.setups.forEach(s => { if (s.tireSet === tireId) s.tireSet = ""; }); save(); kartDetail(kartId); } };
+        db.tires = db.tires.filter(x => x.id !== tireId); db.setups.forEach(s => { if (s.tireSet === tireId) s.tireSet = ""; }); save(); goTireBack(); } };
     }
   });
 }
 function tireDetail(tireId) {
   const t = db.tires.find(x => x.id === tireId); if (!t) return;
-  const st = tireStats(t);
+  const st = tireStats(t), k = kartById(t.kartId);
   const byTrack = db.tracks.map(tr => { const ss = st.ss.filter(s => s.trackId === tr.id); if (!ss.length) return null;
     const fin = ss.map(s => parseInt(s.finish)).filter(n => n > 0);
     const rated = ss.filter(s => s.rating); const avgR = rated.length ? rated.reduce((a, s) => a + s.rating, 0) / rated.length : 0;
     return { tr, n: ss.length, best: fin.length ? Math.min(...fin) : null, avgR }; }).filter(Boolean).sort((a, b) => b.avgR - a.avgR || (a.best || 99) - (b.best || 99));
+  const last = st.ss.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
   sheet(`<h2>${esc(t.name)} <button class="x" id="td-x">×</button></h2>
-    <p class="muted" style="margin-top:-6px">${esc([t.brand, t.compound, t.which].filter(Boolean).join(" · "))}${t.bought ? " · since " + fmtDate(t.bought) : ""}</p>
+    <p class="muted" style="margin-top:-6px">${esc([k ? kartName(k) : "Team set", t.brand, t.compound, t.which].filter(Boolean).join(" · "))}${t.bought ? " · since " + fmtDate(t.bought) : ""}</p>
     <div class="kv"><div><b>${st.nights}</b><span>Nights</span></div><div><b>${st.ss.length}</b><span>Setups</span></div>
       <div><b>${byTrack.length}</b><span>Tracks</span></div><div><b>${t.retired ? "No" : "Yes"}</b><span>In use</span></div></div>
+    ${last ? `<p class="muted">Last run ${fmtDate(last.date)} at ${esc((trackById(last.trackId) || {}).name || "")}</p>` : ""}
     ${t.prep ? `<p><b>Prep:</b> ${esc(t.prep)}</p>` : ""}${t.notes ? `<p style="white-space:pre-wrap">${esc(t.notes)}</p>` : ""}
     <h3>Where this set worked best</h3>
     ${byTrack.length ? `<table class="mini"><tr><th>Track</th><th>Times</th><th>Best finish</th><th>Rating</th></tr>${byTrack.map(x => `<tr><td style="text-align:left">${esc(x.tr.name)}</td><td>${x.n}</td><td>${x.best || "–"}</td><td class="stars">${x.avgR ? stars(Math.round(x.avgR)) : "–"}</td></tr>`).join("")}</table>`
       : `<p class="muted">Pick this set when you save a setup and it'll show up here.</p>`}
     <div class="row" style="margin-top:14px"><button class="btn" id="td-edit">Edit</button></div>`, () => {
-    $("#td-x").onclick = () => kartDetail(t.kartId);
+    $("#td-x").onclick = goTireBack;
     $("#td-edit").onclick = () => tireForm(t.kartId, tireId);
   });
 }
+function renderTires() {
+  const m = $("#sub");
+  const sets = db.tires.filter(t => showOldTires || !t.retired).sort((a, b) => (a.retired ? 1 : 0) - (b.retired ? 1 : 0) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+  m.innerHTML = `<p class="muted" style="margin-top:0">Name every set (Set A, Set B, Set #3…). Pick the set when you save a setup and the app counts its nights and remembers where it worked best.</p>
+    <button class="btn full" id="tr-add">＋ Add tire set</button>
+    <label style="font-weight:600;display:flex;gap:6px;align-items:center;margin:10px 0"><input type="checkbox" id="tr-old" style="width:auto" ${showOldTires ? "checked" : ""}> Show retired sets</label>
+    ${sets.length ? sets.map(t => { const st = tireStats(t), k = kartById(t.kartId);
+      return `<div class="card tap" data-tire="${t.id}" style="padding:10px 14px"><div class="top"><div><div class="title">${esc(t.name)}${t.retired ? ` <span class="pill">Retired</span>` : ""}</div>
+      <div class="sub">${esc([k ? kartName(k) : "Team set", t.brand, t.compound, t.which].filter(Boolean).join(" · "))}</div></div>
+      <div style="text-align:right"><b>${st.nights}</b><div class="sub">night${st.nights === 1 ? "" : "s"}</div></div></div></div>`; }).join("")
+      : `<div class="empty"><div class="big">🛞</div>No tire sets yet.</div>`}`;
+  tireBack = null;
+  $("#tr-add").onclick = () => tireForm("", null);
+  $("#tr-old").onchange = e => { showOldTires = e.target.checked; renderTires(); };
+  m.querySelectorAll("[data-tire]").forEach(c => c.onclick = () => tireDetail(c.dataset.tire));
+}
+
+/* ---------- ENGINES (separate from karts, because engines get swapped) ---------- */
+const engineById = id => db.engines.find(e => e.id === id);
+const after = (a, b) => (a.date || "") > (b.date || "") || ((a.date || "") === (b.date || "") && (a.created || 0) > (b.created || 0));
+function engineRuns(e) { // every time this engine ran: saved setups + runs logged by hand
+  const fromSetups = db.setups.filter(s => s.engineId === e.id).map(s => ({ src: "setup", id: s.id, date: s.date, created: s.created || 0, trackId: s.trackId, kartId: s.kartId, laps: num(s.engineLaps) || 0, note: s.session }));
+  const byHand = db.elog.filter(l => l.engineId === e.id && l.type === "run").map(l => ({ src: "log", ...l, laps: num(l.laps) || 0 }));
+  return [...fromSetups, ...byHand].sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.created - a.created);
+}
+function engineOil(e) {
+  const oils = db.elog.filter(l => l.engineId === e.id && l.type === "oil").sort((a, b) => after(a, b) ? -1 : 1);
+  const lastOil = oils[0], runs = engineRuns(e), since = lastOil ? runs.filter(r => after(r, lastOil)) : runs;
+  const laps = since.reduce((a, r) => a + r.laps, 0), nights = new Set(since.map(r => r.date)).size;
+  const every = num(e.oilEvery), unit = e.oilUnit || "nights", used = unit === "laps" ? laps : nights;
+  const state = !every ? "ok" : used >= every ? "due" : used >= every * 0.8 ? "soon" : "ok";
+  return { lastOil, laps, nights, every, unit, used, state, totalLaps: runs.reduce((a, r) => a + r.laps, 0), runs };
+}
+function oilPill(o) {
+  const amt = o.unit === "laps" ? o.laps + " laps" : o.nights + " night" + (o.nights === 1 ? "" : "s");
+  const txt = o.lastOil ? `${amt} since oil` : o.used ? `${amt}, no oil change logged yet` : "No oil change logged yet";
+  return `<span class="pill ${o.state === "due" ? "due" : o.state === "soon" ? "soon-p" : o.lastOil ? "good" : ""}">${o.state === "due" ? "🛢️ Oil due · " : ""}${txt}</span>`;
+}
+function renderEngines() {
+  const m = $("#sub");
+  const list = db.engines.slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  m.innerHTML = `<p class="muted" style="margin-top:0">Engines get swapped between karts, so each one gets its own log: where it ran, how many laps, and when the oil was changed.</p>
+    <button class="btn full" id="en-add">＋ Add engine</button><div style="height:10px"></div>
+    ${list.length ? list.map(e => { const o = engineOil(e), lastRun = o.runs[0];
+      return `<div class="card tap" data-eng="${e.id}"><div class="top"><div><div class="title">${esc(e.name)}</div>
+        <div class="sub">${esc([e.type, e.with && "With: " + e.with].filter(Boolean).join(" · "))}</div>
+        <div class="sub">${lastRun ? `Last ran ${fmtDate(lastRun.date)} · ${esc((trackById(lastRun.trackId) || {}).name || "")}` : "Hasn't run yet"}</div></div>
+        <div style="text-align:right"><b>${o.totalLaps}</b><div class="sub">laps</div></div></div>
+        <div style="margin-top:8px">${oilPill(o)}</div></div>`; }).join("")
+      : `<div class="empty"><div class="big">🔧</div>No engines yet. Add each one you own, like "Engine #1" or "Tennessee's motor".</div>`}`;
+  $("#en-add").onclick = () => engineForm();
+  m.querySelectorAll("[data-eng]").forEach(c => c.onclick = () => engineDetail(c.dataset.eng));
+}
+function engineForm(id) {
+  const e = id ? engineById(id) : { name: "", type: "", builder: "", serial: "", with: "", oilEvery: "", oilUnit: "nights", notes: "" };
+  sheet(`<h2>${id ? "Edit engine" : "Add engine"} <button class="x" id="ef-x">×</button></h2>
+    <label>Name *</label><input id="ef-name" value="${esc(e.name)}" placeholder="e.g. Engine #1, Red clone, Tennessee's motor">
+    <div class="g2"><div><label>Type</label><input id="ef-type" value="${esc(e.type)}" placeholder="e.g. Clone 6.5, Predator 212"></div>
+    <div><label>Builder</label><input id="ef-builder" value="${esc(e.builder)}" placeholder="Who built it"></div></div>
+    <div class="g2"><div><label>Serial / seal #</label><input id="ef-serial" value="${esc(e.serial)}"></div>
+    <div><label>Who has it now</label><input id="ef-with" value="${esc(e.with)}" placeholder="e.g. Me, Tennessee"></div></div>
+    <label>Change the oil every…</label>
+    <div class="g2"><input id="ef-every" inputmode="numeric" value="${esc(e.oilEvery)}" placeholder="e.g. 1 or 60"><select id="ef-unit">${[["nights", "race nights"], ["laps", "laps"]].map(([v, l]) => `<option value="${v}" ${v === e.oilUnit ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+    <div class="hint">Use what your engine builder tells you. Leave blank if you just want to track it.</div>
+    <label>Notes</label><textarea id="ef-notes" placeholder="Cam, carb, rebuild dates…">${esc(e.notes)}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="ef-save">Save engine</button></div>
+    ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="ef-del">Delete engine</button></div>` : ""}`, () => {
+    $("#ef-x").onclick = () => id ? engineDetail(id) : (closeSheet(), render());
+    $("#ef-save").onclick = () => {
+      const name = $("#ef-name").value.trim(); if (!name) return toast("Give the engine a name");
+      Object.assign(e, { name, type: $("#ef-type").value.trim(), builder: $("#ef-builder").value.trim(), serial: $("#ef-serial").value.trim(), with: $("#ef-with").value.trim(),
+        oilEvery: $("#ef-every").value.trim(), oilUnit: $("#ef-unit").value, notes: $("#ef-notes").value.trim() });
+      if (!id) { e.id = uid(); db.engines.push(e); }
+      save(); engineDetail(e.id); toast("Engine saved ✓");
+    };
+    if (id) $("#ef-del").onclick = () => { if (confirm(`Delete ${e.name} and its log? Saved setups keep their other numbers.`)) {
+      db.engines = db.engines.filter(x => x.id !== id); db.elog = db.elog.filter(l => l.engineId !== id);
+      db.setups.forEach(s => { if (s.engineId === id) s.engineId = ""; }); db.karts.forEach(k => { if (k.engineId === id) k.engineId = ""; });
+      save(); closeSheet(); render(); } };
+  });
+}
+function engineDetail(id) {
+  const e = engineById(id); if (!e) return;
+  const o = engineOil(e);
+  const work = db.elog.filter(l => l.engineId === id && l.type !== "run").map(l => ({ ...l, kind: l.type }));
+  const hist = [...o.runs.map(r => ({ ...r, kind: "run" })), ...work].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0)).slice(0, 40);
+  const tracksRun = [...new Set(o.runs.map(r => r.trackId))].map(t => (trackById(t) || {}).name).filter(Boolean);
+  sheet(`<h2>${esc(e.name)} <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">${esc([e.type, e.builder && "built by " + e.builder, e.serial && "#" + e.serial].filter(Boolean).join(" · "))}</p>
+    ${e.with ? `<div class="note">📍 <b>With:</b> ${esc(e.with)}</div>` : ""}
+    <div class="kv"><div><b>${o.totalLaps}</b><span>Total laps</span></div><div><b>${new Set(o.runs.map(r => r.date)).size}</b><span>Nights</span></div>
+      <div><b>${o.laps}</b><span>Laps since oil</span></div><div><b>${o.lastOil ? new Date(o.lastOil.date + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "–"}</b><span>Last oil</span></div></div>
+    <div class="card" style="margin-top:10px;border-left:5px solid ${o.state === "due" ? "var(--bad)" : "var(--clay)"}">
+      <div class="top"><div class="title">🛢️ Oil</div>${oilPill(o)}</div>
+      <p class="muted" style="margin:6px 0">${o.every ? `Change every ${o.every} ${o.unit === "laps" ? "laps" : "race night" + (o.every == 1 ? "" : "s")}. You're at ${o.used}.` : "Set how often you change it under Edit engine to get a heads-up when it's due."}</p>
+      <button class="btn full" id="ed-oil">✓ I changed the oil</button></div>
+    <div class="row"><button class="btn ghost" id="ed-run">＋ Log a run</button><button class="btn ghost" id="ed-work">＋ Other work</button><button class="btn ghost" id="ed-edit">Edit engine</button></div>
+    ${tracksRun.length ? `<p class="muted">Has run at: ${esc(tracksRun.join(", "))}</p>` : ""}
+    ${e.notes ? `<p style="white-space:pre-wrap">${esc(e.notes)}</p>` : ""}
+    <h3>Engine log</h3>
+    ${hist.length ? hist.map(h => { const tr = trackById(h.trackId), k = kartById(h.kartId);
+      const icon = h.kind === "oil" ? "🛢️" : h.kind === "run" ? "🏁" : "🔧";
+      const what = h.kind === "oil" ? "Oil changed" : h.kind === "run" ? [tr && tr.name, k && kartName(k)].filter(Boolean).join(" · ") || "Ran" : (h.note || "Work done");
+      return `<div class="mrow" ${h.src === "setup" ? `data-hs="${h.id}"` : `data-hl="${h.id}"`} style="cursor:pointer"><div><div class="nm">${icon} ${esc(what)}</div>
+        <div class="sub muted">${fmtDate(h.date)}${h.kind === "run" && h.note ? " · " + esc(h.note) : ""}${h.kind === "oil" && h.note ? " · " + esc(h.note) : ""}${h.src === "setup" ? " · from a setup" : ""}</div></div>
+        ${h.kind === "run" ? `<b>${h.laps ? h.laps + " laps" : "–"}</b>` : ""}</div>`; }).join("")
+      : `<p class="muted">Nothing yet. Pick this engine when you save a setup, or tap Log a run.</p>`}`, root => {
+    $("#ed-oil").onclick = () => elogForm(id, "oil"); $("#ed-run").onclick = () => elogForm(id, "run");
+    $("#ed-work").onclick = () => elogForm(id, "work"); $("#ed-edit").onclick = () => engineForm(id);
+    root.querySelectorAll("[data-hl]").forEach(r => r.onclick = () => elogForm(id, null, r.dataset.hl));
+    root.querySelectorAll("[data-hs]").forEach(r => r.onclick = () => setupDetail(r.dataset.hs));
+  });
+}
+function elogForm(engineId, type, logId) {
+  const l = logId ? db.elog.find(x => x.id === logId) : { type, date: today(), trackId: db.tracks[0] ? db.tracks[0].id : "", kartId: (db.karts.find(k => k.engineId === engineId) || db.karts[0] || {}).id || "", laps: "", note: "" };
+  const T2 = { oil: "Oil change", run: "Log a run", work: "Other work" }[l.type];
+  sheet(`<h2>${T2} <button class="x" id="el-x">×</button></h2>
+    <label>Date</label><input id="el-date" type="date" value="${esc(l.date)}">
+    ${l.type === "run" ? `<div class="g2"><div><label>Track</label><select id="el-track"><option value="">—</option>${db.tracks.map(t => `<option value="${t.id}" ${t.id === l.trackId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div>
+      <div><label>Kart</label><select id="el-kart"><option value="">—</option>${db.karts.map(k => `<option value="${k.id}" ${k.id === l.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("")}</select></div></div>
+      <label>Laps</label><input id="el-laps" inputmode="numeric" value="${esc(l.laps)}" placeholder="Practice + heats + feature">` : ""}
+    <label>${l.type === "work" ? "What was done *" : "Note"}</label><input id="el-note" value="${esc(l.note)}" placeholder="${l.type === "oil" ? "e.g. 10W-30, who did it" : l.type === "work" ? "e.g. Valve lash, new spark plug, rebuild" : "e.g. Practice night"}">
+    <div class="row" style="margin-top:14px"><button class="btn full" id="el-save">Save</button></div>
+    ${logId ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="el-del">Delete</button></div>` : ""}`, () => {
+    $("#el-x").onclick = () => engineDetail(engineId);
+    $("#el-save").onclick = () => {
+      if (l.type === "work" && !$("#el-note").value.trim()) return toast("Say what was done");
+      Object.assign(l, { date: $("#el-date").value || today(), note: $("#el-note").value.trim() });
+      if (l.type === "run") Object.assign(l, { trackId: $("#el-track").value, kartId: $("#el-kart").value, laps: $("#el-laps").value.trim() });
+      if (!logId) { l.id = uid(); l.engineId = engineId; l.created = Date.now(); db.elog.push(l); }
+      save(); engineDetail(engineId); toast(l.type === "oil" ? "Oil change logged 🛢️" : "Saved ✓");
+    };
+    if (logId) $("#el-del").onclick = () => { if (confirm("Delete this entry?")) { db.elog = db.elog.filter(x => x.id !== logId); save(); engineDetail(engineId); } };
+  });
+}
+
+/* ---------- TRACK TRIPS (moisture, clay, groove, notes) ---------- */
+const CLAY = ["Red clay", "Brown clay", "Black dirt / gumbo", "Blue clay", "Sandy / loam", "Mixed / other"];
+const GROOVE = ["Bottom", "Middle", "Top", "Moved up as it dried", "Moved down", "All over"];
+const tripsFor = trackId => db.trips.filter(t => t.trackId === trackId).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0));
+const tripLine = t => [t.early && (t.late && t.late !== t.early ? `${t.early} → ${t.late}` : t.early), t.clay, t.groove && "groove: " + t.groove.toLowerCase()].filter(Boolean).join(" · ");
+function tripCard(t) {
+  return `<div class="card tap" data-trip="${t.id}" style="padding:10px 14px"><div class="title">${fmtDate(t.date)}</div><div class="sub">${esc(tripLine(t)) || "No conditions logged"}</div>
+    ${t.notes ? `<div class="sub" style="margin-top:4px;white-space:pre-wrap">${esc(t.notes.length > 140 ? t.notes.slice(0, 140) + "…" : t.notes)}</div>` : ""}</div>`;
+}
+function tripForm(trackId, id) {
+  const tr = trackById(trackId), last = tripsFor(trackId)[0];
+  const t = id ? db.trips.find(x => x.id === id) : { date: today(), early: "", late: "", clay: tr.clay || (last && last.clay) || "", groove: "", airTemp: "", humid: "", notes: "" };
+  const sel = (idn, opts, v) => `<select id="${idn}"><option value="">—</option>${opts.map(x => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("")}</select>`;
+  sheet(`<h2>${id ? "Track trip" : "Log a trip"} <button class="x" id="tp-x">×</button></h2>
+    <p class="muted" style="margin-top:-6px">${esc(tr.name)}</p>
+    <label>Date</label><input id="tp-date" type="date" value="${esc(t.date)}">
+    <div class="g2"><div><label>Moisture early (hot laps)</label>${sel("tp-early", CONDS, t.early)}</div><div><label>Moisture late (feature)</label>${sel("tp-late", CONDS, t.late)}</div></div>
+    <div class="g2"><div><label>Clay type</label>${sel("tp-clay", CLAY, t.clay)}</div><div><label>Where the groove was</label>${sel("tp-groove", GROOVE, t.groove)}</div></div>
+    <div class="g2"><div><label>Air °F</label><input id="tp-air" inputmode="decimal" value="${esc(t.airTemp)}"></div><div><label>Humidity %</label><input id="tp-hum" inputmode="decimal" value="${esc(t.humid)}"></div></div>
+    <label>Notes</label><textarea id="tp-notes" placeholder="Watered heavy before hot laps, rubbered up by the feature, rough in turn 3…">${esc(t.notes)}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="tp-save">Save trip</button></div>
+    ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="tp-del">Delete</button></div>` : ""}`, () => {
+    $("#tp-x").onclick = () => trackDetail(trackId);
+    if (!id && tr.lat != null && navigator.onLine) (async () => { try {
+      const c = (await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${tr.lat}&longitude=${tr.lon}&current=temperature_2m,relative_humidity_2m&temperature_unit=fahrenheit`)).json()).current;
+      if (c && $("#tp-air") && !$("#tp-air").value && $("#tp-date").value === today()) { $("#tp-air").value = Math.round(c.temperature_2m); $("#tp-hum").value = Math.round(c.relative_humidity_2m); } } catch (e) {} })();
+    $("#tp-save").onclick = () => {
+      Object.assign(t, { date: $("#tp-date").value || today(), early: $("#tp-early").value, late: $("#tp-late").value, clay: $("#tp-clay").value, groove: $("#tp-groove").value,
+        airTemp: $("#tp-air").value.trim(), humid: $("#tp-hum").value.trim(), notes: $("#tp-notes").value.trim() });
+      if (!id) { t.id = uid(); t.trackId = trackId; t.created = Date.now(); db.trips.push(t); }
+      if (t.clay && !tr.clay) tr.clay = t.clay;
+      save(); trackDetail(trackId); toast("Trip saved ✓");
+    };
+    if (id) $("#tp-del").onclick = () => { if (confirm("Delete this trip?")) { db.trips = db.trips.filter(x => x.id !== id); save(); trackDetail(trackId); } };
+  });
+}
+
+/* ---------- KARTS TAB (karts / engines / tires) ---------- */
+let kartView = "karts";
+function renderKarts() { $("#hdr-sub").textContent = "Karts"; subNav([["karts", "🏎️ Karts"], ["engines", "🔧 Engines"], ["tires", "🛞 Tires"]], kartView, v => kartView = v);
+  ({ karts: renderKartList, engines: renderEngines, tires: renderTires })[kartView](); }
 
 /* ---------- WEATHER (Open-Meteo, free, no account; only the track's location is sent) ---------- */
 async function fillWeather(t, quiet) {
@@ -998,9 +1195,9 @@ function kartDetail(id) {
     ${k.log.length ? `<h3>History</h3>${k.log.slice().reverse().slice(0, 15).map(l => `<div class="mrow"><span>${esc(l.item)}</span><span class="muted">${fmtDate(l.date)}</span></div>`).join("")}` : ""}`, root => {
     $("#kd-edit").onclick = () => kartForm(id);
     $("#kd-season").onclick = () => seasonSheet(id);
-    $("#kd-tire").onclick = () => tireForm(id, null);
+    $("#kd-tire").onclick = () => { tireBack = () => kartDetail(id); tireForm(id, null); };
     $("#kd-old").onchange = e => { showOldTires = e.target.checked; kartDetail(id); };
-    root.querySelectorAll("[data-tire]").forEach(c => c.onclick = () => tireDetail(c.dataset.tire));
+    root.querySelectorAll("[data-tire]").forEach(c => c.onclick = () => { tireBack = () => kartDetail(id); tireDetail(c.dataset.tire); });
     $("#kd-setups").onclick = () => { closeSheet(); filt = { kart: id, track: "" }; go("setups"); };
     $("#kd-night").onclick = () => { if (!k.nights.includes(today())) k.nights.push(today()); save(); kartDetail(id); toast("Race night logged"); };
     root.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
@@ -1326,7 +1523,7 @@ function renderMore() {
         const d = JSON.parse(r.result);
         if (!d || !Array.isArray(d.karts) || !Array.isArray(d.tracks) || !Array.isArray(d.setups)) throw 0;
         if (!confirm(`Replace what's on this phone with the backup (${d.karts.length} karts, ${d.tracks.length} tracks, ${d.setups.length} setups)?`)) return;
-        for (const k of ["runs", "tires", "costs", "events"]) if (!Array.isArray(d[k])) d[k] = [];
+        for (const k of ["runs", "tires", "costs", "events", "engines", "elog", "trips"]) if (!Array.isArray(d[k])) d[k] = [];
         const photos = d.photos || {}; delete d.photos;
         db = d; save();
         for (const [pid, url] of Object.entries(photos)) { try { await photoPut(pid, await (await fetch(url)).blob()); } catch (e) {} }
