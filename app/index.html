@@ -85,9 +85,11 @@
   .empty .big{font-size:2.4rem}
   /* forms */
   .sheet-bg{position:fixed;inset:0;background:rgba(20,16,12,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-  .sheet{background:var(--cream);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+  .sheet{background:var(--cream);width:100%;max-width:720px;max-height:calc(100% - env(safe-area-inset-top) - 30px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
   .sheet h2{display:flex;justify-content:space-between;align-items:center}
-  .x{background:none;border:0;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--muted)}
+  .sheet > h2:first-child{position:sticky;top:-16px;z-index:3;background:var(--cream);margin:-16px -16px 10px;padding:18px 16px 8px;border-radius:18px 18px 0 0;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+  .sheet > h2:first-child::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(0,0,0,.18)}
+  .x{background:rgba(0,0,0,.07);border:0;font-size:1.7rem;line-height:1;cursor:pointer;color:var(--ink);min-width:44px;min-height:44px;border-radius:50%;flex:none}
   label{display:block;font-weight:700;font-size:.85rem;margin:10px 0 4px;color:var(--ink)}
   input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1.5px solid var(--sand);border-radius:10px;background:var(--white);color:#2a2420}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--clay)}
@@ -149,6 +151,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
+const APP_VER = 19; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -205,16 +208,28 @@ const HANDLING = [["good", "👍 Good"], ["tight", "Tight / push"], ["loose", "L
 /* ---------- ui helpers ---------- */
 let tab = "setups", filt = { kart: "", track: "" };
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
+// Pop-up pages. The phone's Back button / back swipe closes them, and so does swiping the top bar down.
+let sheetHist = false;
 function sheet(html, onMount) {
-  closeSheet();
+  const old = $("#sheet"); if (old) old.remove();
   const bg = document.createElement("div"); bg.className = "sheet-bg"; bg.id = "sheet";
   bg.innerHTML = `<div class="sheet">${html}</div>`;
   bg.addEventListener("click", e => { if (e.target === bg) closeSheet(); });
   document.body.appendChild(bg); document.body.style.overflow = "hidden";
   bg.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheet);
+  if (!sheetHist) { try { history.pushState({ clSheet: 1 }, ""); sheetHist = true; } catch (e) {} }
+  const top = bg.querySelector(".sheet > h2:first-child");
+  if (top) { let y0 = null;
+    top.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
+    top.addEventListener("touchend", e => { if (y0 != null && e.changedTouches[0].clientY - y0 > 70) { const x = top.querySelector(".x"); x ? x.click() : closeSheet(); } y0 = null; }, { passive: true }); }
   onMount && onMount(bg);
 }
-function closeSheet() { const s = $("#sheet"); if (s) s.remove(); document.body.style.overflow = ""; }
+function closeSheet() {
+  const s = $("#sheet"); if (s) s.remove(); document.body.style.overflow = "";
+  // undo the history step we added, unless another page opened right away
+  if (sheetHist) setTimeout(() => { if (!$("#sheet") && sheetHist) { sheetHist = false; history.back(); } }, 0);
+}
+window.addEventListener("popstate", () => { if (sheetHist) { sheetHist = false; const s = $("#sheet"); if (s) s.remove(); document.body.style.overflow = ""; } });
 function segInit(root) {
   root.querySelectorAll(".seg").forEach(seg => seg.querySelectorAll("button").forEach(b => b.onclick = () => {
     seg.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); seg.dataset.val = b.dataset.v;
@@ -282,10 +297,11 @@ function renderSetups() {
   if (filt.kart) list = list.filter(s => s.kartId === filt.kart);
   if (filt.track) list = list.filter(s => s.trackId === filt.track);
   m.innerHTML = `${raceBanner()}<button class="btn full" id="new-setup">＋ New setup</button>
+    <button class="btn ghost full" id="print-blank" style="margin-top:8px">🖨️ Print a blank setup sheet</button>
     <h3>Kart</h3><div class="chips" id="fk"><button data-v="" class="${!filt.kart ? "on" : ""}">All</button>${db.karts.map(k => `<button data-v="${k.id}" class="${filt.kart === k.id ? "on" : ""}">${esc(kartName(k))}</button>`).join("")}</div>
     <h3 style="margin-top:4px">Track</h3><div class="chips" id="ft"><button data-v="" class="${!filt.track ? "on" : ""}">All</button>${db.tracks.map(t => `<button data-v="${t.id}" class="${filt.track === t.id ? "on" : ""}">${esc(t.name)}</button>`).join("")}</div>
     <div id="list">${list.length ? list.map(setupCard).join("") : `<div class="empty"><div class="big">📋</div>No setups saved${filt.kart || filt.track ? " for this filter" : " yet"}.<br>Tap <b>New setup</b> after your next session.</div>`}</div>
-    <button class="btn ghost full" id="print-blank" style="margin-top:12px">🖨️ Print a blank setup sheet</button>${feedbackCard()}`;
+${feedbackCard()}`;
   $("#print-blank").onclick = printBlankSetup;
   wireFeedback(m);
   $("#new-setup").onclick = () => setupForm(null, { kartId: filt.kart, trackId: filt.track });
@@ -2226,7 +2242,7 @@ function renderMore() {
   $("#hdr-sub").textContent = "Your data & info";
   const m = $("#main");
   const last = db.backedUp ? new Date(db.backedUp).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "never";
-  m.innerHTML = `${feedbackCard()}<h2>Your data</h2>
+  m.innerHTML = `<p class="hint" style="text-align:right;margin:0">App version ${APP_VER}</p>${feedbackCard()}<h2>Your data</h2>
   <div class="card"><div class="title">🔒 It all stays on this phone</div>
     <p class="muted">No sign-up and your setups are never sent anywhere. (The weather button only sends your track's location to a free weather service, Open-Meteo.) If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
     <p class="muted">You have <b>${db.karts.length}</b> kart${db.karts.length === 1 ? "" : "s"}, <b>${db.tracks.length}</b> track${db.tracks.length === 1 ? "" : "s"} and <b>${db.setups.length}</b> setup${db.setups.length === 1 ? "" : "s"}${db.setups.some(x => (x.photos || []).length) ? " (photos go in the backup too)" : ""}. Last backup: <b>${last}</b>.</p>
