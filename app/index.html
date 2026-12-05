@@ -149,10 +149,10 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [] });
+const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
-for (const k of ["karts", "tracks", "setups", "runs", "tires", "costs", "events", "engines", "elog", "trips"]) if (!Array.isArray(db[k])) db[k] = [];
+for (const k of ["karts", "tracks", "setups", "runs", "tires", "costs", "events", "engines", "elog", "trips", "parts"]) if (!Array.isArray(db[k])) db[k] = [];
 const save = () => { db.saved = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(db)); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -806,8 +806,69 @@ function tripForm(trackId, id) {
 
 /* ---------- KARTS TAB (karts / engines / tires) ---------- */
 let kartView = "karts";
-function renderKarts() { $("#hdr-sub").textContent = "Karts"; subNav([["karts", "🏎️ Karts"], ["engines", "🔧 Engines"], ["tires", "🛞 Tires"]], kartView, v => kartView = v);
-  ({ karts: renderKartList, engines: renderEngines, tires: renderTires })[kartView](); }
+function renderKarts() { $("#hdr-sub").textContent = "Karts"; subNav([["karts", "🏎️ Karts"], ["engines", "🔧 Engines"], ["tires", "🛞 Tires"], ["parts", "🛒 Parts"]], kartView, v => kartView = v);
+  ({ karts: renderKartList, engines: renderEngines, tires: renderTires, parts: renderParts })[kartView](); }
+/* ---------- PARTS: need right away + wish list ---------- */
+let partList = "need", showGot = false;
+function renderParts() {
+  const m = $("#sub");
+  const all = db.parts.filter(p => p.list === partList);
+  const open = all.filter(p => !p.got).sort((a, b) => (a.created || 0) - (b.created || 0)), got = all.filter(p => p.got).sort((a, b) => (b.gotOn || "").localeCompare(a.gotOn || ""));
+  const est = open.reduce((a, p) => a + (num(p.price) || 0) * (num(p.qty) || 1), 0);
+  const row = p => { const k = kartById(p.kartId);
+    return `<div class="ck ${p.got ? "done" : ""}" data-pt="${p.id}"><span class="bx" data-got="${p.id}">${p.got ? "✓" : ""}</span>
+      <div style="flex:1;min-width:0"><div class="tx">${num(p.qty) > 1 ? `<b>${esc(p.qty)}×</b> ` : ""}${esc(p.name)}</div>
+      <div class="sub muted">${esc([k && kartName(k), p.where, p.price && money(+p.price) + (num(p.qty) > 1 ? " each" : ""), p.got && p.gotOn && "got " + fmtDate(p.gotOn)].filter(Boolean).join(" · "))}</div></div></div>`; };
+  m.innerHTML = `<div class="seg" style="margin-bottom:10px">
+      <button type="button" data-pl="need" class="${partList === "need" ? "on" : ""}">🔴 Need right away (${db.parts.filter(p => p.list === "need" && !p.got).length})</button>
+      <button type="button" data-pl="wish" class="${partList === "wish" ? "on" : ""}">⭐ Wish list (${db.parts.filter(p => p.list === "wish" && !p.got).length})</button></div>
+    <div class="row"><input id="pt-quick" placeholder="${partList === "need" ? "e.g. Master link, 68T sprocket" : "e.g. New seat, tire changer"}" style="flex:1;width:auto"><button class="btn sm" id="pt-add">Add</button></div>
+    <p class="hint">Tap the box when you get it. Tap the name for quantity, price, which kart and where to buy.</p>
+    <div class="card" style="padding:4px 14px">${open.length ? open.map(row).join("") : `<p class="muted">${partList === "need" ? "Nothing you need right now. 👍" : "Wish list is empty."}</p>`}</div>
+    ${est ? `<p class="muted">About <b>${money(est)}</b> for everything on this list (where you put a price).</p>` : ""}
+    <div class="row">${open.length ? `<button class="btn ghost sm" id="pt-share">📤 Send this list</button>` : ""}
+      ${got.length ? `<button class="btn ghost sm" id="pt-showgot">${showGot ? "Hide" : "Show"} what you got (${got.length})</button>` : ""}</div>
+    ${showGot && got.length ? `<h3>Got it</h3><div class="card" style="padding:4px 14px">${got.map(row).join("")}</div>
+      <button class="btn danger sm" id="pt-clear">Clear the got-it list</button>` : ""}`;
+  m.querySelectorAll("[data-pl]").forEach(b => b.onclick = () => { partList = b.dataset.pl; renderParts(); });
+  const add = () => { const v = $("#pt-quick").value.trim(); if (!v) return;
+    db.parts.push({ id: uid(), list: partList, name: v, qty: "", kartId: "", price: "", where: "", note: "", got: false, created: Date.now() }); save(); renderParts(); $("#pt-quick").focus(); };
+  $("#pt-add").onclick = add; $("#pt-quick").onkeydown = e => { if (e.key === "Enter") add(); };
+  m.querySelectorAll("[data-got]").forEach(b => b.onclick = e => { e.stopPropagation(); const p = db.parts.find(x => x.id === b.dataset.got);
+    p.got = !p.got; p.gotOn = p.got ? today() : ""; save(); renderParts();
+    if (p.got) toast(p.price ? "Got it ✓ Tap it to add it to your costs" : "Got it ✓"); });
+  m.querySelectorAll("[data-pt]").forEach(r => r.onclick = () => partForm(r.dataset.pt));
+  if ($("#pt-share")) $("#pt-share").onclick = async () => {
+    const text = `${partList === "need" ? "Parts we need right away" : "Wish list"}:\n` + open.map(p => { const k = kartById(p.kartId);
+      return `- ${num(p.qty) > 1 ? p.qty + "x " : ""}${p.name}${k ? " (" + kartName(k) + ")" : ""}${p.where ? " - " + p.where : ""}`; }).join("\n") + "\n— from Clay Lap";
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(text); toast("Copied. Paste it in a text."); } catch (e) { sheet(`<h2>Send this list <button class="x" data-close>×</button></h2><textarea style="min-height:220px">${esc(text)}</textarea>`); }
+  };
+  if ($("#pt-showgot")) $("#pt-showgot").onclick = () => { showGot = !showGot; renderParts(); };
+  if ($("#pt-clear")) $("#pt-clear").onclick = () => { if (confirm("Remove everything you've already got from this list?")) { db.parts = db.parts.filter(p => !(p.list === partList && p.got)); save(); renderParts(); } };
+}
+function partForm(id) {
+  const p = db.parts.find(x => x.id === id); if (!p) return;
+  sheet(`<h2>Part <button class="x" data-close>×</button></h2>
+    <label>What is it *</label><input id="pf-name" value="${esc(p.name)}">
+    <div class="g2"><div><label>How many</label><input id="pf-qty" inputmode="numeric" value="${esc(p.qty)}" placeholder="1"></div>
+    <div><label>Price each ($)</label><input id="pf-price" inputmode="decimal" value="${esc(p.price)}" placeholder="0.00"></div></div>
+    <label>For which kart</label><select id="pf-kart"><option value="">Any / shop</option>${db.karts.map(k => `<option value="${k.id}" ${k.id === p.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("")}</select>
+    <label>Where to get it</label><input id="pf-where" value="${esc(p.where)}" placeholder="e.g. Parts trailer at the track, a website">
+    <label>List</label><select id="pf-list"><option value="need" ${p.list === "need" ? "selected" : ""}>🔴 Need right away</option><option value="wish" ${p.list === "wish" ? "selected" : ""}>⭐ Wish list</option></select>
+    <label>Notes</label><textarea id="pf-note" placeholder="Part number, size…">${esc(p.note)}</textarea>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="pf-save">Save</button></div>
+    <div class="row" style="margin-top:8px">${p.got && num(p.price) && !p.costed ? `<button class="btn dark" id="pf-cost">💵 Add to my costs</button>` : ""}<button class="btn danger" id="pf-del">Delete</button></div>`, () => {
+    const keep = () => Object.assign(p, { name: $("#pf-name").value.trim() || p.name, qty: $("#pf-qty").value.trim(), price: $("#pf-price").value.trim().replace(/[$,]/g, ""),
+      kartId: $("#pf-kart").value, where: $("#pf-where").value.trim(), list: $("#pf-list").value, note: $("#pf-note").value.trim() });
+    $("#pf-save").onclick = () => { keep(); save(); closeSheet(); render(); toast("Saved ✓"); };
+    if ($("#pf-cost")) $("#pf-cost").onclick = () => { keep(); save();
+      db.costs.push({ id: uid(), type: "cost", date: p.gotOn || today(), amount: (num(p.price) || 0) * (num(p.qty) || 1), cat: "Parts", kartId: p.kartId, note: p.name }); p.costed = true;
+      save(); closeSheet(); render(); toast("Added to your costs ✓"); };
+    $("#pf-del").onclick = () => { db.parts = db.parts.filter(x => x.id !== id); save(); closeSheet(); render(); };
+  });
+}
+
 
 /* ---------- WEATHER (Open-Meteo, free, no account; only the track's location is sent) ---------- */
 async function fillWeather(t, quiet) {
@@ -1523,7 +1584,7 @@ function renderMore() {
         const d = JSON.parse(r.result);
         if (!d || !Array.isArray(d.karts) || !Array.isArray(d.tracks) || !Array.isArray(d.setups)) throw 0;
         if (!confirm(`Replace what's on this phone with the backup (${d.karts.length} karts, ${d.tracks.length} tracks, ${d.setups.length} setups)?`)) return;
-        for (const k of ["runs", "tires", "costs", "events", "engines", "elog", "trips"]) if (!Array.isArray(d[k])) d[k] = [];
+        for (const k of ["runs", "tires", "costs", "events", "engines", "elog", "trips", "parts"]) if (!Array.isArray(d[k])) d[k] = [];
         const photos = d.photos || {}; delete d.photos;
         db = d; save();
         for (const [pid, url] of Object.entries(photos)) { try { await photoPut(pid, await (await fetch(url)).blob()); } catch (e) {} }
