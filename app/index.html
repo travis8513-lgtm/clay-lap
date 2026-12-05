@@ -163,20 +163,37 @@ const num = v => (v === "" || v == null || isNaN(+v)) ? null : +v;
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const fmtDate = d => d ? new Date(d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
 
-/* 2027 AKRA 4-Cycle minimum weights (driver + kart). Tracks can differ. */
-const CLASSES = [
-  ["Kid Kart (Comer 50cc)", null],
-  ["Box Stock Junior Amateur", 230, ".375″ (red)"], ["Red Plate Champ", 275, ".375″ (red)"],
-  ["Box Stock Junior 1", 265, ".425″ (green)"], ["Green Plate Junior 1 Champ", 300, ".425″ (green)"],
-  ["Box Stock Junior 2", 290, ".500″ (purple)"], ["Purple Plate Junior 2 Champ", 325, ".500″ (purple)"],
-  ["Box Stock Junior 3", 320, ".550″ (blue)"], ["Blue Plate Junior 3 Champ", 350, ".550″ (blue)"],
-  ["Box Stock Lite", 330], ["Box Stock Medium", 350], ["Box Stock Heavy", 375], ["Box Stock Super Heavy", 425],
-  ["Box Stock Senior (35+)", 375], ["Box Stock Amateur (15-17)", 375, ".550″"],
-  ["Pro Box Stock Lite", 330], ["Pro Box Stock Medium", 350], ["Pro Box Stock Heavy", 375], ["Pro Box Stock Super Heavy", 400],
-  ["Box Stock Sr Champ", 400], ["Amateur Non-Pro Champ", 400],
-  ["Stock Appearing 6.5 Heavy (methanol)", 375], ["Builders Prepared / Limited Modified", null],
-  ["Predator / 212 (track rules)", null], ["Briggs (Animal / Raptor / 206)", null], ["Other", null]
+/* Kart classes, grouped the way local tracks name them. Weights are the 2027 AKRA minimums
+   (driver + kart); null = set by your track. Tracks can differ, so each kart can have its own minimum. */
+const CLASS_GROUPS = [
+  ["Kids & juniors (Clone)", [["Kid Kart / Juice Box (Comer 50cc)", null], ["Rookie Red (Jr Amateur)", 230, ".375″ (red)"],
+    ["Junior 1 Green", 265, ".425″ (green)"], ["Junior 2 Purple", 290, ".500″ (purple)"], ["Junior 3 Blue", 320, ".550″ (blue)"]]],
+  ["Clone classes (AKRA calls these Box Stock)", [["Clone Light", 330], ["Clone Medium", 350], ["Clone Heavy", 375], ["Clone Super Heavy", 425],
+    ["Clone Senior (35+) / Over 50", 375], ["Clone Amateur (15-17)", 375, ".550″"], ["Pro Clone", null]]],
+  ["Predator 212 box stock", [["Tru Box Stock (Predator 212)", null], ["Modified Box Stock (Predator 212)", null], ["Gulf Coast Predator", null],
+    ["Ghost (Predator 212 Ghost)", null], ["Other Predator / 212 class", null]]],
+  ["Champ karts (caged)", [["Red Plate Champ", 275, ".375″ (red)"], ["Green Plate Junior 1 Champ", 300, ".425″ (green)"], ["Purple Plate Junior 2 Champ", 325, ".500″ (purple)"],
+    ["Blue Plate Junior 3 Champ", 350, ".550″ (blue)"], ["Senior Champ", 400], ["Amateur Champ (15-17)", 400]]],
+  ["Methanol & open", [["Stock Appearing (methanol)", 375], ["Builders Prepared / Limited Modified", null], ["Super Stock", null], ["SBO (Small Block Open)", null],
+    ["Briggs (Animal / Raptor / 206)", null], ["Outlaw / RWYB", null], ["Other", null]]]
 ];
+const CLASSES = CLASS_GROUPS.flatMap(g => g[1]);
+// old class names from earlier versions of the app → new names (old Pro weights move to the kart's own minimum)
+const OLD_CLASS = { "Kid Kart (Comer 50cc)": "Kid Kart / Juice Box (Comer 50cc)", "Box Stock Junior Amateur": "Rookie Red (Jr Amateur)",
+  "Box Stock Junior 1": "Junior 1 Green", "Box Stock Junior 2": "Junior 2 Purple", "Box Stock Junior 3": "Junior 3 Blue",
+  "Box Stock Lite": "Clone Light", "Box Stock Medium": "Clone Medium", "Box Stock Heavy": "Clone Heavy", "Box Stock Super Heavy": "Clone Super Heavy",
+  "Box Stock Senior (35+)": "Clone Senior (35+) / Over 50", "Box Stock Amateur (15-17)": "Clone Amateur (15-17)",
+  "Pro Box Stock Lite": ["Pro Clone", 330], "Pro Box Stock Medium": ["Pro Clone", 350], "Pro Box Stock Heavy": ["Pro Clone", 375], "Pro Box Stock Super Heavy": ["Pro Clone", 400],
+  "Box Stock Sr Champ": "Senior Champ", "Amateur Non-Pro Champ": "Amateur Champ (15-17)", "Stock Appearing 6.5 Heavy (methanol)": "Stock Appearing (methanol)",
+  "Predator / 212 (track rules)": "Other Predator / 212 class" };
+function fixClasses() { let n = 0;
+  db.karts.forEach(k => { const o = OLD_CLASS[k.cls]; if (!o) return; n++;
+    if (Array.isArray(o)) { k.cls = o[0]; if (!k.minW) k.minW = String(o[1]); } else k.cls = o; });
+  if (n) save(); }
+fixClasses();
+const classMin = k => num(k.minW) ?? ((CLASSES.find(x => x[0] === k.cls) || [])[1] ?? null);
+const classPicker = (id, cur) => `<select id="${id}"><option value="">—</option>${CLASS_GROUPS.map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(([c, w]) =>
+  `<option value="${esc(c)}" ${c === cur ? "selected" : ""}>${esc(c)}${w ? ` (${w})` : ""}</option>`).join("")}</optgroup>`).join("")}${cur && !CLASSES.some(c => c[0] === cur) ? `<option selected>${esc(cur)}</option>` : ""}</select>`;
 const CONDS = ["Wet / muddy", "Heavy tacky", "Tacky", "Medium", "Drying", "Dry slick", "Dusty", "Rubbered up"];
 const TPREP = ["Kept it wet all night", "Watered between heats", "Watered before the feature", "Worked it in / packed it", "Let it dry out", "No water, let it go dry slick"];
 const SESSIONS = ["Practice", "Hot laps", "Heat", "Feature", "Other"];
@@ -625,7 +642,9 @@ function kartForm(id) {
     <div class="g2"><div><label>Number</label><input id="k-number" value="${esc(k.number || "")}" placeholder="e.g. 10X"></div>
     <div><label>Name *</label><input id="k-name" value="${esc(k.name || "")}" placeholder="e.g. Box Stock kart"></div></div>
     <label>Driver</label><input id="k-driver" value="${esc(k.driver || "")}" placeholder="Who drives it">
-    <label>Class</label><select id="k-cls"><option value="">—</option>${CLASSES.map(([c]) => `<option ${c === k.cls ? "selected" : ""}>${c}</option>`).join("")}</select>
+    <div class="g2"><div><label>Class</label>${classPicker("k-cls", k.cls)}</div>
+    <div><label>Minimum weight at your track</label><input id="k-minw" inputmode="decimal" value="${esc(k.minW || "")}" placeholder="lbs"></div></div>
+    <div class="hint" id="k-minw-hint">The number in ( ) is the AKRA minimum. If your track's is different, type it in.</div>
     <div class="g2"><div><label>Chassis</label><input id="k-chassis" value="${esc(k.chassis || "")}" placeholder="e.g. Phantom Icon"></div>
     <div><label>Engine</label><input id="k-engine" value="${esc(k.engine || "")}" placeholder="e.g. Clone 6.5"></div></div>
     <div class="g2"><div><label>Tires</label><input id="k-tires" value="${esc(k.tires || "")}" placeholder="e.g. Unilli SL"></div>
@@ -640,7 +659,7 @@ function kartForm(id) {
       if (!name) return toast("Give the kart a name or number");
       const o = id ? k : { id: uid() };
       Object.assign(o, { driver: $("#k-driver").value.trim(), name, number: $("#k-number").value.trim().replace(/^#/, ""), cls: $("#k-cls").value, chassis: $("#k-chassis").value.trim(),
-        engine: $("#k-engine").value.trim(), tires: $("#k-tires").value.trim(), kartWeight: $("#k-kw").value.trim(), driverWeight: $("#k-dw").value.trim(), tech: $("#k-tech").value.trim(), notes: $("#k-notes").value.trim() });
+        engine: $("#k-engine").value.trim(), tires: $("#k-tires").value.trim(), kartWeight: $("#k-kw").value.trim(), minW: $("#k-minw").value.trim(), driverWeight: $("#k-dw").value.trim(), tech: $("#k-tech").value.trim(), notes: $("#k-notes").value.trim() });
       if (!id) db.karts.push(o); save(); closeSheet(); toast("Kart saved ✓"); render();
     };
     if (id) $("#k-del").onclick = () => {
@@ -1087,7 +1106,7 @@ function seasonSheet(kartId, year) {
 
 /* ---------- TECH CARD ---------- */
 function techCard(k) {
-  const c = CLASSES.find(x => x[0] === k.cls), min = c && c[1], plate = c && c[2];
+  const c = CLASSES.find(x => x[0] === k.cls), min = classMin(k), plate = c && c[2];
   const last = db.setups.filter(s => s.kartId === k.id && pct(s, "T")).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
   const kw = num(k.kartWeight), dw = num(k.driverWeight), est = kw != null && dw != null ? kw + dw : null;
   const vs = w => min ? (w >= min ? `<span class="pill good">${(w - min).toFixed(1)} over</span>` : `<span class="pill due">${(min - w).toFixed(1)} light!</span>`) : "";
@@ -1101,7 +1120,7 @@ function techCard(k) {
       ${last ? `<div><span>Last on scales</span><b>${pct(last, "T")} ${vs(+pct(last, "T"))}</b></div>` : ""}
     </div>
     ${k.tech ? `<p style="white-space:pre-wrap;margin:8px 0 0">${esc(k.tech)}</p>` : ""}
-    <p class="hint">From the 2027 AKRA 4-Cycle rules. Your track's rules come first. Weigh in after the race with fuel burned off.</p></div>`;
+    <p class="hint">${num(k.minW) != null ? "Minimum weight is the one you typed for your track." : "From the 2027 AKRA 4-Cycle rules. Your track's rules come first."} Weigh in after the race with fuel burned off.</p></div>`;
 }
 
 
@@ -1720,7 +1739,7 @@ const RULE_CLASSES = [
     rules: [["Age", "5 to 7"], ["Engine", "Comer 50cc box stock, unaltered, fixed-jet carb, stock exhaust"], ["Fuel", "Gas and oil"],
       ["Gear", "Unaltered 89-tooth sprocket (it's fixed)"], ["Nose height", "14″ max, ground to top of nose"]] },
   { name: "Rookie: Junior Amateur & Red Plate", sub: "Ages 5–8 · Clone, .375″ red plate", blurb: "Junior Amateur and Red Plate Champ, ages 5–8, with the red .375″ plate.",
-    match: /junior amateur|red plate/i,
+    match: /junior amateur|red plate|rookie/i,
     rules: [["Box Stock Junior Amateur", "Ages 5–8 · <b>230 lbs</b> · .375″ restrictor · steel drum shoe clutch only · 14″ max nose"],
       ["Red Plate Champ (caged)", "Ages 5–8 · <b>275 lbs</b> · .375″ restrictor · drum or disc clutch"],
       ["Engine & fuel", "6.5 Clone OHV · 87 octane gas only · AKRA exhaust"], ["Tires & gear", "Your track decides"]] },
@@ -1730,21 +1749,27 @@ const RULE_CLASSES = [
       ["Junior 2 (ages 10–12)", "Box Stock <b>290 lbs</b> · Purple Plate Champ <b>325 lbs</b> · <b>.500″</b> restrictor · 14″ max nose, no steering fairing"],
       ["Junior 3 (ages 12–15)", "Box Stock <b>320 lbs</b> · Blue Plate Champ <b>350 lbs</b> · <b>.550″</b> restrictor"],
       ["All juniors", "6.5 Clone OHV · 87 octane gas only · AKRA exhaust · any steel or disc clutch"], ["Tires", "Your track's tire rule"]] },
-  { name: "Box Stock", sub: "Ages 15 & up · the most popular class", blurb: "Lite, Medium, Heavy, Super Heavy, Senior and Pro. Stock Clones, all about setup.",
-    match: /^(pro )?box stock (lite|medium|heavy|super heavy|senior|amateur)/i,
+  { name: "Clone (AKRA \"Box Stock\")", sub: "Ages 15 & up · Clone Light, Medium, Heavy…", blurb: "AKRA's rulebook calls the stock Clone classes \"Box Stock\". Most tracks call them Clone Light, Medium and Heavy.",
+    match: /^(pro )?clone|^(pro )?box stock (lite|medium|heavy|super heavy|senior|amateur)/i,
     rules: [["Box Stock weights", "Lite <b>330</b> · Medium <b>350</b> · Heavy <b>375</b> · Super Heavy <b>425 lbs</b> (200 lb minimum driver)"],
       ["Box Stock Senior (35+)", "<b>375 lbs</b>"], ["Box Stock Amateur (15–17)", "<b>375 lbs</b> · .550″ restrictor"],
       ["Pro Box Stock", "Lite 330 · Medium 350 · Heavy 375 · Super Heavy 400 lbs (200 lb max kart) · disc clutch allowed"],
       ["Engine & fuel", "6.5 Clone OHV · 87 octane gas only · AKRA exhaust · any steel or disc clutch"], ["Tires", "Your track's tire rule"]] },
   { name: "Champ Karts (caged)", sub: "Sr Champ · Amateur Champ · plate Champ classes", blurb: "Caged karts, from the plated junior Champ classes to Senior Champ.",
-    match: /sr champ|non-pro champ/i,
+    match: /sr champ|non-pro champ|senior champ|amateur champ/i,
     rules: [["Box Stock Sr Champ", "Ages 15 & up · <b>400 lbs</b>"], ["Amateur Non-Pro Champ", "Ages 15–17 · <b>400 lbs</b> · unrestricted"],
       ["Junior Champ plates", "Red 275 · Green 300 · Purple 325 · Blue 350 lbs (see Rookie and Junior)"],
       ["Engine & fuel", "6.5 Clone OHV · 87 octane gas only · AKRA exhaust · drum or disc clutch"],
       ["Note", "A kart with a bolt-on cage is not a champ kart"], ["Gear tip", "Nomex driving suit recommended for champ kart drivers"]] },
-  { name: "Predator & 212", sub: "Track-option 212 classes", blurb: "212 classes run under local track rules, where chassis setup wins races.",
-    match: /predator|212/i,
-    rules: [["AKRA's 212 class", "Dyno Cams Ducar DCD212 is an AKRA <b>track option</b> class: stock Ducar 212, 87 octane only"],
+  { name: "Predator 212: Tru Box Stock, Modified, Gulf Coast", sub: "Track rules · stock Predator 212", blurb: "Around here \"box stock\" means a Predator 212. Every track writes its own rules, so get their sheet. Here's what the common ones say.",
+    match: /predator|212|tru box|modified box|gulf coast|ghost/i,
+    rules: [["Tru Box Stock", "Predator 212 run <b>just like it came out of the box</b>. Example (593 Motorsports 2026): governor stays on (can be unhooked), stock carb and air filter, stock springs, 87 pump gas only, <b>drum clutch only</b>, no tire prep and tires must punch <b>50 or higher</b>"],
+      ["Modified Box Stock", "Predator 212 with some changes allowed. What's allowed is different at every track: <b>get your track's rule sheet</b>"],
+      ["Gulf Coast Predator", "Stock Predator 212, Hemi or Non-Hemi (no mixing their parts) · <b>87 pump gas only</b> · stock unaltered parts, no clone carbs (stock SP, Ruixing or Hauyi only) · governor and oil sensor can come off if the holes are plugged · stock pull start and coil · any timing key · aftermarket fuel tank on the floor pan or steering shaft · pulse pump off the valve cover"],
+      ["Gulf Coast tech numbers", "Carb venturi <b>.615″ no-go / .608″ must-go</b> · main jet <b>.032″ max</b> · idle jet .018″ · cc check: Non-Hemi <b>27.8 cc</b> min, Hemi <b>28.8 cc</b> min · springs 10.8 lbs @ .850″, 18 lbs @ .650″, no shims"],
+      ["Gulf Coast pipe", "Track or series picks: weenie pipe = <b>B-91 mini</b>, big pipe = <b>B-91 XL</b>"],
+      ["Ghost", "Stock Predator Ghost 212. Rules differ by track (one series caps it at 6,250 RPM). Get your track's sheet"],
+["AKRA's 212 class", "Dyno Cams Ducar DCD212 is an AKRA <b>track option</b> class: stock Ducar 212, 87 octane only"],
       ["Plates or coil", "Tracks may use the red / green / purple / blue plates or a 5,200 RPM coil for entry-level classes"],
       ["Predator classes", "Run under <b>your track's rules</b>, not a national AKRA class. Get your track's rule sheet"],
       ["Weight", "Set by your track"]] },
@@ -1839,7 +1864,7 @@ function renderCalc() {
     <div class="g4"><div><label>LF</label><input id="s-lf" inputmode="decimal"></div><div><label>RF</label><input id="s-rf" inputmode="decimal"></div><div><label>LR</label><input id="s-lr" inputmode="decimal"></div><div><label>RR</label><input id="s-rr" inputmode="decimal"></div></div>
     <div id="s-out" class="hint">Enter the weight on each corner with the driver in the seat.</div></div>
   <div class="card"><div class="title">🧱 How much lead do I need?</div>
-    <label>Class (2027 AKRA minimum)</label><select id="l-cls">${CLASSES.filter(c => c[1]).map(([c, w]) => `<option value="${esc(c)}" data-w="${w}">${c} – ${w} lbs</option>`).join("")}<option value="" data-w="">Other (type the minimum)</option></select>
+    <label>Class (2027 AKRA minimum)</label><select id="l-cls">${db.karts.filter(k => classMin(k)).map(k => `<option value="k:${k.id}" data-w="${classMin(k)}">${esc(kartName(k))} – ${classMin(k)} lbs</option>`).join("")}${CLASSES.filter(c => c[1]).map(([c, w]) => `<option value="${esc(c)}" data-w="${w}">${c} – ${w} lbs</option>`).join("")}<option value="" data-w="">Other (type the minimum)</option></select>
     <div class="g2"><div><label>Class minimum</label><input id="l-min" inputmode="decimal"></div><div><label>Kart (no driver)</label><input id="l-kart" inputmode="decimal"></div></div>
     <label>Driver in full gear</label><input id="l-drv" inputmode="decimal">
     <div class="g2"><div><label>Safety cushion</label><input id="l-cush" inputmode="decimal" value="2"></div><div></div></div>
@@ -1860,7 +1885,7 @@ function renderCalc() {
   ["#s-lf", "#s-rf", "#s-lr", "#s-rr"].forEach(s => $(s).addEventListener("input", sc));
   const k0 = db.karts[0];
   if (k0) { if (k0.kartWeight) $("#l-kart").value = k0.kartWeight; if (k0.driverWeight) $("#l-drv").value = k0.driverWeight;
-    if ([...$("#l-cls").options].some(o => o.value === k0.cls)) $("#l-cls").value = k0.cls; }
+    if (classMin(k0)) $("#l-cls").value = "k:" + k0.id; }
   const minW = () => $("#l-cls").selectedOptions[0].dataset.w;
   $("#l-min").value = minW();
   $("#l-cls").onchange = () => { $("#l-min").value = minW(); lead(); };
@@ -1917,7 +1942,7 @@ function renderMore() {
   <a class="btn ghost sm" href="../#guides">See the guides on the website</a>
   <h2 style="margin-top:22px">Questions</h2>
   ${[["Does it cost anything?", "The app is free right now. No sign-up."],
-    ["Will this work for my class?", "Yes, if you race on a dirt oval: Kid Kart, Rookie, Junior 1, 2 and 3, every Box Stock weight class, Champ Karts, Predator and 212, Methanol Clone and Briggs."],
+    ["Will this work for my class?", "Yes, if you race on a dirt oval: Kid Kart, Rookie, Junior 1, 2 and 3, every Clone weight class, Tru Box Stock, Modified Box Stock and Gulf Coast Predator, Champ Karts, Methanol and Briggs."],
     ["Does it follow my track's rules?", "The Rules tab follows the 2027 AKRA 4-Cycle rulebook, which most dirt tracks around here use. Tracks often add their own rules, so check your track's rule sheet too. Your track's rules win."],
     ["Can other people see my setups?", "No. They stay on this phone unless you tap Send to crew."],
     ["I got a new phone. How do I keep my setups?", "Tap Save a backup file above on your old phone, send that file to your new phone, then tap Restore from backup."]]
