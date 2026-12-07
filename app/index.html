@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 54; // keep in step with VERSION in sw.js
+const APP_VER = 55; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1077,7 +1077,11 @@ const SHOPS = [
     sells: "Kart parts · Cobra Racing Tires · custom fab work",
     tracks: ["camden", "adjhearts", "butlerbanks", "sleepyhollow"],
     where: "At the track: Camden, Adjoining Hearts, Butler Banks and Sleepy Hollow",
-    blurb: "Full-service race shop with 28 years in circle track racing, dirt and asphalt. Sells parts and Cobra tires at the track. Text your list before race night and pick it up at the track." }];
+    blurb: "Full-service race shop with 28 years in circle track racing, dirt and asphalt. Sells parts and Cobra tires at the track. Text your list before race night and pick it up at the track." },
+  { key: "bullet", name: "Bullet Racing Engines", short: "Bullet Racing", owner: "Cory Messick", place: "Homer, IL", phone: "765-230-0759",
+    fb: "https://www.facebook.com/profile.php?id=61596545671711",
+    sells: "Race engines · AirStrike cylinder heads & headers · Bullet Cuts tire cutting · kart graphics",
+    blurb: "Engine builder and machine shop (RJD Machining). Bullet Cuts trues and cuts tires like Burris 33s so they run round and consistent set to set, with decal colors to match your kart. Website: bullet-racing-engines.com." }];
 const telOf = s => "+1" + s.phone.replace(/\D/g, "");
 function nextRaceText() {
   const e = db.events.filter(x => x.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0]; if (!e) return "";
@@ -1087,7 +1091,7 @@ function orderText(items, s) {
   const nr = nextRaceText();
   return `Hi${s.owner ? " " + s.owner.split(" ")[0] : ""}! Parts order:\n` + items.map(p => { const k = kartById(p.kartId);
     return `- ${num(p.qty) > 1 ? p.qty + "x " : ""}${p.name}${p.note ? " (" + p.note + ")" : ""}${k ? " for " + kartName(k) : ""}`; }).join("\n")
-    + (nr ? `\nCan I pick it up from you at the track? I'll be at ${nr}.` : "\nCan I pick it up from you at the track?") + "\n(sent from Stagger)";
+    + (!(s.tracks || []).length ? "\nWhat would the total be, and how can I get it?" : nr ? `\nCan I pick it up from you at the track? I'll be at ${nr}.` : "\nCan I pick it up from you at the track?") + "\n(sent from Stagger)";
 }
 function shopCard(s, items) {
   return `<div class="card" style="border-left:5px solid var(--clay);padding:12px 14px"><div class="title">🛒 ${esc(s.name)}</div>
@@ -2154,6 +2158,14 @@ const TRACK_DIR = [
     notes: "Kart track at 332W 4000S Rd, Kankakee, IL. Burris tire track (Predators on Reapers with no prep, Opens on Hoosier treads, RWYB open). Clones run AKRA or NKA rules, L0206 runs Briggs rules. Free grandstands, $15 pit passes, concession stand. Phone (815) 953-4112.",
     nights: "Saturdays from May to October. The 21st Annual Kankakee Racers Swap Meet is at the end of February. 2027 dates go up on their Facebook page.",
     fb: "https://www.facebook.com/K3Karting", schedule: [] },
+  { key: "dirtona", name: "Dirtona Kart Track", place: "Marbury, AL", lat: 32.701, lon: -86.471, locName: "Marbury, AL", rules: "Track rules",
+    notes: "Private dirt bullring kart track on County Road 57, Marbury, AL. \"It's for the kids.\" Mostly practice days and get-togethers. Message them on Facebook before you go.",
+    nights: "No set race nights. Practice days and get-togethers are posted on their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=61583715012413", schedule: [] },
+  { key: "onikc", name: "National Indoor Kart Championship (ONIKC)", place: "Batesville, MS", lat: 34.311, lon: -89.944, locName: "Batesville, MS", size: "Indoor", rules: "Track rules",
+    notes: "The biggest indoor kart race there is: 40+ classes at the Batesville Civic Center, Batesville, MS, with slot-machine trophies for the winners. Held every Thanksgiving weekend (2026 was the 36th). Livestreamed on PitRow.tv. Info: onikc.com, (901) 368-5278. They've moved to a new Facebook page called National Indoor Kart Championship.",
+    nights: "Thanksgiving weekend every year (Friday & Saturday): gates 7 AM, practice, drivers' meeting, one round of qualifying, features at 4 PM. 2027 dates will be on onikc.com and their Facebook page.",
+    fb: "https://www.facebook.com/KartingONIKC", schedule: [] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
@@ -2761,6 +2773,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 55, when: "December 2026", items: [
+    ["🗺️", "More tracks", "Added Dawgwood Speedway (GA), County Line Speedway and K3 Karting (IL), Dirtona (AL) and the National Indoor Kart Championship (MS). Tap Tracks → Add a track to find them.", ""],
+    ["🛒", "Bullet Racing Engines", "Engines, AirStrike heads and headers, and Bullet Cuts tire cutting. Find them in Karts → Parts → Parts & shops.", ""]] },
   { v: 53, when: "December 2026", items: [
     ["🏎️", "Switch karts on Home", "Got more than one kart? Tap a kart number under the greeting to see that kart's driver, season and number plate.", "home"]] },
   { v: 52, when: "December 2026", items: [
