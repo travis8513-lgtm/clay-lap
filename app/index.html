@@ -162,6 +162,12 @@
   .hero .hi{font-size:1.3rem;font-weight:900;font-style:italic;line-height:1.15}
   .hero .sub2{color:#d8cabb;font-size:.88rem;margin-top:3px}
   .steps3{display:grid;gap:8px}
+  .kartsw{display:flex;gap:8px;overflow-x:auto;margin:-2px 0 10px;padding-bottom:2px}
+  .kartsw button{flex:1 0 auto;min-width:76px;background:var(--white);border:2px solid var(--sand);border-radius:12px;padding:7px 10px;font-family:inherit;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+  .kartsw button b{font-size:1.05rem;font-style:italic;font-weight:900}
+  .kartsw button span{font-size:.72rem;color:var(--muted);font-weight:700}
+  .kartsw button.on{background:var(--clay);border-color:var(--clay);color:#fff}
+  .kartsw button.on span{color:#fff}
   .nextrace{border:0;border-left:6px solid var(--clay)}
   .nr-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .nr-lbl{font-weight:900;text-transform:uppercase;font-size:.78rem;letter-spacing:.08em;color:var(--clay-dark)}
@@ -228,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 52; // keep in step with VERSION in sw.js
+const APP_VER = 53; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2537,7 +2543,8 @@ function applyLook() {
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = night ? "#0c0a09" : "#1d1a17";
   plateUpdate();
 }
-function plateKart() { const L = look(); if (L.plate === "off") return null; return kartById(L.plate) || db.karts.find(k => k.number) || null; }
+const homeKart = () => kartById(look().homeKart) || db.karts[0] || null;
+function plateKart() { const L = look(); if (L.plate === "off") return null; const h = homeKart(); return kartById(L.plate) || (h && h.number ? h : null) || db.karts.find(k => k.number) || null; }
 function plateUpdate() {
   const el = $("#hdr-plate"); if (!el) return; const k = plateKart();
   if (!k || !k.number) { el.hidden = true; return; }
@@ -2553,17 +2560,15 @@ function lookForm() {
     <label class="anycol ${hexRGB(L.color) ? "on" : ""}" id="lk-any" style="${hexRGB(L.color) ? "background:" + teamPal(L.color)[1] : ""}">🎨 Pick any color<input type="color" id="lk-pick" value="${hexRGB(L.color) ? esc(L.color) : "#e85d04"}"></label>
     <p class="hint">Tap <b>Pick any color</b> to match your kart, your wrap or your sponsor's logo exactly.</p>
     <label for="lk-plate">Number plate at the top</label>
-    <select id="lk-plate"><option value="">First kart with a number</option><option value="off" ${L.plate === "off" ? "selected" : ""}>Don't show it</option>
+    <select id="lk-plate"><option value="">The kart picked on Home</option><option value="off" ${L.plate === "off" ? "selected" : ""}>Don't show it</option>
       ${db.karts.map(k => `<option value="${k.id}" ${L.plate === k.id ? "selected" : ""}>${esc(kartName(k))}${k.number ? "" : " (add a number to this kart)"}</option>`).join("")}</select>
-    ${db.drivers.length > 1 ? `<label for="lk-drv">Racer on the Home screen</label><select id="lk-drv"><option value="">${esc(db.drivers[0].name)}</option>
-      ${db.drivers.slice(1).map(d => `<option value="${d.id}" ${L.driver === d.id ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select>` : ""}
     <div class="row" style="margin-top:14px"><button class="btn full" id="lk-save">Save</button></div>
     <button class="btn ghost full" id="lk-reset" style="margin-top:8px">Back to the original look</button>`, root => {
     segInit(root);
     const live = () => { L.theme = root.querySelector('[data-name="lk-theme"]').dataset.val || "classic"; L.plate = $("#lk-plate").value;
-      if ($("#lk-drv")) L.driver = $("#lk-drv").value; applyLook(); };
+      applyLook(); };
     root.querySelectorAll('[data-name="lk-theme"] button').forEach(b => b.addEventListener("click", () => setTimeout(live, 0)));
-    $("#lk-plate").onchange = live; if ($("#lk-drv")) $("#lk-drv").onchange = live;
+    $("#lk-plate").onchange = live;
     root.querySelectorAll("[data-col]").forEach(b => b.onclick = () => { L.color = b.dataset.col;
       root.querySelectorAll("[data-col]").forEach(x => x.classList.toggle("on", x === b)); const a = $("#lk-any"); a.classList.remove("on"); a.style.background = ""; applyLook(); });
     $("#lk-pick").oninput = e => { L.color = e.target.value; root.querySelectorAll("[data-col]").forEach(x => x.classList.remove("on"));
@@ -2611,9 +2616,10 @@ const TIPS = [
 const dayNum = () => Math.floor((new Date(today() + "T12:00") - new Date(today().slice(0, 4) + "-01-01T12:00")) / 864e5);
 let tipShift = 0;
 function homeRacer() {
-  const L = look(), d = db.drivers.find(x => x.id === L.driver) || db.drivers[0];
-  if (d) { const k = db.karts.find(x => sameName(x.driver, d.name)) || plateKart(); return { d, name: d.name, k }; }
-  const k = plateKart() || db.karts[0]; return k && k.driver ? { name: k.driver, k } : k ? { k } : null;
+  const k = homeKart();
+  if (!k) { const d = db.drivers[0]; return d ? { d, name: d.name } : null; }
+  const d = (k.driver && db.drivers.find(x => sameName(x.name, k.driver))) || (db.karts.length === 1 && !k.driver ? db.drivers[0] : null);
+  return { k, d, name: d ? d.name : k.driver || "" };
 }
 function greetWord() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
 function homeAttention() {
@@ -2632,18 +2638,16 @@ function homeAttention() {
     if (Date.now() - last > 30 * 864e5) out.push(["soon", `💾 Back up your setups. ${last ? `Last backup was ${Math.floor((Date.now() - last) / 864e5)} days ago` : "You haven't saved a backup yet"}`, "backup"]); }
   return out;
 }
-function homeSeason() {
-  const races = db.setups.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0);
+function homeSeason(k) {
+  const all = db.setups.filter(s => !k || s.kartId === k.id);
+  const races = all.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0);
   const yNow = today().slice(0, 4), years = [...new Set(races.map(s => (s.date || "").slice(0, 4)))].sort();
   const year = years.includes(yNow) ? yNow : (years.pop() || yNow);
-  const rows = db.karts.map(k => { const ks = db.setups.filter(s => s.kartId === k.id && (s.date || "").startsWith(year));
-    const nights = new Set(ks.map(s => s.date)).size; if (!nights) return null;
-    const r = ks.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0), fe = r.filter(s => s.session === "Feature");
-    const fin = (fe.length ? fe : r).map(s => parseInt(s.finish));
-    return { k, nights, starts: fin.length, wins: fin.filter(n => n === 1).length, top5: fin.filter(n => n <= 5).length, best: fin.length ? Math.min(...fin) : null, feat: !!fe.length };
-  }).filter(Boolean);
-  const last = db.setups.slice().sort(setupOrder).pop();
-  return { year, rows, last };
+  const ks = all.filter(s => (s.date || "").startsWith(year)), nights = new Set(ks.map(s => s.date)).size;
+  const r = ks.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0), fe = r.filter(s => s.session === "Feature");
+  const fin = (fe.length ? fe : r).map(s => parseInt(s.finish));
+  const row = nights ? { k, nights, wins: fin.filter(n => n === 1).length, top5: fin.filter(n => n <= 5).length, best: fin.length ? Math.min(...fin) : null, feat: !!fe.length } : null;
+  return { year, row, last: all.slice().sort(setupOrder).pop(), lastSeason: year < yNow };
 }
 function homeNews() {
   const t0 = today(), lim = dayShift(t0, 60), mine = [];
@@ -2669,7 +2673,8 @@ function renderHome() {
   else { const k = R && R.k, d = R && R.d, a = d ? seasonAge(d.birth, seasonYear()) : null;
     hero = `<div class="hero">${d && d.photo ? `<img id="hm-photo" alt="" hidden>` : `<div class="hero-ph">${k && k.number ? esc(k.number) : "🏁"}</div>`}
       <div class="hero-txt"><div class="hi">${greetWord()}${R && R.name ? ", " + esc(R.name.split(" ")[0]) : ""}!</div>
-        <div class="sub2">${esc([k && kartName(k), k && k.cls, a != null && seasonYear() + " racing age " + a].filter(Boolean).join(" · ")) || "Let's go racing."}</div></div></div>`; }
+        <div class="sub2">${esc([k && kartName(k), k && k.cls, a != null && seasonYear() + " racing age " + a].filter(Boolean).join(" · ")) || "Let's go racing."}</div></div></div>
+      ${db.karts.length > 1 ? `<div class="kartsw" role="tablist" aria-label="Pick a kart">${db.karts.map(x => `<button type="button" data-hk="${x.id}" class="${k && x.id === k.id ? "on" : ""}"><b>${esc(x.number ? "#" + x.number : x.name || "Kart")}</b>${x.driver || (x.number && x.name) ? `<span>${esc(x.driver ? x.driver.split(" ")[0] : x.name)}</span>` : ""}</button>`).join("")}</div>` : ""}`; }
   // next race
   let next;
   if (nx) { const tr = trackById(nx.trackId), n = daysTo(nx.date), when = n === 0 ? "TONIGHT" : n === 1 ? "TOMORROW" : `IN ${n} DAYS`;
@@ -2688,7 +2693,7 @@ function renderHome() {
   // attention
   const att = homeAttention();
   // season
-  const S = homeSeason(), lt = S.last && trackById(S.last.trackId), lk = S.last && kartById(S.last.kartId);
+  const S = homeSeason(R && R.k), lt = S.last && trackById(S.last.trackId), lk = S.last && kartById(S.last.kartId);
   // news
   const N = homeNews();
   const tip = TIPS[(dayNum() + tipShift) % TIPS.length];
@@ -2697,11 +2702,12 @@ function renderHome() {
     ${newbie ? "" : `<h2>Needs attention</h2>
     ${att.length ? `<div class="card att">${att.map(([lvl, txt, act]) => `<button type="button" class="att-row att-${lvl}" data-hgo="${esc(act)}"><span class="dot"></span><span>${esc(txt)}</span><span class="chev">›</span></button>`).join("")}</div>`
       : `<div class="card"><div class="title">✅ All caught up</div><div class="sub">Nothing due on your karts, no parts to buy, no sponsors waiting on a thank-you.</div></div>`}
-    <h2>${S.year} season so far</h2>
-    <div class="card">${S.rows.length ? S.rows.map(r => `<div class="seas"><div class="title">${esc(kartName(r.k))}${r.k.driver ? ` <span class="muted" style="font-weight:600">· ${esc(r.k.driver)}</span>` : ""}</div>
-        <div class="kv"><div><b>${r.nights}</b><span>Nights</span></div><div><b>${r.wins}</b><span>Wins</span></div><div><b>${r.top5}</b><span>Top 5s</span></div><div><b>${r.best ? ordinal(r.best) : "–"}</b><span>Best${r.feat ? " feature" : ""}</span></div></div></div>`).join("")
-        + `<div class="row" style="margin-top:10px"><button class="btn sm dark" data-hgo="season:${S.rows[0].k.id}">🏆 Full season results</button></div>`
-      : `<div class="sub">No race nights logged in ${S.year} yet. When you save a setup, pick <b>Heat</b> or <b>Feature</b> and type your finish, and your season builds itself here.</div>`}
+    <h2>${S.lastSeason ? `Last season (${S.year})` : `${S.year} season so far`}</h2>
+    <div class="card">${S.row ? `<div class="seas"><div class="title">${esc(kartName(S.row.k))}${S.row.k.driver ? ` <span class="muted" style="font-weight:600">· ${esc(S.row.k.driver)}</span>` : ""}</div>
+        <div class="kv"><div><b>${S.row.nights}</b><span>Nights</span></div><div><b>${S.row.wins}</b><span>Wins</span></div><div><b>${S.row.top5}</b><span>Top 5s</span></div><div><b>${S.row.best ? ordinal(S.row.best) : "–"}</b><span>Best${S.row.feat ? " feature" : ""}</span></div></div></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm dark" data-hgo="season:${S.row.k.id}">🏆 Full season results</button></div>`
+      : `<div class="sub">No race nights logged${R && R.k ? " for " + esc(kartName(R.k)) : ""} in ${S.year} yet. When you save a setup, pick <b>Heat</b> or <b>Feature</b> and type your finish, and the season builds itself here.</div>`}
+      ${S.lastSeason && S.row ? `<p class="hint">Switches to ${today().slice(0, 4)} when you save your first race of the year.</p>` : ""}
       ${S.last ? `<div class="lastn" data-hgo="setupd:${S.last.id}"><span class="muted">Last night:</span> <b>${esc([fmtDate(S.last.date), lt && lt.name].filter(Boolean).join(" · "))}</b>
         ${esc([lk && kartName(lk), S.last.session, S.last.finish && "finished " + S.last.finish].filter(Boolean).join(" · "))} ${S.last.rating ? `<span class="stars">${stars(S.last.rating)}</span>` : ""} ${handPill(S.last.handling)}</div>` : ""}</div>`}
     <h2>${N.mine ? "Coming up at your tracks" : "Coming up around the region"}</h2>
@@ -2715,6 +2721,7 @@ function renderHome() {
   // wiring
   if (newbie) { $("#hm-s1").onclick = () => kartForm(); $("#hm-s2").onclick = () => trackForm(); $("#hm-s3").onclick = () => setupForm(null, {}); }
   m.querySelectorAll("[data-hgo]").forEach(b => b.onclick = () => homeGo(b.dataset.hgo));
+  m.querySelectorAll("[data-hk]").forEach(b => b.onclick = () => { look().homeKart = b.dataset.hk; save(); plateUpdate(); renderHome(); });
   m.querySelectorAll("[data-addev]").forEach(b => b.onclick = () => { const [tid, date] = b.dataset.addev.split("|"), t = trackById(tid), d = dirFor(t), x = d && d.schedule.find(y => y.date === date);
     if (!db.events.some(e => e.trackId === tid && e.date === date)) db.events.push({ id: uid(), date, trackId: tid, time: (x && x.time) || (d && d.time) || "", note: (x && x.note) || "" });
     save(); toast("Added to your calendar ✓"); renderHome(); });
@@ -2741,6 +2748,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 53, when: "December 2026", items: [
+    ["🏎️", "Switch karts on Home", "Got more than one kart? Tap a kart number under the greeting to see that kart's driver, season and number plate.", "home"]] },
   { v: 52, when: "December 2026", items: [
     ["🏠", "New Home screen", "Your next race with a countdown and the weather, big shortcut buttons, what needs attention, your season so far, upcoming races at your tracks and a tip of the day.", "home"],
     ["🌙", "Night mode & Sunlight mode", "Dark screen for racing under the lights, or extra-bold text for bright days in the pits.", "look"],
