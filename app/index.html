@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 69; // keep in step with VERSION in sw.js
+const APP_VER = 70; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1106,6 +1106,14 @@ const SHOPS = [
     fb: "https://www.facebook.com/TrackTac",
     sells: "Tire prep & treatments · track prep (DeDust, SP-3)",
     blurb: "Tire treatments made for racing, plus DeDust and SP-3 track prep that dirt oval tracks use to hold moisture and keep dust down. Check your class rules first: many classes are no-prep. Call them with questions." },
+  { key: "vega", name: "Vega Tires USA", short: "Vega", place: "Bushnell, FL", phone: "352-793-9600", web: "https://www.vegausa.com",
+    fb: "https://www.facebook.com/VegaTiresUSA",
+    sells: "Kart racing tires (dirt and asphalt)",
+    blurb: "U.S. home of Vega, one of the world's biggest kart tire makers. Vega tires are the spec tire in series like the Florida Karting Series and some WKA classes. Call or check their website for tires and dealers. Email info@vegausa.com." },
+  { key: "reaper", name: "HBM Reaper Racing Tires", short: "HBM Reaper", place: "Cheraw, SC",
+    fb: "https://www.facebook.com/profile.php?id=100078359375962",
+    sells: "Kart racing tires (Red, White & Blue Reapers)",
+    blurb: "Reaper go-kart racing tires: built to be affordable and consistent. Used by tracks like Ashway Speedway and many Predator classes, plus WKA Reaper classes at Daytona. Also puts on the HBM Reaper Appreciation Race at Paradise Raceway. Message them on Facebook." },
   { key: "kartspeed", name: "KartSpeed Solutions", short: "KartSpeed", place: "Belville, NC", phone: "910-262-1786",
     fb: "https://www.facebook.com/kartspeedsolutions",
     sells: "MyChron & AiM data units · IR beacons for indoor tracks · data help",
@@ -1171,7 +1179,7 @@ function shopWire(root, items) {
     }); });
 }
 function shopsHTML(items) {
-  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "tracktac"]],
+  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "vega", "reaper", "tracktac"]],
     ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn", "kvtv"]]];
   const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
   return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
@@ -2873,8 +2881,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 69, when: "December 2026", items: [
-    ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL, with its 2027 dates, Paradise Raceway in Sellers, SC, and the WKA Dirt Series with Daytona KartWeek (Dec 26–29). Tracks → Add a track.", ""]] },
+  { v: 70, when: "December 2026", items: [
+    ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL, with its 2027 dates, Paradise Raceway in Sellers, SC, and the WKA Dirt Series with Daytona KartWeek (Dec 26–29). Tracks → Add a track.", ""],
+    ["🛞", "Tire makers", "Vega Tires USA and HBM Reaper Racing Tires are now in Parts & shops.", ""]] },
   { v: 63, when: "December 2026", items: [
     ["🛒", "BMI Karts", "Big kart parts supplier in Versailles, OH. Order online, by phone or in person. Karts → Parts → Parts & shops.", ""],
     ["📺", "KartVision TV", "Live dirt kart races, interviews and the Karting Roundtable show. Find it under Data, photos & video in Parts & shops.", ""],
