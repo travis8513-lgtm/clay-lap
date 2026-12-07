@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 70; // keep in step with VERSION in sw.js
+const APP_VER = 71; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1114,6 +1114,10 @@ const SHOPS = [
     fb: "https://www.facebook.com/profile.php?id=100078359375962",
     sells: "Kart racing tires (Red, White & Blue Reapers)",
     blurb: "Reaper go-kart racing tires: built to be affordable and consistent. Used by tracks like Ashway Speedway and many Predator classes, plus WKA Reaper classes at Daytona. Also puts on the HBM Reaper Appreciation Race at Paradise Raceway. Message them on Facebook." },
+  { key: "burris", name: "Burris Racing", short: "Burris", place: "California", phone: "714-375-3500", web: "https://www.burrisracing.com",
+    fb: "https://www.facebook.com/BurrisRacingUSA",
+    sells: "Burris kart tires (33A, SS33A, M33 and more) · karting products",
+    blurb: "American-made Burris tires since 1977, the spec tire at lots of dirt tracks (Dawgwood, Liberty, Morrison, K3 and more) and big races like the Burris Nationals. Call, email info@burrisracing.com, or find a dealer on their website." },
   { key: "kartspeed", name: "KartSpeed Solutions", short: "KartSpeed", place: "Belville, NC", phone: "910-262-1786",
     fb: "https://www.facebook.com/kartspeedsolutions",
     sells: "MyChron & AiM data units · IR beacons for indoor tracks · data help",
@@ -1179,7 +1183,7 @@ function shopWire(root, items) {
     }); });
 }
 function shopsHTML(items) {
-  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "vega", "reaper", "tracktac"]],
+  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]],
     ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn", "kvtv"]]];
   const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
   return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
@@ -2178,7 +2182,7 @@ const TRACK_DIR = [
   { key: "morrison", name: "Morrison Speedway", place: "Morrison, TN", lat: 35.603, lon: -85.920, locName: "Morrison, TN", rules: "AKRA",
     notes: "2138 Smoot Rd, Morrison, TN. Clone classes run AKRA or NKA engine rules, Burris tires in most classes, AKTPA insurance. Classes (2025): kid plate classes Beginner Red 235, Red 250, Green 275, Purple 285, Blue 300, JR Clone 325 · Clone Lite 325, Medium 350, Heavy 375, Super Heavy 425, Sumo 450 · Tru Box Medium 350, Heavy 375, Super Heavy 425 · JR Predator 325 · DUCAR 375 · Stock Flathead 365 · Super Box 365 · 14.5 Small Block Open 365 · RWYB. Kids 15 and up may run adult classes. Leader starts inside the starting box; 1 restart allowed; 2 cautions or 2 laps down = black flag.",
     nights: "Saturdays, about twice a month from late February to October, with lots of money races (Graveyard 100, UAS Grand Nationals). Big race: the 4th Annual Nathan Chappell Top Gun Shootout, Saturday April 24, 2027 (Goddard Race Promotions). 2027 dates go up on their Facebook page.",
-    fb: "https://www.facebook.com/profile.php?id=100063598399750", schedule: [{ date: "2027-04-24", note: "4th Annual Nathan Chappell Top Gun Shootout" }] },
+    fb: "https://www.facebook.com/profile.php?id=100063598399750", schedule: [{ date: "2027-03-13", note: "M2W 3rd Annual Spring Thaw (Burris)" }, { date: "2027-04-24", note: "4th Annual Nathan Chappell Top Gun Shootout" }] },
   { key: "hrw", name: "HRW Indoor National Series", place: "Greenville, KY", lat: 37.237, lon: -87.159, locName: "Greenville, KY", size: "Indoor", rules: "Track rules",
     notes: "Indoor winter kart racing at Greenville, KY (3705 State Route 1380, Powderly, KY). Two-day race weekends, November to March.",
     nights: "Winter 2026–27: two-day weekends, Fri & Sat (Christmas weekend is Sat practice, Sun racing). Times and classes are on their Facebook page.",
@@ -2274,6 +2278,12 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/wkadirt",
     schedule: [{ date: "2026-12-26", note: "Daytona KartWeek: registration at the track" }, { date: "2026-12-27", note: "Daytona KartWeek Dirt, day 1: WKA Grand Nationals" },
       { date: "2026-12-28", note: "Daytona KartWeek Dirt, day 2" }, { date: "2026-12-29", note: "Daytona KartWeek Dirt, day 3: WKA All-Stars" }] },
+  { key: "m2w", name: "M2W Promotions (Burris Nationals)", place: "Races at Morrison (TN), The Farm Track & Tony Stewart Speedway (Columbus, IN)", lat: 39.201, lon: -85.921, locName: "Columbus, IN", rules: "Track rules",
+    notes: "\"Races for the racer, by racers.\" Promoter of big Burris-tire money races, including the Burris Nationals (451 entries in 18 classes in 2026, with National classes like Jr 1 Green, Jr 2 Purple, Jr 3 Blue, Clone Heavy, Super Heavy and Senior Champ). Contact: m2wpromotions@gmail.com.",
+    nights: "2027 locked-in dates: Mar 13 3rd Annual Spring Thaw (Morrison Speedway, TN), May 22 3rd Annual Haystack Hustle (The Farm Track), Oct 2 14th Annual Burris Nationals (Tony Stewart Speedway, Columbus, IN). Two more big shows are coming; watch their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=61571312739580",
+    schedule: [{ date: "2027-03-13", note: "M2W Spring Thaw at Morrison Speedway" }, { date: "2027-05-22", note: "M2W Haystack Hustle at The Farm Track" },
+      { date: "2027-10-02", note: "14th Annual Burris Nationals at Tony Stewart Speedway (Columbus, IN)" }] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
@@ -2881,9 +2891,10 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 70, when: "December 2026", items: [
+  { v: 71, when: "December 2026", items: [
     ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL, with its 2027 dates, Paradise Raceway in Sellers, SC, and the WKA Dirt Series with Daytona KartWeek (Dec 26–29). Tracks → Add a track.", ""],
-    ["🛞", "Tire makers", "Vega Tires USA and HBM Reaper Racing Tires are now in Parts & shops.", ""]] },
+    ["🛞", "Tire makers", "Burris Racing, Vega Tires USA and HBM Reaper Racing Tires are now in Parts & shops.", ""],
+    ["🏆", "M2W Promotions", "Their 2027 Burris money races are on the calendar: Spring Thaw (Mar 13, Morrison), Haystack Hustle (May 22) and the Burris Nationals (Oct 2, Tony Stewart Speedway).", ""]] },
   { v: 63, when: "December 2026", items: [
     ["🛒", "BMI Karts", "Big kart parts supplier in Versailles, OH. Order online, by phone or in person. Karts → Parts → Parts & shops.", ""],
     ["📺", "KartVision TV", "Live dirt kart races, interviews and the Karting Roundtable show. Find it under Data, photos & video in Parts & shops.", ""],
