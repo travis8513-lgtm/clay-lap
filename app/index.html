@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 60; // keep in step with VERSION in sw.js
+const APP_VER = 61; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1098,6 +1098,10 @@ const SHOPS = [
     fb: "https://www.facebook.com/GoPowerSports",
     sells: "Karting parts · engine parts · clutches, chains & sprockets · wheels & tires · bearings, axles & hardware",
     blurb: "Big online go-kart and minibike parts store that ships nationwide. Karting parts and accessories, Predator and clone engines and hop-up parts, Tillotson engines, clutches, chains, sprockets, wheels, tires and hardware. Call or order online, and watch for their sales." },
+  { key: "bmi", name: "BMI Karts & Hobby Shop", short: "BMI Karts", place: "Versailles, OH", phone: "937-526-9544", web: "https://www.bmikarts.com",
+    fb: "https://www.facebook.com/bmi.karts.supplies",
+    sells: "Racing kart parts · bearings, axles & hardware · engine parts · helmets & safety gear",
+    blurb: "Big kart parts supplier with tons of parts at good prices. Order online, over the phone, or in person at 769 E Main St, Versailles, OH. Watch for their free-shipping deals on bigger orders." },
   { key: "kartspeed", name: "KartSpeed Solutions", short: "KartSpeed", place: "Belville, NC", phone: "910-262-1786",
     fb: "https://www.facebook.com/kartspeedsolutions",
     sells: "MyChron & AiM data units · IR beacons for indoor tracks · data help",
@@ -1160,7 +1164,7 @@ function shopWire(root, items) {
     }); });
 }
 function shopsHTML(items) {
-  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc"]], ["🛞 Parts, wheels & tires", ["waymaker", "vank", "gps"]],
+  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank"]],
     ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn"]]];
   const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
   return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
@@ -2831,6 +2835,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 61, when: "December 2026", items: [
+    ["🛒", "BMI Karts", "Big kart parts supplier in Versailles, OH. Order online, by phone or in person. Karts → Parts → Parts & shops.", ""]] },
   { v: 59, when: "December 2026", items: [
     ["🛒", "Parts & shops got bigger", "Added Phantom Racing Chassis, EC Carburetors, Big Block Clones, Cage Graphix, HP Graphics and DIRT Kart Nation, sorted by type (chassis, engines, parts, graphics, data). Shops now have a Website button too. Karts → Parts → Parts & shops.", ""]] },
   { v: 58, when: "December 2026", items: [
