@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 56; // keep in step with VERSION in sw.js
+const APP_VER = 57; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1089,7 +1089,19 @@ const SHOPS = [
   { key: "vank", name: "Van-K Wheels", short: "Van-K", place: "Sullivan, MO", phone: "844-396-8886",
     fb: "https://www.facebook.com/profile.php?id=100057559415505",
     sells: "Kart wheels · beadlock wheels · brake rotors",
-    blurb: "American-made kart wheels since 1977. Beadlock wheels ($145 MSRP, free shipping on beadlock kits) and steel brake rotors. Free Winner's Circle club with member discounts and monthly drawings. Shop at vankwheels.com." }];
+    blurb: "American-made kart wheels since 1977. Beadlock wheels ($145 MSRP, free shipping on beadlock kits) and steel brake rotors. Free Winner's Circle club with member discounts and monthly drawings. Shop at vankwheels.com." },
+  { key: "loosecannon", name: "Loose Cannon Racing Engines", short: "Loose Cannon", owner: "Charles Perkins", place: "Preston, MS", phone: "601-917-6859",
+    fb: "https://www.facebook.com/profile.php?id=61568504921641",
+    sells: "Predator and clone race engines",
+    blurb: "Mississippi engine builder and kart racing family. Builds Predator and clone engines that win in kid and adult classes around the Gulf Coast. Website: loosecannonracingengines.com." },
+  { key: "gps", name: "Go Power Sports", short: "Go Power Sports", place: "Boyd, TX", phone: "866-846-5278",
+    fb: "https://www.facebook.com/GoPowerSports",
+    sells: "Engine parts · wheels & tires · clutches, chains & sprockets · kart and minibike parts",
+    blurb: "Big online minibike and go-kart performance store that ships nationwide. Good for Predator and clone hop-up parts, Tillotson engines, wheels, tires and drive parts. Watch for their sales. Website: gopowersports.com." },
+  { key: "kartspeed", name: "KartSpeed Solutions", short: "KartSpeed", place: "Belville, NC", phone: "910-262-1786",
+    fb: "https://www.facebook.com/kartspeedsolutions",
+    sells: "MyChron & AiM data units · IR beacons for indoor tracks · data help",
+    blurb: "Certified AiM dealer that helps racers find speed with MyChron data. Sells MyChron units, I.R. receivers and beacon transmitters (for lap times at indoor tracks with no GPS), fixes and updates units, and shows up at big races to help. Website: kartspeedsolutions.com." }];
 const telOf = s => "+1" + s.phone.replace(/\D/g, "");
 function nextRaceText() {
   const e = db.events.filter(x => x.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0]; if (!e) return "";
@@ -2174,6 +2186,10 @@ const TRACK_DIR = [
     notes: "The biggest indoor kart race there is: 40+ classes at the Batesville Civic Center, Batesville, MS, with slot-machine trophies for the winners. Held every Thanksgiving weekend (2026 was the 36th). Livestreamed on PitRow.tv. Info: onikc.com, (901) 368-5278. They've moved to a new Facebook page called National Indoor Kart Championship.",
     nights: "Thanksgiving weekend every year (Friday & Saturday): gates 7 AM, practice, drivers' meeting, one round of qualifying, features at 4 PM. 2027 dates will be on onikc.com and their Facebook page.",
     fb: "https://www.facebook.com/KartingONIKC", schedule: [] },
+  { key: "springwater", name: "Spring Water Kartway", place: "Monticello, KY", lat: 36.830, lon: -84.849, locName: "Monticello, KY", size: "1/5 mile", rules: "Track rules",
+    notes: "1/5-mile mildly banked red clay kart track at 1040 Wright Hollow Rd, Monticello, KY. Rules for all classes are pinned at the top of their Facebook page. Phone (606) 278-5360.",
+    nights: "Saturdays: gates open 2 PM, hot laps 6:30 PM. Race dates and rain-outs are posted on their Facebook page.",
+    fb: "https://www.facebook.com/SpringWaterKartway", schedule: [] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
@@ -2781,6 +2797,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 57, when: "December 2026", items: [
+    ["🗺️", "Spring Water Kartway", "The 1/5-mile red clay track in Monticello, KY is now in Tracks → Add a track.", ""],
+    ["🛒", "More shops", "Loose Cannon Racing Engines (Predator and clone engines), Go Power Sports (parts, wheels, tires) and KartSpeed Solutions (MyChron data units and help). Find them in Karts → Parts → Parts & shops.", ""]] },
   { v: 56, when: "December 2026", items: [
     ["🛒", "More shops", "ProTech Elite Racing Engines (built-to-order AKRA/NKA engines and carbs) and Van-K Wheels (wheels, beadlocks, brake rotors). Find them in Karts → Parts → Parts & shops.", ""]] },
   { v: 55, when: "December 2026", items: [
