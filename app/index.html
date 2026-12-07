@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 38; // keep in step with VERSION in sw.js
+const APP_VER = 39; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1906,7 +1906,9 @@ const FIRST_NIGHT = ["<b>Before you go:</b> check the helmet sticker (Rules → 
 // schedule: [{ date: "YYYY-MM-DD", note }]  ·  time: "6:00 PM"  ·  nights: plain-words schedule
 const TRACK_DIR = [
   { key: "camden", name: "Camden Kart Racing", place: "Camden, TN", lat: 36.059, lon: -88.097, locName: "Camden, TN", rules: "Track rules", schedule: [] },
-  { key: "41a", name: "41A Speedway", place: "Pleasant View, TN", lat: 36.394, lon: -87.037, locName: "Pleasant View, TN", rules: "Track rules", rulesNote: "41A Speedway's local class rules are in the Rules tab, marked with the track's name.", schedule: [] },
+  { key: "41a", name: "41A Speedway", place: "Pleasant View, TN", lat: 36.394, lon: -87.037, locName: "Pleasant View, TN", size: "1/8 mile", rules: "Track rules", rulesNote: "41A Speedway's local class rules are in the Rules tab, marked with the track's name.",
+    notes: "1/8-mile dirt kart track at 6002 Highway 41A, Pleasant View, TN.", nights: "Saturdays, about twice a month from May to October. Race dates are posted on their Facebook page.",
+    fb: "https://www.facebook.com/41ASpeedway", schedule: [] },
   { key: "jkc", name: "Jonesboro Karting Complex", place: "Bono, AR", lat: 35.909, lon: -90.803, locName: "Bono, AR", size: "1/8 mile", rules: "Other", time: "7:00 PM",
     notes: "1/8-mile banked clay oval just north of I-555. Runs the MARS (Mid American Racing Syndicate) point series.",
     nights: "MARS point races on Friday nights: gates open 4:30 PM, drivers' meeting 6:45 PM, racing at 7 PM. Check their Facebook for changes.",
