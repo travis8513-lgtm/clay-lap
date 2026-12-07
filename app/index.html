@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 57; // keep in step with VERSION in sw.js
+const APP_VER = 58; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2190,6 +2190,10 @@ const TRACK_DIR = [
     notes: "1/5-mile mildly banked red clay kart track at 1040 Wright Hollow Rd, Monticello, KY. Rules for all classes are pinned at the top of their Facebook page. Phone (606) 278-5360.",
     nights: "Saturdays: gates open 2 PM, hot laps 6:30 PM. Race dates and rain-outs are posted on their Facebook page.",
     fb: "https://www.facebook.com/SpringWaterKartway", schedule: [] },
+  { key: "skinnypedal", name: "Skinny Pedal Speedway", place: "Shelby, AL", lat: 33.112, lon: -86.585, locName: "Shelby, AL", rules: "Track rules",
+    notes: "\"The original Yard Kart race track.\" High-banked dirt oval at 1366 Hwy 99, Shelby, AL. Classes they've run include Limited/RES Predator and Blue Plate. Big race: the Blue Collar 40 in September ($500 to win Limited/RES Predator).",
+    nights: "Friday nights: gates open 5:30 PM, racing at 7 PM. Race dates are posted on their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=61559036676832", schedule: [] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
@@ -2797,8 +2801,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 57, when: "December 2026", items: [
-    ["🗺️", "Spring Water Kartway", "The 1/5-mile red clay track in Monticello, KY is now in Tracks → Add a track.", ""],
+  { v: 58, when: "December 2026", items: [
+    ["🗺️", "More tracks", "Spring Water Kartway (Monticello, KY) and Skinny Pedal Speedway (Shelby, AL) are now in Tracks → Add a track.", ""],
     ["🛒", "More shops", "Loose Cannon Racing Engines (Predator and clone engines), Go Power Sports (parts, wheels, tires) and KartSpeed Solutions (MyChron data units and help). Find them in Karts → Parts → Parts & shops.", ""]] },
   { v: 56, when: "December 2026", items: [
     ["🛒", "More shops", "ProTech Elite Racing Engines (built-to-order AKRA/NKA engines and carbs) and Van-K Wheels (wheels, beadlocks, brake rotors). Find them in Karts → Parts → Parts & shops.", ""]] },
