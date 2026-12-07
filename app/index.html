@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 58; // keep in step with VERSION in sw.js
+const APP_VER = 59; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1101,8 +1101,32 @@ const SHOPS = [
   { key: "kartspeed", name: "KartSpeed Solutions", short: "KartSpeed", place: "Belville, NC", phone: "910-262-1786",
     fb: "https://www.facebook.com/kartspeedsolutions",
     sells: "MyChron & AiM data units · IR beacons for indoor tracks · data help",
-    blurb: "Certified AiM dealer that helps racers find speed with MyChron data. Sells MyChron units, I.R. receivers and beacon transmitters (for lap times at indoor tracks with no GPS), fixes and updates units, and shows up at big races to help. Website: kartspeedsolutions.com." }];
-const telOf = s => "+1" + s.phone.replace(/\D/g, "");
+    blurb: "Certified AiM dealer that helps racers find speed with MyChron data. Sells MyChron units, I.R. receivers and beacon transmitters (for lap times at indoor tracks with no GPS), fixes and updates units, and shows up at big races to help. Website: kartspeedsolutions.com." },
+  { key: "ec", name: "EC Carburetors", short: "EC", place: "Dickson, TN", phone: "615-446-6807", web: "https://eccarburetors.com",
+    fb: "https://www.facebook.com/ECCarburetors",
+    sells: "Race carburetors · carb work · engine parts · billet small blocks",
+    blurb: "Boutique carburetor and kart racing shop with over 40 years in karting. Carbs and carb work, engine parts, and their own EC billet small-block engines. Order online at eccarburetors.com. Tech questions: techsupport@ecracingproducts.com." },
+  { key: "bbc", name: "Big Block Clones", short: "Big Block Clones", place: "Clarksville, TN", web: "https://bigblockclones.com",
+    fb: "https://www.facebook.com/profile.php?id=61554048521709",
+    sells: "Clone & Predator performance parts · heads · cranks · stroker kits",
+    blurb: "Tennessee maker of big and small block clone performance parts: Shredder heads and carb kits, stroker cranks, rotating assemblies and intake adapters. Mostly for open and outlaw builds, so check your class rules first. Order online. Email sales@bigblockclones.com." },
+  { key: "cage", name: "Cage Graphix", short: "Cage Graphix", place: "Acworth, GA", phone: "678-391-3923", web: "https://cagegraphix.com",
+    fb: "https://www.facebook.com/CageGraphix",
+    sells: "Kart side wraps · number panels · trailer graphics · pit mats",
+    blurb: "Custom-fitted kart graphics made for dirt oval karts: your colors, race numbers and sponsor logos. Thick air-release wrap material, plus trailer graphics and custom pit mats." },
+  { key: "hpg", name: "HP Graphics", short: "HP Graphics", place: "Florence, MS", phone: "601-845-4741", web: "https://www.hpgraphics.net",
+    fb: "https://www.facebook.com/hpgraphics",
+    sells: "Race wraps · helmet wraps · decals · banners · team shirts",
+    blurb: "Vinyl shop for race wraps, custom helmet wraps, decals, signs, banners and apparel. Message them for a quote. Ships, and runs a yearly wrap giveaway." },
+  { key: "dkn", name: "DIRT Kart Nation", short: "DIRT Kart Nation", place: "Viola, IL", phone: "309-582-4615",
+    fb: "https://www.facebook.com/DIRTKARTNAT", kind: "media",
+    sells: "Race broadcasts · photography · driver interviews",
+    blurb: "Dirt kart race broadcasts, photos and driver interviews (Saturdays With Sophia). Message them if you want your team or garage featured." },
+  { key: "phantom", name: "Phantom Racing Chassis", short: "Phantom", place: "China Grove, NC", web: "https://www.shopphantomchassis.com",
+    fb: "https://www.facebook.com/PRCNation89",
+    sells: "Oval kart chassis · chassis parts",
+    blurb: "One of the biggest oval kart chassis builders in the world. New Phantom chassis and replacement parts from their online shop, or through a Phantom dealer near you." }];
+const telOf = s => s.phone ? "+1" + s.phone.replace(/\D/g, "") : "";
 function nextRaceText() {
   const e = db.events.filter(x => x.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0]; if (!e) return "";
   const t = trackById(e.trackId); return (t ? t.name + " on " : "") + evDate(e.date);
@@ -1117,8 +1141,9 @@ function shopCard(s, items) {
   return `<div class="card" style="border-left:5px solid var(--clay);padding:12px 14px"><div class="title">🛒 ${esc(s.name)}</div>
     <div class="sub"><b>${esc(s.sells)}</b></div><div class="sub muted">${esc(s.blurb)}</div>${s.where ? `<div class="sub">📍 ${esc(s.where)}</div>` : ""}
     <div class="sub muted">${esc([s.place, s.owner, s.phone].filter(Boolean).join(" · "))}</div>
-    <div class="row" style="margin-top:8px">${items && items.length ? `<button class="btn sm" data-order="${s.key}">📲 Text my list to ${esc(s.short || s.name)}</button>` : ""}
-      <a class="btn sm ghost" href="tel:${telOf(s)}">📞 Call</a><a class="btn sm ghost" href="sms:${telOf(s)}">💬 Text</a>
+    <div class="row" style="margin-top:8px">${items && items.length && s.phone && s.kind !== "media" ? `<button class="btn sm" data-order="${s.key}">📲 Text my list to ${esc(s.short || s.name)}</button>` : ""}
+      ${s.phone ? `<a class="btn sm ghost" href="tel:${telOf(s)}">📞 Call</a><a class="btn sm ghost" href="sms:${telOf(s)}">💬 Text</a>` : ""}
+      ${s.web ? `<a class="btn sm ghost" href="${esc(s.web)}" target="_blank" rel="noopener">🌐 Website</a>` : ""}
       ${s.fb ? `<a class="btn sm ghost" href="${esc(s.fb)}" target="_blank" rel="noopener">Facebook</a>` : ""}</div></div>`;
 }
 function shopWire(root, items) {
@@ -1135,7 +1160,11 @@ function shopWire(root, items) {
     }); });
 }
 function shopsHTML(items) {
-  return `<h3>🛒 Parts &amp; shops</h3>${SHOPS.map(s => shopCard(s, items)).join("")}
+  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc"]], ["🛞 Parts, wheels & tires", ["waymaker", "vank", "gps"]],
+    ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn"]]];
+  const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
+  return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
+    return list.length ? `<div class="muted" style="font-weight:800;margin:12px 0 6px">${t}</div>${list.map(s => shopCard(s, items)).join("")}` : ""; }).join("")}${rest.map(s => shopCard(s, items)).join("")}
     <p class="hint">${items && items.length ? "<b>Text my list</b> sends everything on this list in one text. " : "Add parts to your list and you can text the whole list to a shop in one tap. "}Sell kart parts? Tell us in More → Send feedback and we'll add your shop.</p>`;
 }
 
@@ -1653,7 +1682,8 @@ function kartDetail(id) {
       <div style="padding:10px 0"><button class="btn sm ghost" id="kd-add">＋ Add item</button></div>
     </div>
     <p class="hint">These are starting points. Tap an item to set how often you do it, or follow what your engine or clutch builder says. Chain and clutch count <b>laps</b>: the laps you type on a setup, in "Ran tonight", or from a MyChron import.</p>
-    ${items.some(it => it.state === "due") ? `<div class="note">🛒 <b>Need parts for this?</b> ${SHOPS.map(s => `${esc(s.name)}: <a href="tel:${telOf(s)}">${esc(s.phone)}</a>`).join(" · ")}<br><span class="muted">Or add them to Karts → Parts and text the whole list.</span></div>` : ""}
+    ${items.some(it => it.state === "due") ? `<div class="note">🛒 <b>Need parts for this?</b> ${(() => { const mine = db.tracks.map(t => (dirFor(t) || {}).key).filter(Boolean), near = SHOPS.filter(s => s.phone && (s.tracks || []).some(k => mine.includes(k)));
+      return near.length ? near.map(s => `${esc(s.name)}: <a href="tel:${telOf(s)}">${esc(s.phone)}</a>`).join(" · ") + "<br>" : ""; })()}<span class="muted">Add them to Karts → Parts and text the whole list to a shop, or see Parts &amp; shops for ${SHOPS.length} places to buy.</span></div>` : ""}
     ${k.log.length ? `<h3>History</h3>${k.log.slice().reverse().slice(0, 15).map(l => `<div class="mrow"><span>${esc(l.item)}</span><span class="muted">${fmtDate(l.date)}</span></div>`).join("")}` : ""}`, root => {
     $("#kd-edit").onclick = () => kartForm(id);
     $("#kd-season").onclick = () => seasonSheet(id);
@@ -2801,6 +2831,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 59, when: "December 2026", items: [
+    ["🛒", "Parts & shops got bigger", "Added Phantom Racing Chassis, EC Carburetors, Big Block Clones, Cage Graphix, HP Graphics and DIRT Kart Nation, sorted by type (chassis, engines, parts, graphics, data). Shops now have a Website button too. Karts → Parts → Parts & shops.", ""]] },
   { v: 58, when: "December 2026", items: [
     ["🗺️", "More tracks", "Spring Water Kartway (Monticello, KY) and Skinny Pedal Speedway (Shelby, AL) are now in Tracks → Add a track.", ""],
     ["🛒", "More shops", "Loose Cannon Racing Engines (Predator and clone engines), Go Power Sports (parts, wheels, tires) and KartSpeed Solutions (MyChron data units and help). Find them in Karts → Parts → Parts & shops.", ""]] },
