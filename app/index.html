@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 55; // keep in step with VERSION in sw.js
+const APP_VER = 56; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1081,7 +1081,15 @@ const SHOPS = [
   { key: "bullet", name: "Bullet Racing Engines", short: "Bullet Racing", owner: "Cory Messick", place: "Homer, IL", phone: "765-230-0759",
     fb: "https://www.facebook.com/profile.php?id=61596545671711",
     sells: "Race engines · AirStrike cylinder heads & headers · Bullet Cuts tire cutting · kart graphics",
-    blurb: "Engine builder and machine shop (RJD Machining). Bullet Cuts trues and cuts tires like Burris 33s so they run round and consistent set to set, with decal colors to match your kart. Website: bullet-racing-engines.com." }];
+    blurb: "Engine builder and machine shop (RJD Machining). Bullet Cuts trues and cuts tires like Burris 33s so they run round and consistent set to set, with decal colors to match your kart. Website: bullet-racing-engines.com." },
+  { key: "protech", name: "ProTech Elite Racing Engines", short: "ProTech Elite", phone: "419-603-6887",
+    fb: "https://www.facebook.com/profile.php?id=61574413857269",
+    sells: "Built-to-order AKRA/NKA race engines · blueprinted carbs · race-ready heads",
+    blurb: "Builds race-ready engines to your class and track rules: Jr 1 clone, stock appearing (methanol), BP outlaw, small block open. Also .615 blueprint carbs and complete heads. They call you about the build before they start. Website: protecheliteracingengines.com." },
+  { key: "vank", name: "Van-K Wheels", short: "Van-K", place: "Sullivan, MO", phone: "844-396-8886",
+    fb: "https://www.facebook.com/profile.php?id=100057559415505",
+    sells: "Kart wheels · beadlock wheels · brake rotors",
+    blurb: "American-made kart wheels since 1977. Beadlock wheels ($145 MSRP, free shipping on beadlock kits) and steel brake rotors. Free Winner's Circle club with member discounts and monthly drawings. Shop at vankwheels.com." }];
 const telOf = s => "+1" + s.phone.replace(/\D/g, "");
 function nextRaceText() {
   const e = db.events.filter(x => x.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0]; if (!e) return "";
@@ -2773,6 +2781,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 56, when: "December 2026", items: [
+    ["🛒", "More shops", "ProTech Elite Racing Engines (built-to-order AKRA/NKA engines and carbs) and Van-K Wheels (wheels, beadlocks, brake rotors). Find them in Karts → Parts → Parts & shops.", ""]] },
   { v: 55, when: "December 2026", items: [
     ["🗺️", "More tracks", "Added Dawgwood Speedway (GA), County Line Speedway and K3 Karting (IL), Dirtona (AL) and the National Indoor Kart Championship (MS). Tap Tracks → Add a track to find them.", ""],
     ["🛒", "Bullet Racing Engines", "Engines, AirStrike heads and headers, and Bullet Cuts tire cutting. Find them in Karts → Parts → Parts & shops.", ""]] },
