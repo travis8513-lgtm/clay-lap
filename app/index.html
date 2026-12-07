@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 29; // keep in step with VERSION in sw.js
+const APP_VER = 30; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1914,7 +1914,16 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/GrowingRacers", schedule: [] },
   { key: "91st", name: "91 Short Track", place: "Hanceville, AL", lat: 34.061, lon: -86.768, locName: "Hanceville, AL", rules: "Track rules",
     notes: "Private backyard track, grassroots flat kart racing. 23451 AL Hwy 91, Hanceville, AL.",
-    nights: "Race dates and rules are posted on their Facebook page.", fb: "https://www.facebook.com/profile.php?id=61553657497206", schedule: [] }];
+    nights: "Race dates and rules are posted on their Facebook page.", fb: "https://www.facebook.com/profile.php?id=61553657497206", schedule: [] },
+  { key: "russindoors", name: "Russellville Indoors", place: "Russellville, KY", lat: 36.845, lon: -86.887, locName: "Russellville, KY", rules: "Track rules",
+    notes: "Indoor kart race put on by Goddard Race Promotions and Burris Racing. Warm-up for the Jackie Finnell Tribute Race. Classes (weight): Jr 1 Red 250, Jr 2 Green 275, Jr 3 Purple 295, Jr 3 Pro Purple 310, Ducar 350 and 375 (open tire), Clone 325, 350, 375 and 410, Stock Appearing 365 (open tire), SBO 14.5 390 (open tire), RWYB (open tire). $25 gate, kids 6 and under $10 if not racing, $5 transponder fee.",
+    nights: "Jan 29–30, 2027. Friday: Ducar 375 night race, gates 5 PM. Saturday: gates 10 AM, registration 10:15–12:30, drivers' meeting 12:45, practice 1 PM, then qualifying and features.",
+    fb: "https://www.facebook.com/GoddardRacePromotions",
+    schedule: [{ date: "2027-01-29", time: "5:00 PM", note: "Russellville Indoors: Friday night Ducar 375 race (gates 5 PM)" }, { date: "2027-01-30", time: "10:00 AM", note: "Russellville Indoors: Jackie Finnell Tribute warm-up (gates 10 AM, practice 1 PM)" }] },
+  { key: "triplet", name: "Triple T Raceway", place: "Saint Pauls, NC", lat: 34.807, lon: -78.971, locName: "Saint Pauls, NC", rules: "Track rules",
+    notes: "Dirt oval kart track at 11 Raceway Drive, Saint Pauls, NC. Runs the winter Frostbite Series with Florence Kartway and other tracks: open tire on all clone classes, Reaper on all Ducars.",
+    nights: "Frostbite Series (winter): race #1 is Dec 19, 2026. More dates, classes and parking on their Facebook page.",
+    fb: "https://www.facebook.com/tripletkartracing", schedule: [{ date: "2026-12-19", note: "Frostbite Series race #1 at Triple T Raceway" }] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
@@ -1936,7 +1945,7 @@ function dirWire(t) {
   const d = dirFor(t); if (!d) return;
   if ($("#td-rules")) $("#td-rules").onclick = () => { closeSheet(); go("rules"); };
   if ($("#td-sched")) $("#td-sched").onclick = () => { let n = 0;
-    d.schedule.filter(x => x.date >= today() && !db.events.some(e => e.trackId === t.id && e.date === x.date)).forEach(x => { db.events.push({ id: uid(), date: x.date, trackId: t.id, time: d.time || "", note: x.note || "" }); n++; });
+    d.schedule.filter(x => x.date >= today() && !db.events.some(e => e.trackId === t.id && e.date === x.date)).forEach(x => { db.events.push({ id: uid(), date: x.date, trackId: t.id, time: x.time || d.time || "", note: x.note || "" }); n++; });
     save(); toast(`Added ${n} race night${n === 1 ? "" : "s"} ✓`); trackDetail(t.id); };
 }
 
