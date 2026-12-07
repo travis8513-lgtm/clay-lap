@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 34; // keep in step with VERSION in sw.js
+const APP_VER = 37; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1951,7 +1951,16 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/profile.php?id=61586954367061", schedule: [] },
   { key: "sleepyhollow", name: "Sleepy Hollow Speedway", place: "Indian Mound, TN", lat: 36.501, lon: -87.694, locName: "Indian Mound, TN", rules: "Track rules",
     notes: "Dirt oval kart track at 537 Gillum Hollow Rd, Indian Mound, TN. Hosts the yearly Trick or Traction race in October.", nights: "Race dates are posted on their Facebook page.",
-    fb: "https://www.facebook.com/profile.php?id=61575321410720", schedule: [] }];
+    fb: "https://www.facebook.com/profile.php?id=61575321410720", schedule: [] },
+  { key: "triplefive", name: "Jamee's Triple Five Raceway", place: "Benton, KY", lat: 36.857, lon: -88.350, locName: "Benton, KY", size: "1/8 mile", rules: "Track rules",
+    notes: "High-banked, high-speed 1/8-mile dirt track with more than one racing line. Benton, KY.", nights: "Race dates are posted on their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=100074087922598", schedule: [] },
+  { key: "atoka", name: "Atoka Raceway Park", place: "Brighton, TN", lat: 35.481, lon: -89.725, locName: "Brighton, TN", size: "1/8 mile", rules: "Track rules",
+    notes: "High-banked, fast 1/8-mile dirt kart track. 1939 Sadler School Rd, Brighton, TN. Fuel: Fast Times station across Hwy 14.", nights: "Saturdays. Race dates and times are posted on their Facebook page.",
+    fb: "https://www.facebook.com/AtokaRaceway", schedule: [] },
+  { key: "spoonriver", name: "Spoon River Speedway", place: "Lewistown, IL", lat: 40.393, lon: -90.155, locName: "Lewistown, IL", rules: "Track rules",
+    notes: "Dirt kart track at 16736 N Speedway Road, Lewistown, IL.", nights: "Their 2027 pit-area rules are posted on their Facebook page. Race dates are posted there too.",
+    fb: "https://www.facebook.com/spoonriverspeedwaykarting", schedule: [] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
