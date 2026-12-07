@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 66; // keep in step with VERSION in sw.js
+const APP_VER = 67; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2193,8 +2193,8 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/profile.php?id=100036759767255", schedule: [] },
   { key: "221speedway", name: "221 Speedway", place: "Wrens, GA", lat: 33.208, lon: -82.392, locName: "Wrens, GA", rules: "Track rules",
     notes: "Dirt kart track in Wrens, GA (Jefferson County), reopened in 2026 under new owner Josh Antley. Classes from age 5 to adults. Part of the Georgia Tread Challenge Series (GTCS), a new 7-race treaded kart series in 2027. Race director: Tony Pennington. Series page: facebook.com/profile.php?id=61592618551444.",
-    nights: "GTCS Round 1, the New Year's Derby: Saturday January 16, 2027 (moved from Jan 9). Other race dates are on the track's and the series' Facebook pages.",
-    fb: "https://www.facebook.com/profile.php?id=61592618551444", schedule: [{ date: "2027-01-16", note: "GTCS Round 1: New Year's Derby" }] },
+    nights: "GTCS Round 1, the New Year's Derby: Saturday January 16, 2027 (moved from Jan 9). GTCS Round 7 (season finale), the Never Forget Classic: Saturday September 11, 2027. Other race dates are on the track's and the series' Facebook pages.",
+    fb: "https://www.facebook.com/profile.php?id=61592618551444", schedule: [{ date: "2027-01-16", note: "GTCS Round 1: New Year's Derby" }, { date: "2027-09-11", note: "GTCS Round 7 (finale): Never Forget Classic at 221 Speedway" }] },
   { key: "sidetrack", name: "Side Track Speedway", place: "Keysville, GA", lat: 33.234, lon: -82.232, locName: "Keysville, GA", rules: "Track rules",
     notes: "Dirt kart track at 1765 Side Track Rd, Keysville, GA 30816. Part of the Georgia Tread Challenge Series (GTCS), a new 7-race treaded kart series in 2027. Race director: Tony Pennington. Series page: facebook.com/profile.php?id=61592618551444.",
     nights: "GTCS Round 2, the Cupid Clash: Saturday February 13, 2027. Other race dates are on their Facebook page.",
@@ -2253,8 +2253,8 @@ const TRACK_DIR = [
       { date: "2027-04-24", note: "Florida Karting Series Race 4 (The Speedway Park)" }, { date: "2027-05-22", note: "Florida Karting Series Race 5 (Callahan Speedway)" }] },
   { key: "burbank", name: "Burbank Speedway", place: "Fort McCoy, FL", lat: 29.361, lon: -81.981, locName: "Fort McCoy, FL", rules: "Track rules",
     notes: "Dirt kart track at 9680 NE 100th Ave, Fort McCoy, FL (near Ocala). Open karts need a transponder pouch on the front steering column. Juice Box races at intermission. No animals allowed on the property. Bring bug spray! Phone (352) 427-2944. Big race: the Lil Shane Memorial for Open karts in October.",
-    nights: "Friday nights. Race dates are posted on their Facebook page.",
-    fb: "https://www.facebook.com/BurbankSpeedway", schedule: [] },
+    nights: "Friday nights. 2027: Mar 12 & 26 (Paul Zackery Memorial on the 26th), Apr 9 & 23, May 7 & 21, Jun 4 & 18, Jul 2, Aug 27, Sep 10 & 24, Oct 8 & 24 (Lil Shane Memorial), Nov 5 & 19.",
+    fb: "https://www.facebook.com/BurbankSpeedway", schedule: [{ date: "2027-03-12", note: "Burbank Speedway" }, { date: "2027-03-26", note: "Burbank Speedway · Paul Zackery Memorial" }, { date: "2027-04-09", note: "Burbank Speedway" }, { date: "2027-04-23", note: "Burbank Speedway" }, { date: "2027-05-07", note: "Burbank Speedway" }, { date: "2027-05-21", note: "Burbank Speedway" }, { date: "2027-06-04", note: "Burbank Speedway" }, { date: "2027-06-18", note: "Burbank Speedway" }, { date: "2027-07-02", note: "Burbank Speedway" }, { date: "2027-08-27", note: "Burbank Speedway" }, { date: "2027-09-10", note: "Burbank Speedway" }, { date: "2027-09-24", note: "Burbank Speedway" }, { date: "2027-10-08", note: "Burbank Speedway" }, { date: "2027-10-24", note: "Burbank Speedway · Lil Shane Memorial (posted as Oct 24, a Sunday; check their page)" }, { date: "2027-11-05", note: "Burbank Speedway" }, { date: "2027-11-19", note: "Burbank Speedway" }] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
@@ -2862,8 +2862,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 66, when: "December 2026", items: [
-    ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL. Tracks → Add a track.", ""]] },
+  { v: 67, when: "December 2026", items: [
+    ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL, with its 2027 dates. Tracks → Add a track.", ""]] },
   { v: 63, when: "December 2026", items: [
     ["🛒", "BMI Karts", "Big kart parts supplier in Versailles, OH. Order online, by phone or in person. Karts → Parts → Parts & shops.", ""],
     ["📺", "KartVision TV", "Live dirt kart races, interviews and the Karting Roundtable show. Find it under Data, photos & video in Parts & shops.", ""],
