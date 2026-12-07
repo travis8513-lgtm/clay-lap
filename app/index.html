@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 39; // keep in step with VERSION in sw.js
+const APP_VER = 40; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1965,7 +1965,10 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/spoonriverspeedwaykarting", schedule: [] },
   { key: "pandg", name: "P and G Speedway", place: "Cullman, AL", lat: 34.175, lon: -86.844, locName: "Cullman, AL", rules: "Track rules",
     notes: "Family-friendly flat kart dirt track at 1521 County Road 1579, Cullman, AL.", nights: "Race dates are posted on their Facebook page.",
-    fb: "https://www.facebook.com/profile.php?id=61580480713021", schedule: [] }];
+    fb: "https://www.facebook.com/profile.php?id=61580480713021", schedule: [] },
+  { key: "morrison", name: "Morrison Speedway", place: "Morrison, TN", lat: 35.603, lon: -85.920, locName: "Morrison, TN", rules: "Track rules",
+    notes: "2138 Smoot Rd, Morrison, TN. Home of the Nathan Chappell Top Gun Shootout (Goddard Race Promotions).", nights: "Big race: the 4th Annual Nathan Chappell Top Gun Shootout, Saturday April 24, 2027. Times and classes will be on the Top Gun Shootout Facebook page.",
+    fb: "https://www.facebook.com/ChappellTopGun", schedule: [{ date: "2027-04-24", note: "4th Annual Nathan Chappell Top Gun Shootout" }] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
