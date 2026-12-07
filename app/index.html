@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 53; // keep in step with VERSION in sw.js
+const APP_VER = 54; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2051,7 +2051,8 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/GrowingRacers", schedule: [] },
   { key: "91st", name: "91 Short Track", place: "Hanceville, AL", lat: 34.061, lon: -86.768, locName: "Hanceville, AL", rules: "Track rules",
     notes: "Private backyard track, grassroots flat kart racing. 23451 AL Hwy 91, Hanceville, AL.",
-    nights: "Race dates and rules are posted on their Facebook page.", fb: "https://www.facebook.com/profile.php?id=61553657497206", schedule: [] },
+    nights: "2nd Annual James & Gail May Memorial Race: Saturday December 12, 2026. Tru Stock Appearing money race, $250 to win ($100 2nd, $50 3rd, 6-kart minimum). Driver fee $35, gate $10. Gate times are posted the week of the race on their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=61553657497206", schedule: [{ date: "2026-12-12", note: "91 Short Track: James & Gail May Memorial (Tru Stock Appearing, $250 to win)" }] },
   { key: "russindoors", name: "Russellville Indoors", place: "Russellville, KY", lat: 36.845, lon: -86.887, locName: "Russellville, KY", rules: "Track rules",
     notes: "Indoor kart race put on by Goddard Race Promotions and Burris Racing. Warm-up for the Jackie Finnell Tribute Race. Classes (weight): Jr 1 Red 250, Jr 2 Green 275, Jr 3 Purple 295, Jr 3 Pro Purple 310, Ducar 350 and 375 (open tire), Clone 325, 350, 375 and 410, Stock Appearing 365 (open tire), SBO 14.5 390 (open tire), RWYB (open tire). $25 gate, kids 6 and under $10 if not racing, $5 transponder fee.",
     nights: "Jan 29–30, 2027. Friday: Ducar 375 night race, gates 5 PM. Saturday: gates 10 AM, registration 10:15–12:30, drivers' meeting 12:45, practice 1 PM, then qualifying and features.",
@@ -2141,6 +2142,18 @@ const TRACK_DIR = [
     notes: "Dirt kart track in Boaz, AL. NKA clone rules (section 40.4) for the plate and beginner classes. Classes they've run: Beginner, Beginner A, Beginner K, Super Stock, Box Stock, B.I.R. Bellas (ladies), Red Plate, Blue Plate, Clone, RWYB, Southern Unlimited. Big race: the Rusty Nance Memorial.",
     nights: "Race dates and events are posted in their Facebook group (b.i.r speedway).",
     fb: "https://www.facebook.com/groups/512969239598066", schedule: [] },
+  { key: "dawgwood", name: "Dawgwood Speedway", place: "Chatsworth, GA", lat: 34.766, lon: -84.770, locName: "Chatsworth, GA", rules: "AKRA",
+    notes: "\"North Georgia's Action Track.\" Dirt kart track at 5186 Highway 225 S, Chatsworth, GA. Burris track (33A tires), AKRA or NKA engine rules. Phone (678) 910-1989 (Mon–Fri, 4–9 PM). Classes include kid plate classes (Red, Green, Purple, Blue), Rookie and Jr Predator, Clone Lite/Medium/Heavy/Super Heavy, Pro Clone, Predator and Ducar.",
+    nights: "Saturdays, about twice a month from March to November. Big race: the Mike Burris Memorial Championship, Saturday November 6, 2027 ($10,033 to win Pro Heavy, $3,033 to win UAS). 2027 dates go up on their Facebook page.",
+    fb: "https://www.facebook.com/dawgwoodspeedway", schedule: [{ date: "2027-11-06", note: "Mike Burris Memorial Championship at Dawgwood ($10,033 to win Pro Heavy)" }] },
+  { key: "countyline", name: "County Line Speedway", place: "New Berlin, IL", lat: 39.725, lon: -89.911, locName: "New Berlin, IL", rules: "Track rules",
+    notes: "Dirt oval kart track at 7020 Old Route 54, New Berlin, IL (formerly \"The Raceway\"). Clones run NKA/AKRA rules: Rookie Red 265, JR1 Green 275, JR2 Purple 300, Clone 370, plus Predator (treaded and slick), Jr Predator, Wing classes and RWYB. Big race: the Tomlin 50 in October. Phone (217) 741-0669.",
+    nights: "April to October. The 2027 dates aren't posted yet. Watch their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=100063988934745", schedule: [] },
+  { key: "k3", name: "K3 Karting", place: "Kankakee, IL", lat: 41.120, lon: -87.861, locName: "Kankakee, IL", rules: "AKRA",
+    notes: "Kart track at 332W 4000S Rd, Kankakee, IL. Burris tire track (Predators on Reapers with no prep, Opens on Hoosier treads, RWYB open). Clones run AKRA or NKA rules, L0206 runs Briggs rules. Free grandstands, $15 pit passes, concession stand. Phone (815) 953-4112.",
+    nights: "Saturdays from May to October. The 21st Annual Kankakee Racers Swap Meet is at the end of February. 2027 dates go up on their Facebook page.",
+    fb: "https://www.facebook.com/K3Karting", schedule: [] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
