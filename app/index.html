@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 27; // keep in step with VERSION in sw.js
+const APP_VER = 28; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -184,7 +184,12 @@ const CLASS_GROUPS = [
   ["Champ karts (caged)", [["Red Plate Champ", 275, ".375″ (red)"], ["Green Plate Junior 1 Champ", 300, ".425″ (green)"], ["Purple Plate Junior 2 Champ", 325, ".500″ (purple)"],
     ["Blue Plate Junior 3 Champ", 350, ".550″ (blue)"], ["Senior Champ", 400], ["Amateur Champ (15-17)", 400]]],
   ["Stock Appearing, Super Stock & open", [["Stock Appearing", null], ["Builders Prepared / Limited Modified", null], ["Super Stock", null], ["SBO (Small Block Open)", null],
-    ["Briggs (Animal / Raptor / 206)", null], ["Outlaw / RWYB", null], ["Other", null]]]
+    ["Briggs (Animal / Raptor / 206)", null], ["Outlaw / RWYB", null], ["Other", null]]],
+  ["MARS series (Jonesboro & other MARS tracks)", [["MARS Juicebox", null], ["MARS Rookie Cage", 260, ".375″ (red)"], ["MARS JR1 Cage", 290, ".425″ (green)"], ["MARS JR1 Flat", 275, ".425″ (green)"],
+    ["MARS JR2 Cage", 320, ".550″ (blue)"], ["MARS JR Prostock (flat)", 320], ["MARS Junior Factory Stock", 300], ["MARS Factory Stock", 375],
+    ["MARS Prostock Medium (flat)", 350], ["MARS Prostock Heavy (flat)", 375], ["MARS Prostock Super Heavy (flat)", 400], ["MARS Prostock Cage Heavy", 375], ["MARS Prostock Cage Super Heavy", 400],
+    ["MARS Pro Modified", 375], ["MARS Stock Appearing Cage", 425], ["MARS DNQ Predator Box Stock", 375],
+    ["MARS LO206 Intermediate Wing", 300], ["MARS Intermediate Wing", null], ["MARS Winged Outlaw", 475], ["MARS Ultimate Outlaw (Yamaha 450)", 500]]]
 ];
 const CLASSES = CLASS_GROUPS.flatMap(g => g[1]);
 // old class names from earlier versions of the app → new names (old Pro weights move to the kart's own minimum)
@@ -1905,7 +1910,7 @@ const TRACK_DIR = [
   { key: "jkc", name: "Jonesboro Karting Complex", place: "Bono, AR", lat: 35.909, lon: -90.803, locName: "Bono, AR", size: "1/8 mile", rules: "Other", time: "7:00 PM",
     notes: "1/8-mile banked clay oval just north of I-555. Runs the MARS (Mid American Racing Syndicate) point series.",
     nights: "MARS point races on Friday nights: gates open 4:30 PM, drivers' meeting 6:45 PM, racing at 7 PM. Check their Facebook for changes.",
-    rulesUrl: "https://nebula.wsimg.com/41d4719278d658a2a0ab86fb0e7998cf?AccessKeyId=4AD94CB280F2FCF7F3F7&disposition=0&alloworigin=1", rulesLabel: "MARS rules (PDF)",
+    rulesUrl: "https://nebula.wsimg.com/41d4719278d658a2a0ab86fb0e7998cf?AccessKeyId=4AD94CB280F2FCF7F3F7&disposition=0&alloworigin=1", rulesLabel: "MARS rules (PDF)", rulesNote: "The 2026 MARS class rules and Jonesboro's own track rules are in the Rules tab, in plain words.",
     fb: "https://www.facebook.com/GrowingRacers", schedule: [] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
@@ -2446,7 +2451,78 @@ const RULE_CLASSES = [
     rules: [["Heads up", "AKRA says most tracks have swapped the Briggs classes for Clone classes. Check if yours still runs them"],
       ["Stock (Briggs 5 hp)", "Lite <b>330</b> · Medium <b>350</b> · Heavy <b>375</b> · Senior (35+) <b>375 lbs</b>"],
       ["Super Heavy / Animal Heavy", "Animal <b>400</b> / Raptor 375 (Super Heavy) · Animal Heavy <b>375 lbs</b>"],
-      ["Fuel", "Methanol only · AKRA exhaust"], ["Briggs 206", "Has its own engine rules. See the 206 section of the rulebook"]] }
+      ["Fuel", "Methanol only · AKRA exhaust"], ["Briggs 206", "Has its own engine rules. See the 206 section of the rulebook"]] },
+  { sec: "MARS series (Mid American Racing Syndicate)", secNote: "From the 2026 MARS rulebook, run at Jonesboro Karting Complex (Bono, AR) and other MARS tracks. Weights are after the race, driver in the seat. Each track picks which MARS classes it runs.",
+    mars: 1, name: "MARS: race-day & safety rules", sub: "Every MARS class", blurb: "The rules that apply to everybody at a MARS race, in plain words.",
+    match: /(?!)/,
+    rules: [["Ages", "Your age is the age you <b>turn by January 1st</b> that year"],
+      ["Driver gear", "Full-face helmet with a <b>visor kept down</b> on track · racing or track-approved jacket or suit · <b>long pants only</b> · closed-toe shoes · racing gloves · neck brace"],
+      ["Cage karts", "Roll cage, <b>5-point belts</b> and arm restraints required"],
+      ["Starts", "Off turn 4 at the <b>cone</b>. Pass before the cone = sent back at least 2 spots. Leader sets the pace, no bumping on the start"],
+      ["Yellow & red", "No racing back to the yellow; get single file fast. Red flag: go to the bottom of the track and <b>stop</b>"],
+      ["Pits & crew", "Leave the track for the pits during a race and you're done for that race · crew on the track unauthorized = black flag · no driving in the pits, start engines in the grid · you answer for your crew"],
+      ["Chain & air filter", "Adults get <b>one</b> courtesy chain replacement per race (second = DQ); kids at least one · lose your air filter and cause a caution = rear of the field"],
+      ["After the race", "<b>Top 3 go straight to the scales</b>, engine off. Skip the scales = DQ. Only the driver and one person in tech"],
+      ["Pre-tech", "Every kart must pass pre-tech before hot laps or heats. No pre-race sticker after the heat = start at the rear"],
+      ["Numbers", "On <b>3 sides</b>, 6″ minimum, sharp contrast (black on white or white on black)"],
+      ["Transponder", "Mounted on the <b>left rear seat strut</b> · Raceceiver required on track"],
+      ["Lead", "<b>Painted white</b> with your kart number on it · 5/16″ bolt minimum, double-nutted or safety wired · over 7 lbs needs <b>two</b> 5/16″ bolts · no weight on nerf bars or bumpers (inside the nose is OK) · lose lead on track = DQ · no weight in the suit or pockets"],
+      ["Safety tech", "All steering parts safety wired or cotter pinned (spindles, tie rod bolts, the 3 steering wheel bolts, steering shaft nut) · master cylinder and caliper bolts wired · <b>wolf plate</b> over the rotor · snap rings on axle ends · muffler not past the rear bumper · no open header (trumpet tip, washer or muffler) · no mirrors"],
+      ["Restrictor plates", "Unaltered, no homemade plates · in place for all practice and races · must show it within 10 minutes if asked"],
+      ["Tires", "<b>Open tire rule</b> (grooved tires OK) in most classes; wing and outlaw classes have their own"],
+      ["Flat karts", "Bottom rear bar no more than <b>5″</b> off the ground"],
+      ["Protests", "In writing to the head tech within <b>5 minutes</b> of the race · <b>$350</b> · protester must be on the lead lap and tears down first · loser of the protest loses the fee"],
+      ["Points", "By finishing order, posted on MyRacePass"]] },
+  { mars: 1, name: "MARS kids: Juicebox, Rookie, JR1, JR2", sub: "Clone or Predator 212 with a plate · cage or flat", blurb: "MARS kid classes run a restrictor plate (ARC or Speedkart, anodizing and gaskets intact, behind the carb before the insulator).",
+    match: /^MARS (Juicebox|Rookie|JR1|JR2)/,
+    rules: [["Juicebox", "Under 5 · Radio Flyer Ultimate red or pink kart · stock, stock tires, stock 24-volt battery"],
+      ["Rookie Cage", "Ages 5–8 · <b>260 lbs</b> · <b>.375″ red plate</b> · or Option 2: AKRA motor + weenie pipe at <b>245 lbs</b>"],
+      ["JR1 Cage", "Ages 8–11 · <b>290 lbs</b> · <b>.425″ green plate</b> · or Option 2: AKRA motor + weenie pipe at <b>275 lbs</b>"],
+      ["JR1 Flat", "Ages 8–11 · <b>275 lbs</b> · <b>.425″ green plate</b> · flat kart body"],
+      ["JR2 Cage", "Ages 11–14 · <b>320 lbs</b> · <b>.550″ blue plate</b> · or Option 2: AKRA motor + weenie pipe at <b>305 lbs</b>"],
+      ["Rookies", "Can't run two classes. Move up and you can't go back down. The track can ask a Rookie to move up to JR1"],
+      ["Exhaust", "Any weenie pipe, tubing <b>5.5″–6.5″</b> long, .750″ OD max · <b>RLV Mini 91</b> muffler, unaltered"],
+      ["Engine", "Same stock engine specs as Prostock (see MARS Prostock below): 26 cc min chamber, stock cam, 10.8 lb springs, .615″ carb"]] },
+  { mars: 1, name: "MARS Prostock & Factory Stock", sub: "Clone or Predator 212 · gas · flat or cage", blurb: "The main MARS clone classes. Option 1 is the MARS stock engine below; Option 2 is a 2025 AKRA or NKA legal 196 clone, 15 lbs lighter.",
+    match: /^MARS (Prostock|JR Prostock|Factory|Junior Factory)/,
+    rules: [["JR Prostock (flat)", "15 & under · <b>320 lbs</b> (Option 2: 305)"], ["Prostock Medium (flat)", "<b>350 lbs</b> (Option 2: 335)"],
+      ["Prostock Heavy (flat)", "<b>375 lbs</b> (Option 2: 360)"], ["Prostock Super Heavy (flat)", "<b>400 lbs</b> (Option 2: 385)"],
+      ["Prostock Cage Heavy", "Senior cage karts · <b>375 lbs</b> (Option 2: 360)"], ["Prostock Cage Super Heavy", "Senior cage karts · <b>400 lbs</b> (Option 2: 385)"],
+      ["Factory Stock", "Adults <b>375 lbs</b> · Juniors (15 & under) <b>300 lbs</b> · flat karts only · stock ignition, stock retainers, <b>choke required</b>, stock rod (3.308″ max), flywheel 3 lb min · or a stock Ghost engine (adult 360, junior 285)"],
+      ["Engine", "Clone or Predator 212, <b>no Animal</b> · 212 cc max · chamber <b>26 cc min</b> (Factory Stock 28 cc) · stock head, no porting (pulse fitting OK) · stock crank, 2.165″ stroke · SFI flywheel · stock piston, 2.762″ max bore, all rings"],
+      ["Cam & valve train", "Stock cam core · intake lift <b>.225″</b> at pushrod / .236″ at valve · exhaust <b>.232″</b> / .243″ (zero lash) · stock rockers, valves and lifters · steel pushrods"],
+      ["Valve springs", "<b>10.8 lbs @ .850″</b> and 18 lbs @ .650″ · wire .071″ max · installed height <b>.815″</b> min (shims OK) · no other springs in the engine"],
+      ["Carb", "Stock appearing · <b>.615″ venturi</b>, .751″ exit (no-go, must be round) · choke can come off (not in Factory Stock) · drawing air past the carb = DQ"],
+      ["Everything else", "Pump gas (track sets the baseline) · stock insulator, port match OK · pull start only · exhaust, clutch, ignition and valve cover not teched"]] },
+  { mars: 1, name: "MARS Pro Modified & Stock Appearing Cage", sub: "Built clone · M1 methanol", blurb: "The MARS methanol classes.",
+    match: /^MARS (Pro Mod|Stock Appearing)/,
+    rules: [["Pro Modified", "<b>375 lbs</b> · flat body · clone or Predator 212, no Animal · chamber <b>24 cc min</b> · stock head, no porting · cam <b>.342″ max</b> at the valve · any single valve springs · stock-size valves (no titanium) · small black carb, no epoxy · <b>M1 methanol only</b>, no top lube"],
+      ["Stock Appearing Cage", "<b>425 lbs</b> · senior champ kart, non-sprung · manufactured groove tires only · small block, 390 or PZ carb · M1 methanol · no MoFlow billet head · block vents OK · must look stock from 6 ft away · or a Promod motor at <b>400 lbs</b> (teched to Promod rules)"]] },
+  { mars: 1, name: "MARS DNQ Predator Box Stock", sub: "Stock Predator 212 · 15 & up", blurb: "Out of the box Predator 212 (Hemi), compared to a known stock engine at tech.",
+    match: /^MARS DNQ/,
+    rules: [["Weight", "<b>375 lbs</b> · ages 15 & up"],
+      ["Carb jets", "SP carb: idle <b>.014″</b> (.015 no-go), main <b>.030″</b> (.031 no-go) · Huayi carb: idle .017″, main .028″"],
+      ["Cam lift", "Intake <b>.223″</b> ±.005 · exhaust <b>.228″</b> ±.005"],
+      ["Block & head", "Hemi head depth .420″+ · stroke 2.164″ (+.005) · bore 2.755″ (+.008) · single-probe spark plug, no flat racing plugs"],
+      ["Exhaust", "Stock, the 3 holes on the port side and the screen holes unaltered"],
+      ["Air filter", "Installed per factory, foam pre-filter in, wing nut tight (loose or missing = DQ)"],
+      ["Governor", "<b>5,500 RPM max</b> with tires on · governor may be removed · must fully surge by 5,500"],
+      ["Allowed", "Vent hose off at the tank · silicone instead of valve cover gaskets · throttle stop screw out · pull cord taped · factory fuel tank"],
+      ["Fuel & claim", "<b>87 pump gas</b> only · $150 claim; win 3 times and the track claims your motor"]] },
+  { mars: 1, name: "MARS wing & outlaw karts", sub: "LO206, Intermediate, Winged Outlaw, Ultimate Outlaw", blurb: "Winged karts. Fire suit, arm restraints and treaded tires (D50 right rear) in most of these.",
+    match: /^MARS (LO206|Intermediate|Winged|Ultimate)/,
+    rules: [["LO206 Intermediate Wing", "Ages 9–15 · <b>300 lbs</b> · Briggs Outlaw rules · black slide .285 · green coil (6,100 RPM) · open air filter and clutch · no tire prep · $795 claim"],
+      ["Intermediate Wing", "Ages 10–17 · 250F <b>415</b> · 250 two-stroke <b>435</b> · 125–145cc <b>400</b> · restricted Yamaha 450 <b>450 lbs</b> · Hoosier treaded, D50 RR must punch 50 · no chemicals"],
+      ["Winged Outlaw", "16 & up · <b>475 lbs</b> · up to 550cc two-stroke or four-stroke · SFI fire suit · 4-point harness min · treaded tires, D50 RR · no chemicals on tires"],
+      ["Ultimate Outlaw (Yamaha 450)", "14 & up · <b>500 lbs</b> · stock fuel-injected Yamaha 450 (2010–2026), factory tune · muffler and chain guard required · open tire, D50 RR"],
+      ["Wing sizes", "Right side panel 48″ long × 20″ tall max · left 48″ × 28″ · center 41″ wide · no front wings · sail panel 6″ past the cage max"]] },
+  { mars: 1, name: "Jonesboro Karting Complex track rules", sub: "On top of the MARS rules", blurb: "Jonesboro's own rules, from the 2026 MARS rulebook.",
+    match: /(?!)/,
+    rules: [["Switching drivers", "Tell the promoter if you switch a registered driver"],
+      ["Fixing a kart", "Concrete pad to work on during the race, <b>3 laps</b>. Change a chain or tires and you start at the back"],
+      ["Juniors", "Race a junior in an adult class and they can't go back to junior classes. Move up a junior class and you can't move back down"],
+      ["Which classes", "JKC doesn't run every MARS class; if enough show up for one, they'll run it that night"],
+      ["Race nights", "Friday · gates 4:30 PM · drivers' meeting 6:45 · racing 7 PM (check their Facebook)"]] }
 ];
 const FLAGS = [["#2f9e44", "Green", "Track is clear. Go racing."],
   ["#f2c200", "Yellow", "Caution. Waving in a corner = trouble there, no passing in that corner. Shown at the starter's stand = full-course yellow: slow down, no passing until green."],
@@ -2456,7 +2532,7 @@ const FLAGS = [["#2f9e44", "Green", "Track is clear. Go racing."],
   ["#1c7ed6", "Blue", "Faster karts are about to lap you. Let them by safely. Blocking can get you black-flagged."],
   ["#111", "Black", "Rolled and pointed at you: a warning for driving. Waved: you're disqualified, leave the track now."],
   ["radial-gradient(circle,#e8590c 30%,#111 32%)", "Meatball (black with a circle)", "Mechanical or tech problem (like losing your neck brace). Pull in to the pits."]];
-function classGroup(cls) { return cls ? RULE_CLASSES.findIndex(g => g.match.test(cls)) : -1; }
+function classGroup(cls) { if (!cls) return -1; const m = RULE_CLASSES.findIndex(g => g.mars && g.match.test(cls)); return m >= 0 ? m : RULE_CLASSES.findIndex(g => !g.mars && g.match.test(cls)); }
 function renderRules() {
   $("#hdr-sub").textContent = "Rules";
   const m = $("#main");
@@ -2472,7 +2548,7 @@ function renderRules() {
   <details class="rule"><summary><span>📖 Words you'll hear in the pits<small>Stagger, cross, bite, push, cushion…</small></span></summary><div class="body">
     ${GLOSSARY.map(([w, d]) => `<p style="margin:8px 0"><b>${esc(w)}:</b> ${esc(d)}</p>`).join("")}</div></details>
   <h3>Find your class</h3>
-  ${RULE_CLASSES.map((g, i) => `<details class="rule" id="c${i}"><summary><span>${esc(g.name)}<small>${esc(g.sub)}</small></span></summary><div class="body">
+  ${RULE_CLASSES.map((g, i) => (g.sec ? `<h3 style="margin-top:18px">${esc(g.sec)}</h3>${g.secNote ? `<p class="hint" style="margin:-4px 0 8px">${esc(g.secNote)}</p>` : ""}` : "") + `<details class="rule" id="c${i}"><summary><span>${esc(g.name)}<small>${esc(g.sub)}</small></span></summary><div class="body">
     <p style="margin:0 0 6px">${esc(g.blurb)}</p>${rt(g.rules)}</div></details>`).join("")}
   <h3>For every class</h3>
   <details class="rule"><summary><span>🪖 Driver safety gear<small>Checked at pre-tech</small></span></summary><div class="body"><ul class="tight">
