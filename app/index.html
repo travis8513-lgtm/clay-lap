@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 59; // keep in step with VERSION in sw.js
+const APP_VER = 60; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1094,10 +1094,10 @@ const SHOPS = [
     fb: "https://www.facebook.com/profile.php?id=61568504921641",
     sells: "Predator and clone race engines",
     blurb: "Mississippi engine builder and kart racing family. Builds Predator and clone engines that win in kid and adult classes around the Gulf Coast. Website: loosecannonracingengines.com." },
-  { key: "gps", name: "Go Power Sports", short: "Go Power Sports", place: "Boyd, TX", phone: "866-846-5278",
+  { key: "gps", name: "Go Power Sports", short: "Go Power Sports", place: "Boyd, TX", phone: "866-846-5278", web: "https://www.gopowersports.com",
     fb: "https://www.facebook.com/GoPowerSports",
-    sells: "Engine parts · wheels & tires · clutches, chains & sprockets · kart and minibike parts",
-    blurb: "Big online minibike and go-kart performance store that ships nationwide. Good for Predator and clone hop-up parts, Tillotson engines, wheels, tires and drive parts. Watch for their sales. Website: gopowersports.com." },
+    sells: "Karting parts · engine parts · clutches, chains & sprockets · wheels & tires · bearings, axles & hardware",
+    blurb: "Big online go-kart and minibike parts store that ships nationwide. Karting parts and accessories, Predator and clone engines and hop-up parts, Tillotson engines, clutches, chains, sprockets, wheels, tires and hardware. Call or order online, and watch for their sales." },
   { key: "kartspeed", name: "KartSpeed Solutions", short: "KartSpeed", place: "Belville, NC", phone: "910-262-1786",
     fb: "https://www.facebook.com/kartspeedsolutions",
     sells: "MyChron & AiM data units · IR beacons for indoor tracks · data help",
