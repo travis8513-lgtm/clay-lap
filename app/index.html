@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 46; // keep in step with VERSION in sw.js
+const APP_VER = 47; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2039,7 +2039,23 @@ const TRACK_DIR = [
   { key: "tripled", name: "Triple D Speedway", place: "Russellville, KY", lat: 36.845, lon: -86.887, locName: "Russellville, KY", rules: "Track rules",
     notes: "Dirt kart track at 2394 Newtown Rd, Russellville, KY. Entry is usually $20 a class. Classes: Juice Box, Jr 1 Red, Jr 2 Green, Jr 3 Purple, Jr 4 Blue, Pro Purple, Clone Light, Medium, Heavy, Super Heavy, DUCAR Heavy, Super Stock, SBO 14.5, Outlaw.",
     nights: "Race dates and payouts are posted on their Facebook page.",
-    fb: "https://www.facebook.com/profile.php?id=100036759767255", schedule: [] }];
+    fb: "https://www.facebook.com/profile.php?id=100036759767255", schedule: [] },
+  { key: "221speedway", name: "221 Speedway", place: "Wrens, GA", lat: 33.208, lon: -82.392, locName: "Wrens, GA", rules: "Track rules",
+    notes: "Dirt kart track in Wrens, GA (Jefferson County), reopened in 2026 under new owner Josh Antley. Classes from age 5 to adults. Part of the Georgia Tread Challenge Series (GTCS), a new 7-race treaded kart series in 2027. Race director: Tony Pennington. Series page: facebook.com/profile.php?id=61592618551444.",
+    nights: "GTCS Round 1, the New Year's Derby: Saturday January 16, 2027 (moved from Jan 9). Other race dates are on the track's and the series' Facebook pages.",
+    fb: "https://www.facebook.com/profile.php?id=61592618551444", schedule: [{ date: "2027-01-16", note: "GTCS Round 1: New Year's Derby" }] },
+  { key: "sidetrack", name: "Side Track Speedway", place: "Keysville, GA", lat: 33.234, lon: -82.232, locName: "Keysville, GA", rules: "Track rules",
+    notes: "Dirt kart track at 1765 Side Track Rd, Keysville, GA 30816. Part of the Georgia Tread Challenge Series (GTCS), a new 7-race treaded kart series in 2027. Race director: Tony Pennington. Series page: facebook.com/profile.php?id=61592618551444.",
+    nights: "GTCS Round 2, the Cupid Clash: Saturday February 13, 2027. Other race dates are on their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=100087524291754", schedule: [{ date: "2027-02-13", note: "GTCS Round 2: Cupid Clash" }] },
+  { key: "monticelloga", name: "Monticello Kart Racing", place: "Monticello, GA", lat: 33.305, lon: -83.683, locName: "Monticello, GA", rules: "Track rules",
+    notes: "Non-profit dirt kart track at 500 Ted Sauls Rd, Monticello, GA, about 30 miles from Macon. Listed as $10 gate, $15 a class. Part of the Georgia Tread Challenge Series (GTCS), a new 7-race treaded kart series in 2027. Race director: Tony Pennington. Series page: facebook.com/profile.php?id=61592618551444.",
+    nights: "Fridays. GTCS Round 3, the Shamrock Showdown: Saturday March 6, 2027. Check their Facebook for dates.",
+    schedule: [{ date: "2027-03-06", note: "GTCS Round 3: Shamrock Showdown" }] },
+  { key: "bir", name: "B.I.R. Speedway", place: "Boaz, AL", lat: 34.201, lon: -86.166, locName: "Boaz, AL", rules: "Track rules",
+    notes: "Dirt kart track in Boaz, AL. NKA clone rules (section 40.4) for the plate and beginner classes. Classes they've run: Beginner, Beginner A, Beginner K, Super Stock, Box Stock, B.I.R. Bellas (ladies), Red Plate, Blue Plate, Clone, RWYB, Southern Unlimited. Big race: the Rusty Nance Memorial.",
+    nights: "Race dates and events are posted in their Facebook group (b.i.r speedway).",
+    fb: "https://www.facebook.com/groups/512969239598066", schedule: [] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
