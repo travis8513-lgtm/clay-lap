@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 45; // keep in step with VERSION in sw.js
+const APP_VER = 46; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2035,7 +2035,11 @@ const TRACK_DIR = [
   { key: "buffalocreek", name: "Buffalo Creek Raceway", place: "Pioneer, TN", lat: 36.418, lon: -84.314, locName: "Pioneer, TN", size: "1/8 mile", rules: "AKRA",
     notes: "1/8-mile dirt oval at 2961 Jeffers Rd, Pioneer, TN. Turn 4 has added banking. AKRA engine rules. Tires: Burris SS33A slick; treaded classes Hoosier D20/D30 or Burris M33 (no prep, sipping or grooving; dirty tire rule, no washing after practice). Classes (2026): Clone Rookie Red 230, JR1 Green 265, JR2 Purple 290, JR3 Blue 320, Light 325, Medium 350, Heavy 375, Super Heavy 410 (200 lb driver) · Hoosier 350, 400, 425 · Predator 360 (5000 RPM), JR Predator 300, Rookie Predator 260 · Pro Predator (SS33A, 5500 RPM, $200 claim) · JR unrestricted tread 325 · Champ: Beginner 275, JR2 Sportsman 300, Junior 350, Senior Clone 425.",
     nights: "Mostly Friday nights (some Saturdays), about twice a month from March to November. 2027 dates will be on their Facebook page.",
-    fb: "https://www.facebook.com/profile.php?id=61555141525297", schedule: [] }];
+    fb: "https://www.facebook.com/profile.php?id=61555141525297", schedule: [] },
+  { key: "tripled", name: "Triple D Speedway", place: "Russellville, KY", lat: 36.845, lon: -86.887, locName: "Russellville, KY", rules: "Track rules",
+    notes: "Dirt kart track at 2394 Newtown Rd, Russellville, KY. Entry is usually $20 a class. Classes: Juice Box, Jr 1 Red, Jr 2 Green, Jr 3 Purple, Jr 4 Blue, Pro Purple, Clone Light, Medium, Heavy, Super Heavy, DUCAR Heavy, Super Stock, SBO 14.5, Outlaw.",
+    nights: "Race dates and payouts are posted on their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=100036759767255", schedule: [] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
