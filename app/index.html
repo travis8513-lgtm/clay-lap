@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 30; // keep in step with VERSION in sw.js
+const APP_VER = 31; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1923,7 +1923,15 @@ const TRACK_DIR = [
   { key: "triplet", name: "Triple T Raceway", place: "Saint Pauls, NC", lat: 34.807, lon: -78.971, locName: "Saint Pauls, NC", rules: "Track rules",
     notes: "Dirt oval kart track at 11 Raceway Drive, Saint Pauls, NC. Runs the winter Frostbite Series with Florence Kartway and other tracks: open tire on all clone classes, Reaper on all Ducars.",
     nights: "Frostbite Series (winter): race #1 is Dec 19, 2026. More dates, classes and parking on their Facebook page.",
-    fb: "https://www.facebook.com/tripletkartracing", schedule: [{ date: "2026-12-19", note: "Frostbite Series race #1 at Triple T Raceway" }] }];
+    fb: "https://www.facebook.com/tripletkartracing", schedule: [{ date: "2026-12-19", note: "Frostbite Series race #1 at Triple T Raceway" }] },
+  { key: "burg", name: "Burg Raceway", place: "Greensburg, KY", lat: 37.261, lon: -85.499, locName: "Greensburg, KY", rules: "Track rules",
+    notes: "Kart track at 456 Thompson Rd, Greensburg, KY.", nights: "The 2027 season dates aren't posted yet. Watch their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=61565341769074", schedule: [] },
+  { key: "liberty", name: "Liberty Indoors", place: "Liberty, KY", lat: 37.318, lon: -84.939, locName: "Liberty, KY", size: "Indoor", rules: "Track rules",
+    notes: "Indoor dirt kart track at 678 S. Wilson Wilkinson Blvd, Liberty, KY. Burris 33A tires in most classes.",
+    nights: "2026–27 indoor dates: Jan 1 & 2, Jan 16 and Feb 13, 2027.", rulesNote: "Liberty Indoors' 2026 class rules are in the Rules tab, in plain words.",
+    fb: "https://www.facebook.com/LibertyIndoors",
+    schedule: [{ date: "2027-01-01", note: "Liberty Indoors" }, { date: "2027-01-02", note: "Liberty Indoors" }, { date: "2027-01-16", note: "Liberty Indoors" }, { date: "2027-02-13", note: "Liberty Indoors" }] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
@@ -2534,7 +2542,19 @@ const RULE_CLASSES = [
       ["Fixing a kart", "Concrete pad to work on during the race, <b>3 laps</b>. Change a chain or tires and you start at the back"],
       ["Juniors", "Race a junior in an adult class and they can't go back to junior classes. Move up a junior class and you can't move back down"],
       ["Which classes", "JKC doesn't run every MARS class; if enough show up for one, they'll run it that night"],
-      ["Race nights", "Friday · gates 4:30 PM · drivers' meeting 6:45 · racing 7 PM (check their Facebook)"]] }
+      ["Race nights", "Friday · gates 4:30 PM · drivers' meeting 6:45 · racing 7 PM (check their Facebook)"]] },
+  { sec: "Indoor & winter tracks", secNote: "Rules posted by each track. Check their page before you go; tracks change rules between seasons.",
+    name: "Liberty Indoors (Liberty, KY) 2026 rules", sub: "Indoor dirt · clone, Predator, flathead", blurb: "Liberty Indoors' 2026 rules, in plain words. Burris 33A tires in most classes.",
+    match: /(?!)/,
+    rules: [["Clone classes", "AKRA rules · Burris 33A tires · adult and junior classes"],
+      ["Junior plates", "Red: ages 6–8, <b>265 lbs</b> · Green: 9–11, <b>275</b> · Purple: 10–13, <b>285</b> · Blue: 12–15, <b>310</b> · Non-restricted: 12–15, <b>325</b>, no plate · Junior Champ: 6–12, <b>315</b>, purple plate"],
+      ["Stock Flathead", "WKA Stock Flathead engine rules · Burris 33A"],
+      ["Box Stock / Predator", "196 or 212 · ages 13 & up · <b>365 lbs</b> · stock unaltered air box · drum or shoe clutch · straight pipe only, 12–14″ long, 7/8″ ID · 87 pump gas · Burris 33A · <b>$250 claim</b> and swap (claimer must finish and cross the scales, starts from the last finisher forward, 1 claim a night; refuse and you're out of the class for the season)"],
+      ["Pure Stock", "Predator 212 out of the box (Hemi OK) · <b>350 lbs</b> · stock gas tank, no extra tubing · only changes: throttle bracket, vented gas cap, spark plug · shoe clutch only · <b>5,500 RPM</b> limit · 87 gas, no additives · Burris 33A · a hose off after the race = DQ (clamp or zip tie it) · $150 claim and swap · a $10 budget class"],
+      ["Junior Predator", "Ages 6–12 · <b>250 lbs</b> · Pure Stock rules · red plate · Non-restricted: ages 12–16, <b>300 lbs</b>"],
+      ["Stock Appearing", "Ages 16 & up · <b>350 lbs</b> · 196 or 212 clone-style block (clone, Predator or Tillotson, factory tank ears), no Animal or flathead · must look stock outside: no visible welding, epoxy or bracing, no billet head, side cover or valve cover · open cc · stock-body 6.5 carb (no 390), stock black spacer · <b>billet flywheel required</b> · open header with a safety flange, not past the bumper · open clutch · gas or alcohol · open tire · catch can, 1 valve-cover vent (3/8″ max) · electric or pull start · no claim"],
+      ["Small Block Open", "14.5 cubic inches or less · <b>350 lbs</b> · open tire · wedge bodies OK"],
+      ["RWYB", "No metal bodies, no sharp corners · open tire, slicks only"]] }
 ];
 const FLAGS = [["#2f9e44", "Green", "Track is clear. Go racing."],
   ["#f2c200", "Yellow", "Caution. Waving in a corner = trouble there, no passing in that corner. Shown at the starter's stand = full-course yellow: slow down, no passing until green."],
