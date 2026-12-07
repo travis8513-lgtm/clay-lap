@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 67; // keep in step with VERSION in sw.js
+const APP_VER = 68; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2255,6 +2255,10 @@ const TRACK_DIR = [
     notes: "Dirt kart track at 9680 NE 100th Ave, Fort McCoy, FL (near Ocala). Open karts need a transponder pouch on the front steering column. Juice Box races at intermission. No animals allowed on the property. Bring bug spray! Phone (352) 427-2944. Big race: the Lil Shane Memorial for Open karts in October.",
     nights: "Friday nights. 2027: Mar 12 & 26 (Paul Zackery Memorial on the 26th), Apr 9 & 23, May 7 & 21, Jun 4 & 18, Jul 2, Aug 27, Sep 10 & 24, Oct 8 & 24 (Lil Shane Memorial), Nov 5 & 19.",
     fb: "https://www.facebook.com/BurbankSpeedway", schedule: [{ date: "2027-03-12", note: "Burbank Speedway" }, { date: "2027-03-26", note: "Burbank Speedway · Paul Zackery Memorial" }, { date: "2027-04-09", note: "Burbank Speedway" }, { date: "2027-04-23", note: "Burbank Speedway" }, { date: "2027-05-07", note: "Burbank Speedway" }, { date: "2027-05-21", note: "Burbank Speedway" }, { date: "2027-06-04", note: "Burbank Speedway" }, { date: "2027-06-18", note: "Burbank Speedway" }, { date: "2027-07-02", note: "Burbank Speedway" }, { date: "2027-08-27", note: "Burbank Speedway" }, { date: "2027-09-10", note: "Burbank Speedway" }, { date: "2027-09-24", note: "Burbank Speedway" }, { date: "2027-10-08", note: "Burbank Speedway" }, { date: "2027-10-24", note: "Burbank Speedway · Lil Shane Memorial (posted as Oct 24, a Sunday; check their page)" }, { date: "2027-11-05", note: "Burbank Speedway" }, { date: "2027-11-19", note: "Burbank Speedway" }] },
+  { key: "paradise", name: "Paradise Raceway", place: "Sellers, SC", lat: 34.284, lon: -79.474, locName: "Sellers, SC", rules: "Track rules",
+    notes: "Dirt kart track at 1518 Paradise Dr, Sellers, SC (between Sellers and Latta). Hosts WKA Dirt Series races and its own Triple Crown. Big race: the Wayne Poole Memorial ($10,092 to win in 2026, pays top 10, livestreamed on RevX TV) during the two-day Thanksgiving in Paradise.",
+    nights: "The 2027 schedule isn't posted yet. Thanksgiving in Paradise (Wayne Poole Memorial) is Thanksgiving weekend each year. Watch their Facebook page.",
+    fb: "https://www.facebook.com/paradiseraceway", schedule: [] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
@@ -2862,8 +2866,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 67, when: "December 2026", items: [
-    ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL, with its 2027 dates. Tracks → Add a track.", ""]] },
+  { v: 68, when: "December 2026", items: [
+    ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL, with its 2027 dates, and Paradise Raceway in Sellers, SC. Tracks → Add a track.", ""]] },
   { v: 63, when: "December 2026", items: [
     ["🛒", "BMI Karts", "Big kart parts supplier in Versailles, OH. Order online, by phone or in person. Karts → Parts → Parts & shops.", ""],
     ["📺", "KartVision TV", "Live dirt kart races, interviews and the Karting Roundtable show. Find it under Data, photos & video in Parts & shops.", ""],
