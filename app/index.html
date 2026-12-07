@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 25; // keep in step with VERSION in sw.js
+const APP_VER = 26; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1901,7 +1901,7 @@ const FIRST_NIGHT = ["<b>Before you go:</b> check the helmet sticker (Rules → 
 // schedule: [{ date: "YYYY-MM-DD", note }]  ·  time: "6:00 PM"  ·  nights: plain-words schedule
 const TRACK_DIR = [
   { key: "camden", name: "Camden Kart Racing", place: "Camden, TN", lat: 36.059, lon: -88.097, locName: "Camden, TN", rules: "Track rules", schedule: [] },
-  { key: "41a", name: "41A Speedway", place: "", rules: "Track rules", rulesNote: "41A Speedway's local class rules are in the Rules tab, marked with the track's name.", schedule: [] }];
+  { key: "41a", name: "41A Speedway", place: "Pleasant View, TN", lat: 36.394, lon: -87.037, locName: "Pleasant View, TN", rules: "Track rules", rulesNote: "41A Speedway's local class rules are in the Rules tab, marked with the track's name.", schedule: [] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
