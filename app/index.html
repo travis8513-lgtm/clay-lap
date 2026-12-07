@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 63; // keep in step with VERSION in sw.js
+const APP_VER = 64; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2235,6 +2235,22 @@ const TRACK_DIR = [
     notes: "\"The original Yard Kart race track.\" High-banked dirt oval at 1366 Hwy 99, Shelby, AL. Classes they've run include Limited/RES Predator and Blue Plate. Big race: the Blue Collar 40 in September ($500 to win Limited/RES Predator).",
     nights: "Friday nights: gates open 5:30 PM, racing at 7 PM. Race dates are posted on their Facebook page.",
     fb: "https://www.facebook.com/profile.php?id=61559036676832", schedule: [] },
+  { key: "ashway", name: "Ashway Speedway", place: "East Tennessee (Knoxville area)", lat: 35.961, lon: -83.921, locName: "Knoxville, TN", size: "1/4 mile", rules: "Track rules",
+    notes: "1/4-mile clay dirt oval kart track in East Tennessee, home of the East Tennessee Championship Series. Runs HBM Reaper tires (switched from Burris a couple of years ago). Classes include Clone 375, Ducar 385, 100cc and RWYB. Contact Sarah: ashwayspeedway2022@gmail.com or (865) 388-4030.",
+    nights: "2027 East Tennessee Championship Series points races (Saturdays): Mar 27, Apr 17, May 15, Jun 19, Jul 17, Aug 21. Rain dates Sep 11, Oct 9, Oct 16, Nov 6. Special events: Summer Shootout May 8, September Sizzler Sep 4, The Giveback (M2W) Sep 18, Cancer Benefit Oct 23, Toys for Tots Nov 13.",
+    fb: "https://www.facebook.com/AshwaySpeedway",
+    schedule: [{ date: "2027-03-27", note: "Ashway: ETCS points race #1" }, { date: "2027-04-17", note: "Ashway: ETCS points race #2" }, { date: "2027-05-08", note: "Ashway: Summer Shootout" },
+      { date: "2027-05-15", note: "Ashway: ETCS points race #3" }, { date: "2027-06-19", note: "Ashway: ETCS points race #4" }, { date: "2027-07-17", note: "Ashway: ETCS points race #5" },
+      { date: "2027-08-21", note: "Ashway: ETCS points race #6" }, { date: "2027-09-04", note: "Ashway: September Sizzler" }, { date: "2027-09-18", note: "Ashway: The Giveback (M2W)" },
+      { date: "2027-10-23", note: "Ashway: Cancer Benefit race" }, { date: "2027-11-13", note: "Ashway: Toys for Tots race" }] },
+  { key: "fks", name: "Florida Karting Series", place: "Florida (Bushnell, FL)", lat: 28.665, lon: -82.113, locName: "Bushnell, FL", rules: "Other",
+    notes: "Florida's dirt kart point series (formerly the Vega Dirt Series), run at different tracks. WKA engine rules, Vega tires. Classes: Rookie, Junior 1-3 (Green/Purple/Blue plate), Senior Champ, Stock Medium/Heavy/Super Heavy, Stock Masters, PRO and Semi-PRO classes, Open UAS, Tready (treaded) classes, plus local options like Winged Champ, Predator, Stock Legends and Ducar. Big race: the Jason Kimball Memorial 79 (JK79), a 79-lap Pro Stock Heavy race. Info, classes and rules: floridakartingseries.com, (352) 793-9000.",
+    nights: "2027: Race 1 Jan 23 (The Speedway Park), Race 2 Feb 27 (Callahan Speedway), Race 3 Apr 2-3 JK79 (Cross Roads Motorplex, Jasper, FL), Race 4 Apr 24 (The Speedway Park), Race 5 May 22 (Callahan Speedway). Rain date Jun 12. Parking openings are announced on their Facebook page.",
+    rulesUrl: "https://floridakartingseries.com/Classes.html", rulesLabel: "FKS classes & rules",
+    fb: "https://www.facebook.com/VegaDirtSeriesFL",
+    schedule: [{ date: "2027-01-23", note: "Florida Karting Series Race 1 (The Speedway Park)" }, { date: "2027-02-27", note: "Florida Karting Series Race 2 (Callahan Speedway)" },
+      { date: "2027-04-02", note: "JK79 Jason Kimball Memorial, day 1 (Cross Roads Motorplex, Jasper FL)" }, { date: "2027-04-03", note: "JK79 Jason Kimball Memorial 79, day 2" },
+      { date: "2027-04-24", note: "Florida Karting Series Race 4 (The Speedway Park)" }, { date: "2027-05-22", note: "Florida Karting Series Race 5 (Callahan Speedway)" }] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
@@ -2842,6 +2858,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 64, when: "December 2026", items: [
+    ["🗺️", "Ashway Speedway & Florida Karting Series", "Both added with their full 2027 schedules: Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79). Tracks → Add a track.", ""]] },
   { v: 63, when: "December 2026", items: [
     ["🛒", "BMI Karts", "Big kart parts supplier in Versailles, OH. Order online, by phone or in person. Karts → Parts → Parts & shops.", ""],
     ["📺", "KartVision TV", "Live dirt kart races, interviews and the Karting Roundtable show. Find it under Data, photos & video in Parts & shops.", ""],
