@@ -15,10 +15,10 @@
 <link rel="icon" href="icon-192.png">
 <style>
   :root{--clay:#c8632b;--clay-dark:#9c4718;--clay-light:#f0a46f;--clay-pale:#fbeadd;--ink:#1d1a17;--ink2:#2b2622;
-    --cream:#f7efe4;--sand:#eadbc6;--muted:#6e6258;--good:#2f7d32;--bad:#b3261e;--white:#fff}
+    --cream:#f7efe4;--sand:#eadbc6;--muted:#6e6258;--good:#2f7d32;--bad:#b3261e;--white:#fff;--txt:#1d1a17;--body:#2a2420;--field:#fffaf4;--panel:#1d1a17}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%}
-  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--cream);color:#2a2420;font-size:16px;line-height:1.4}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--cream);color:var(--body);font-size:16px;line-height:1.4}
   header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
   header svg{width:30px;height:30px;flex:none}
   header h1{font-size:1.1rem;margin:0;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
@@ -32,7 +32,7 @@
   details.rule .body{padding:0 14px 14px}
   .rt{width:100%;border-collapse:collapse;font-size:.9rem}
   .rt td{padding:7px 4px;border-top:1px dashed var(--sand);vertical-align:top}
-  .rt td:first-child{font-weight:700;width:38%;color:var(--ink)}
+  .rt td:first-child{font-weight:700;width:38%;color:var(--txt)}
   .flag{display:inline-block;width:22px;height:15px;border-radius:2px;border:1px solid #999;vertical-align:-2px;margin-right:6px}
   ul.tight{margin:6px 0 0;padding-left:20px} ul.tight li{margin:4px 0}
   .thumbs{display:flex;flex-wrap:wrap;gap:8px}
@@ -55,13 +55,13 @@
   nav.tabs button{flex:1;min-width:0;background:none;border:0;color:#bfb1a3;padding:9px 1px 8px;font-weight:700;font-size:.68rem;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
   nav.tabs button .ic{font-size:1.25rem;line-height:1}
   nav.tabs button.on{color:var(--clay-light)}
-  h2{font-size:1.25rem;font-weight:900;text-transform:uppercase;margin:4px 0 10px;color:var(--ink)}
-  h3{font-size:1rem;margin:16px 0 6px;color:var(--ink)}
+  h2{font-size:1.25rem;font-weight:900;text-transform:uppercase;margin:4px 0 10px;color:var(--txt)}
+  h3{font-size:1rem;margin:16px 0 6px;color:var(--txt)}
   .muted{color:var(--muted);font-size:.9rem}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:1rem;font-family:inherit;cursor:pointer;background:var(--clay);color:#fff}
   .btn:active{transform:scale(.98)}
   .btn.full{width:100%}
-  .btn.ghost{background:var(--white);color:var(--ink);border:1.5px solid var(--sand)}
+  .btn.ghost{background:var(--white);color:var(--txt);border:1.5px solid var(--sand)}
   .btn.dark{background:var(--ink)}
   .btn.danger{background:var(--white);color:var(--bad);border:1.5px solid #f0c9c6}
   .btn.sm{padding:8px 12px;font-size:.88rem;border-radius:10px}
@@ -72,7 +72,7 @@
   .card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
   .card .title{font-weight:800}
   .card .sub{color:var(--muted);font-size:.86rem}
-  .pill{display:inline-block;font-size:.75rem;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--sand);color:var(--ink);white-space:nowrap}
+  .pill{display:inline-block;font-size:.75rem;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--sand);color:var(--txt);white-space:nowrap}
   .pill.good{background:#e3f1e3;color:var(--good)} .pill.tight{background:#e5ecf8;color:#2a4d8f} .pill.loose{background:#fbe4e1;color:var(--bad)}
   .stars{color:var(--clay);letter-spacing:1px;white-space:nowrap}
   .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
@@ -80,7 +80,7 @@
   .kv b{display:block;font-size:.98rem}
   .kv span{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
   .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
-  .chips button{flex:none;border:1.5px solid var(--sand);background:var(--white);border-radius:999px;padding:7px 12px;font-weight:700;font-size:.85rem;font-family:inherit;color:var(--ink);cursor:pointer}
+  .chips button{flex:none;border:1.5px solid var(--sand);background:var(--white);border-radius:999px;padding:7px 12px;font-weight:700;font-size:.85rem;font-family:inherit;color:var(--txt);cursor:pointer}
   .chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   .empty{text-align:center;padding:30px 14px;color:var(--muted)}
   .empty .big{font-size:2.4rem}
@@ -90,9 +90,9 @@
   .sheet h2{display:flex;justify-content:space-between;align-items:center}
   .sheet > h2:first-child{position:sticky;top:-16px;z-index:3;background:var(--cream);margin:-16px -16px 10px;padding:18px 16px 8px;border-radius:18px 18px 0 0;box-shadow:0 1px 0 rgba(0,0,0,.08)}
   .sheet > h2:first-child::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(0,0,0,.18)}
-  .x{background:rgba(0,0,0,.07);border:0;font-size:1.7rem;line-height:1;cursor:pointer;color:var(--ink);min-width:44px;min-height:44px;border-radius:50%;flex:none}
-  label{display:block;font-weight:700;font-size:.85rem;margin:10px 0 4px;color:var(--ink)}
-  input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1.5px solid var(--sand);border-radius:10px;background:var(--white);color:#2a2420}
+  .x{background:rgba(0,0,0,.07);border:0;font-size:1.7rem;line-height:1;cursor:pointer;color:var(--txt);min-width:44px;min-height:44px;border-radius:50%;flex:none}
+  label{display:block;font-weight:700;font-size:.85rem;margin:10px 0 4px;color:var(--txt)}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1.5px solid var(--sand);border-radius:10px;background:var(--white);color:var(--body)}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--clay)}
   textarea{min-height:70px;resize:vertical}
   .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -102,10 +102,10 @@
   .g2>*,.g4>*{min-width:0}
   input[type=date],input[type=time]{min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;min-height:46px}
   input::-webkit-date-and-time-value{text-align:left}
-  fieldset{border:1px solid var(--sand);border-radius:12px;padding:6px 12px 12px;margin:12px 0 0;background:#fffaf4}
+  fieldset{border:1px solid var(--sand);border-radius:12px;padding:6px 12px 12px;margin:12px 0 0;background:var(--field)}
   legend{font-weight:900;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--clay-dark);padding:0 6px}
   .seg{display:flex;gap:6px;flex-wrap:wrap}
-  .seg button{flex:1;min-width:70px;border:1.5px solid var(--sand);background:var(--white);border-radius:10px;padding:9px 6px;font-weight:700;font-size:.85rem;font-family:inherit;cursor:pointer;color:var(--ink)}
+  .seg button{flex:1;min-width:70px;border:1.5px solid var(--sand);background:var(--white);border-radius:10px;padding:9px 6px;font-weight:700;font-size:.85rem;font-family:inherit;cursor:pointer;color:var(--txt)}
   .seg button.on{background:var(--clay);border-color:var(--clay);color:#fff}
   .subnav button{font-size:.82rem;padding:9px 4px;min-width:0}
   .starpick button{font-size:1.6rem;background:none;border:0;color:var(--sand);cursor:pointer;padding:0 3px}
@@ -134,6 +134,76 @@
   .due{background:#fbe4e1;color:var(--bad)} .soon-p{background:#fff1d6;color:#8a5a00}
   .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--sand)}
   .mrow .nm{font-weight:700}
+  /* ---- racing style ---- */
+  header{border-bottom:3px solid var(--clay)}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:6px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/12px 12px;opacity:.9;pointer-events:none}
+  header h1{font-style:italic;font-size:1.2rem;letter-spacing:.06em}
+  .hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .plate{background:#fff;color:#111;font-weight:900;font-style:italic;font-size:1.15rem;line-height:1;padding:5px 9px 4px;border:3px solid var(--clay);border-radius:8px;min-width:40px;text-align:center;cursor:pointer;letter-spacing:-.02em;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .plate[hidden]{display:none}
+  main{padding-top:20px}
+  main h2{font-style:italic;letter-spacing:.03em;border-left:6px solid var(--clay);padding-left:10px;margin-top:18px}
+  nav.tabs{border-top:3px solid var(--clay)}
+  nav.tabs button{font-size:.64rem}
+  nav.tabs button.on{color:#fff;background:linear-gradient(to bottom,var(--clay) 0 3px,transparent 3px)}
+  .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .swatches button{border:3px solid transparent;border-radius:12px;height:54px;cursor:pointer;color:#fff;font-weight:800;font-family:inherit;font-size:.78rem;display:flex;align-items:flex-end;justify-content:center;padding:4px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .anycol{position:relative;display:flex;align-items:center;justify-content:center;margin:8px 0 0;height:54px;border-radius:12px;font-weight:800;font-size:.95rem;cursor:pointer;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);
+    background:linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935);border:3px solid transparent}
+  .anycol.on{border-color:var(--txt);box-shadow:0 0 0 2px var(--cream) inset}
+  .anycol input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+  .swatches button.on{border-color:var(--txt);box-shadow:0 0 0 2px var(--cream) inset}
+  /* ---- home ---- */
+  .hero{background:var(--panel);color:#fff;border-radius:16px;padding:14px;display:flex;gap:14px;align-items:center;margin-bottom:10px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/18px 18px;opacity:.09;transform:rotate(12deg);pointer-events:none}
+  .hero img,.hero-ph{flex:none;width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid var(--clay)}
+  .hero img[hidden]{display:none}
+  .hero-ph{display:grid;place-items:center;background:#fff;color:#111;font-weight:900;font-style:italic;font-size:1.5rem}
+  .hero .hi{font-size:1.3rem;font-weight:900;font-style:italic;line-height:1.15}
+  .hero .sub2{color:#d8cabb;font-size:.88rem;margin-top:3px}
+  .steps3{display:grid;gap:8px}
+  .nextrace{border:0;border-left:6px solid var(--clay)}
+  .nr-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .nr-lbl{font-weight:900;text-transform:uppercase;font-size:.78rem;letter-spacing:.08em;color:var(--clay-dark)}
+  .nr-cd{background:var(--panel);color:#fff;font-weight:900;font-style:italic;border-radius:999px;padding:4px 12px;font-size:.85rem;letter-spacing:.05em}
+  .nr-cd.now{background:var(--clay)}
+  .nr-track{font-size:1.35rem;font-weight:900;margin-top:4px;color:var(--txt)}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+  .tiles button{background:var(--white);border:1.5px solid var(--sand);border-bottom:4px solid var(--clay);border-radius:14px;padding:12px 4px 10px;font-weight:800;font-size:.8rem;font-family:inherit;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .tiles button .ic{font-size:1.6rem;line-height:1;color:var(--clay)}
+  .tiles button:active{transform:scale(.97)}
+  .att{padding:4px 0}
+  .att-row{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px dashed var(--sand);padding:11px 14px;text-align:left;font:inherit;font-size:.92rem;color:var(--body);cursor:pointer}
+  .att-row:last-child{border-bottom:0}
+  .att-row .dot{flex:none;width:12px;height:12px;border-radius:50%;background:#e0a800}
+  .att-row.att-due .dot{background:var(--bad)}
+  .att-row .chev{margin-left:auto;color:var(--muted);font-size:1.3rem}
+  .seas+.seas{margin-top:12px;padding-top:10px;border-top:1px dashed var(--sand)}
+  .lastn{margin-top:12px;padding-top:10px;border-top:1px dashed var(--sand);font-size:.9rem;cursor:pointer}
+  .news{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--sand)}
+  .news:last-of-type{border-bottom:0}
+  .nd{flex:none;width:46px;text-align:center;background:var(--panel);color:#fff;border-radius:10px;padding:4px 0;line-height:1.1}
+  .nd b{display:block;font-size:.68rem;text-transform:uppercase;color:var(--clay-light)}
+  .nd span{font-size:1.25rem;font-weight:900}
+  .tipcard{border-left:6px solid var(--clay-light)}
+  .upd-bar{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;background:var(--clay);color:#fff;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}
+  /* ---- night mode ---- */
+  html.th-night{--cream:#121010;--white:#1e1a17;--sand:#3a322b;--muted:#b0a294;--txt:#f4eadf;--body:#e6dbcf;--field:#191512;--panel:#050404;--ink:#050404;--good:#6cc070;--bad:#ff7a6e;color-scheme:dark}
+  html.th-night .x{background:rgba(255,255,255,.1)}
+  html.th-night .card.tap:active{background:#2a2420}
+  html.th-night .pill.good{background:#1d3a20} html.th-night .pill.tight{background:#1c2a44;color:#9cc0ff} html.th-night .pill.loose{background:#47201d}
+  html.th-night .due{background:#47201d} html.th-night .soon-p{background:#40300d;color:#ffd27a}
+  html.th-night .laps tr.best td{background:#1d3a20}
+  html.th-night .kv div{background:#2a2420}
+  html.th-night a{color:var(--clay-light)}
+  html.th-night .btn.ghost{background:#2a2420}
+  html.th-night .banner,html.th-night .calc-out,html.th-night .clock,html.th-night .hero{border:1px solid #3a322b}
+  /* ---- sunlight mode ---- */
+  html.th-sun{--cream:#fff;--white:#fff;--sand:#7d6d5e;--muted:#2b241e;--txt:#000;--body:#000;--field:#fff}
+  html.th-sun body{font-size:18px}
+  html.th-sun .card,html.th-sun .tiles button,html.th-sun input,html.th-sun select,html.th-sun textarea{border-width:2px}
+  html.th-sun .sub,html.th-sun .muted,html.th-sun .hint{font-weight:600}
+  html.th-sun nav.tabs button{color:#fff;font-size:.7rem}
 </style>
 <script data-goatcounter="https://staggerkarts.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -141,10 +211,11 @@
 <header>
   <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2b2622"/><ellipse cx="32" cy="32" rx="22" ry="14" fill="none" stroke="#c8632b" stroke-width="7"/><circle cx="50" cy="26" r="4" fill="#f7efe4"/></svg>
   <h1>Stagger<small id="hdr-sub">Pit Notebook</small></h1>
-  <button id="hdr-more" aria-label="Your data and settings">⚙️</button>
+  <div class="hdr-r"><span id="hdr-plate" class="plate" hidden></span><button id="hdr-more" aria-label="Your data and settings">⚙️</button></div>
 </header>
 <main id="main"></main>
 <nav class="tabs" id="tabs">
+  <button data-tab="home"><span class="ic">🏠</span>Home</button>
   <button data-tab="setups"><span class="ic">📋</span>Setups</button>
   <button data-tab="tracks"><span class="ic">🏁</span>Tracks</button>
   <button data-tab="karts"><span class="ic">🏎️</span>Karts</button>
@@ -157,7 +228,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 51; // keep in step with VERSION in sw.js
+const APP_VER = 52; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -217,7 +288,7 @@ const SESSIONS = ["Practice", "Hot laps", "Heat", "Feature", "Other"];
 const HANDLING = [["good", "👍 Good"], ["tight", "Tight / push"], ["loose", "Loose"]];
 
 /* ---------- ui helpers ---------- */
-let tab = "setups", filt = { kart: "", track: "" };
+let tab = "home", filt = { kart: "", track: "" };
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
 // Pop-up pages. The phone's Back button / back swipe closes them, and so does swiping the top bar down.
 let sheetHist = false;
@@ -264,7 +335,7 @@ function go(t) { tab = t; track(t); document.querySelectorAll("#tabs button").fo
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.tab));
 $("#hdr-more").onclick = () => go("more");
 let raceView = "check", toolView = "calc";
-function render() { if (!(tab === "race" && raceView === "timer")) releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, race: renderRace, tools: renderTools, rules: renderRules, more: renderMore })[tab](); }
+function render() { if (!(tab === "race" && raceView === "timer")) releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, race: renderRace, tools: renderTools, rules: renderRules, more: renderMore, home: renderHome })[tab](); plateUpdate(); }
 function subNav(items, cur, pick) {
   $("#main").innerHTML = `<div class="seg subnav" style="margin-bottom:12px">${items.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === cur ? "on" : ""}">${l}</button>`).join("")}</div><div id="sub"></div>`;
   $("#main").querySelectorAll(".subnav button").forEach(b => b.onclick = () => { pick(b.dataset.v); track(tab + "-" + b.dataset.v); render(); window.scrollTo(0, 0); });
@@ -2432,6 +2503,281 @@ function photoGallery() {
   });
 }
 
+/* ---------- LOOK: night / sunlight mode, team color, number plate ---------- */
+// [main, dark, light, pale, night-pale]
+const TEAM_COLORS = {
+  clay: ["Clay orange", "#c8632b", "#9c4718", "#f0a46f", "#fbeadd", "#3a2417"],
+  red: ["Red", "#c62828", "#8e1b1b", "#f28b82", "#fbe3e1", "#3d1716"],
+  blue: ["Blue", "#1f5fbf", "#163f80", "#8ab4f8", "#e1ebfa", "#16253d"],
+  purple: ["Purple", "#6a3fb0", "#4a2a7c", "#c3a6f0", "#ece3f8", "#2a1d3d"],
+  green: ["Green", "#2e7d32", "#1e5622", "#8fd694", "#e2f2e3", "#17301a"],
+  teal: ["Teal", "#00838f", "#005a63", "#7fd3dc", "#ddf2f4", "#0f2f33"],
+  pink: ["Pink", "#c2185b", "#87103f", "#f48fb1", "#fbe0ea", "#3a1424"],
+  gold: ["Gold", "#b8860b", "#7d5a05", "#f2cc6b", "#f8ecd0", "#352a0f"],
+  black: ["Black & silver", "#3d3d3d", "#1f1f1f", "#bdbdbd", "#ececec", "#2a2a2a"]
+};
+// any color the racer picks → the same 5 shades the presets have. Very light colors get darkened so white button text stays readable.
+function hexRGB(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+const rgbHex = c => "#" + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+const mixC = (c, t, k) => c.map((v, i) => v + (t[i] - v) * k);
+const lumC = c => (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+function teamPal(key) {
+  if (TEAM_COLORS[key]) return TEAM_COLORS[key];
+  const c = hexRGB(key); if (!c) return TEAM_COLORS.clay;
+  let m = c; for (let i = 0; i < 12 && lumC(m) > 0.5; i++) m = mixC(m, [0, 0, 0], 0.12);
+  return ["Your color", rgbHex(m), rgbHex(mixC(m, [0, 0, 0], 0.32)), rgbHex(mixC(c, [255, 255, 255], 0.45)), rgbHex(mixC(c, [255, 255, 255], 0.86)), rgbHex(mixC(m, [0, 0, 0], 0.72))];
+}
+const LOOK_THEMES = [["classic", "☀️ Classic"], ["night", "🌙 Night"], ["sun", "🔆 Sunlight"]];
+const look = () => (db.look && typeof db.look === "object") ? db.look : (db.look = { theme: "classic", color: "clay", plate: "", driver: "" });
+function applyLook() {
+  const L = look(), r = document.documentElement, c = teamPal(L.color), night = L.theme === "night";
+  r.classList.toggle("th-night", night); r.classList.toggle("th-sun", L.theme === "sun");
+  r.style.setProperty("--clay", night && L.color === "black" ? "#8a8a8a" : c[1]); r.style.setProperty("--clay-dark", night ? c[3] : c[2]);
+  r.style.setProperty("--clay-light", c[3]); r.style.setProperty("--clay-pale", night ? c[5] : c[4]);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = night ? "#0c0a09" : "#1d1a17";
+  plateUpdate();
+}
+function plateKart() { const L = look(); if (L.plate === "off") return null; return kartById(L.plate) || db.karts.find(k => k.number) || null; }
+function plateUpdate() {
+  const el = $("#hdr-plate"); if (!el) return; const k = plateKart();
+  if (!k || !k.number) { el.hidden = true; return; }
+  el.hidden = false; el.textContent = k.number; el.title = kartName(k);
+}
+function lookForm() {
+  const L = look(), before = { ...L };
+  sheet(`<h2>🎨 Change the look <button class="x" data-close>×</button></h2>
+    <label>Screen</label>${segHTML("lk-theme", LOOK_THEMES, L.theme || "classic")}
+    <p class="hint">🌙 <b>Night</b> is easy on the eyes under the lights and saves battery. 🔆 <b>Sunlight</b> is extra-dark text and bigger letters for bright days in the pits.</p>
+    <label>Team color</label>
+    <div class="swatches">${Object.entries(TEAM_COLORS).map(([key, c]) => `<button type="button" data-col="${key}" class="${(L.color || "clay") === key ? "on" : ""}" style="background:${c[1]}" aria-label="${esc(c[0])}"><span>${esc(c[0])}</span></button>`).join("")}</div>
+    <label class="anycol ${hexRGB(L.color) ? "on" : ""}" id="lk-any" style="${hexRGB(L.color) ? "background:" + teamPal(L.color)[1] : ""}">🎨 Pick any color<input type="color" id="lk-pick" value="${hexRGB(L.color) ? esc(L.color) : "#e85d04"}"></label>
+    <p class="hint">Tap <b>Pick any color</b> to match your kart, your wrap or your sponsor's logo exactly.</p>
+    <label for="lk-plate">Number plate at the top</label>
+    <select id="lk-plate"><option value="">First kart with a number</option><option value="off" ${L.plate === "off" ? "selected" : ""}>Don't show it</option>
+      ${db.karts.map(k => `<option value="${k.id}" ${L.plate === k.id ? "selected" : ""}>${esc(kartName(k))}${k.number ? "" : " (add a number to this kart)"}</option>`).join("")}</select>
+    ${db.drivers.length > 1 ? `<label for="lk-drv">Racer on the Home screen</label><select id="lk-drv"><option value="">${esc(db.drivers[0].name)}</option>
+      ${db.drivers.slice(1).map(d => `<option value="${d.id}" ${L.driver === d.id ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select>` : ""}
+    <div class="row" style="margin-top:14px"><button class="btn full" id="lk-save">Save</button></div>
+    <button class="btn ghost full" id="lk-reset" style="margin-top:8px">Back to the original look</button>`, root => {
+    segInit(root);
+    const live = () => { L.theme = root.querySelector('[data-name="lk-theme"]').dataset.val || "classic"; L.plate = $("#lk-plate").value;
+      if ($("#lk-drv")) L.driver = $("#lk-drv").value; applyLook(); };
+    root.querySelectorAll('[data-name="lk-theme"] button').forEach(b => b.addEventListener("click", () => setTimeout(live, 0)));
+    $("#lk-plate").onchange = live; if ($("#lk-drv")) $("#lk-drv").onchange = live;
+    root.querySelectorAll("[data-col]").forEach(b => b.onclick = () => { L.color = b.dataset.col;
+      root.querySelectorAll("[data-col]").forEach(x => x.classList.toggle("on", x === b)); const a = $("#lk-any"); a.classList.remove("on"); a.style.background = ""; applyLook(); });
+    $("#lk-pick").oninput = e => { L.color = e.target.value; root.querySelectorAll("[data-col]").forEach(x => x.classList.remove("on"));
+      const a = $("#lk-any"); a.classList.add("on"); a.style.background = teamPal(L.color)[1]; applyLook(); };
+    let saved = false;
+    $("#lk-save").onclick = () => { live(); saved = true; save(); track("look-" + L.theme + "-" + L.color); closeSheet(); render(); toast("Looking good ✓"); };
+    $("#lk-reset").onclick = () => { Object.assign(L, { theme: "classic", color: "clay", plate: "", driver: "" }); saved = true; save(); applyLook(); closeSheet(); render(); toast("Original look ✓"); };
+    // closed without saving → put it back the way it was
+    const obs = new MutationObserver(() => { if (!document.body.contains(root)) { obs.disconnect(); if (!saved) { Object.assign(L, before); applyLook(); } } });
+    obs.observe(document.body, { childList: true });
+  });
+}
+
+/* ---------- HOME SCREEN ---------- */
+const TIPS = [
+  "Change one thing at a time. If you change three things and it gets better, you won't know which one did it.",
+  "Save a setup even on a bad night. Knowing what didn't work is just as useful as knowing what did.",
+  "Write down how the track looked: wet, tacky, dry slick. Next time it looks like that, start from that night's setup.",
+  "Set your tire pressures cold, at the same point every night, so your notes compare apples to apples.",
+  "Use the same tire gauge every time. Two gauges can read a pound or more apart.",
+  "Check your chain every race night. Too tight robs power, too loose can throw it off in the corner.",
+  "Before hot laps, check every nut and bolt you can reach: steering, spindles, wheels, seat struts.",
+  "Weigh your driver in full gear (helmet, suit, neck brace, gloves), the same way tech does.",
+  "Kids grow fast. Weigh your junior driver every month so you're never caught light at the scales.",
+  "Scale the kart with the driver in the seat. Left-side % and cross change how it handles more than total weight.",
+  "Clean and oil your air filter every race night. Dirt gets into a motor through the air box.",
+  "Keep track of engine nights or laps. Oil and valve lash are cheap; a blown motor isn't.",
+  "A bigger rear sprocket (more teeth) pulls harder off the corner. A smaller one gives more top end on a big track.",
+  "Rain the day before usually means a heavier, wetter track early. Look back at your notes from a night like that.",
+  "Watch the fast karts in the heats. Are they up top, in the middle or on the bottom? The fast line moves as the track changes.",
+  "Hot laps are for checking the kart, not winning. Come in, check pressures, make your change.",
+  "Pack the night before with a checklist. Forgetting the fuel jug or the starter is a long drive home.",
+  "Check fuel before every session. Running dry in the feature is the worst way to lose a spot.",
+  "Wash the kart after every race and look it over while it's clean. Cracks and bent parts are easier to see.",
+  "Mark your seat bolts with a paint pen so you can tell at a glance if the seat moved.",
+  "Most dirt karts run a little toe-out up front. Check it after any hit, because a bent tie rod changes it.",
+  "Look at your tires after the feature. How the rubber looks tells you which corners are working.",
+  "Keep spares in the trailer: chain, master links, spark plug, fuel line, cotter pins and zip ties.",
+  "Know your flags. Yellow: slow down and hold your spot. Red: stop. Black: come to the pits.",
+  "Thank your sponsors after every race with a photo of the kart. It's the easiest way to keep them.",
+  "Back up your setups once a month. Phones get lost and broken. A backup file takes 10 seconds.",
+  "When it's tight or loose, open Tools → Quick fixes for the first things to try, in order.",
+  "New track? Check its rules before you load up. Weights, tires and fuel can be different from your home track."
+];
+const dayNum = () => Math.floor((new Date(today() + "T12:00") - new Date(today().slice(0, 4) + "-01-01T12:00")) / 864e5);
+let tipShift = 0;
+function homeRacer() {
+  const L = look(), d = db.drivers.find(x => x.id === L.driver) || db.drivers[0];
+  if (d) { const k = db.karts.find(x => sameName(x.driver, d.name)) || plateKart(); return { d, name: d.name, k }; }
+  const k = plateKart() || db.karts[0]; return k && k.driver ? { name: k.driver, k } : k ? { k } : null;
+}
+function greetWord() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
+function homeAttention() {
+  const out = [], t0 = today();
+  const missed = db.events.filter(e => e.date < t0 && daysTo(e.date) >= -3 && !db.setups.some(s => s.date === e.date && s.trackId === e.trackId)).sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (missed) { const tr = trackById(missed.trackId); out.push(["soon", `📝 Save your setup from ${evDate(missed.date)}${tr ? " at " + tr.name : ""} while you remember it`, "miss:" + missed.trackId + ":" + missed.date]); }
+  db.karts.forEach(k => { const it = maintDue(k), due = it.filter(x => x.state === "due"), soon = it.filter(x => x.state === "soon");
+    if (due.length) out.push(["due", `🔧 ${kartName(k)}: ${due.map(x => x.name).slice(0, 3).join(", ")}${due.length > 3 ? " +" + (due.length - 3) + " more" : ""} ${due.length === 1 ? "is" : "are"} due`, "kart:" + k.id]);
+    else if (soon.length) out.push(["soon", `🔧 ${kartName(k)}: ${soon.map(x => x.name).slice(0, 3).join(", ")} due next race night`, "kart:" + k.id]); });
+  const need = db.parts.filter(p => p.list === "need" && !p.got);
+  if (need.length) out.push(["soon", `🛒 ${need.length} part${need.length === 1 ? "" : "s"} to buy: ${need.slice(0, 3).map(p => p.name).join(", ")}${need.length > 3 ? "…" : ""}`, "parts"]);
+  db.sponsors.filter(thanksDue).slice(0, 3).forEach(s => out.push(["soon", `🤝 Thank ${s.name} for your last race`, "sponsors"]));
+  db.drivers.forEach(d => { const w = lastWt(d), age = w ? -daysTo(w.date) : null;
+    if (w && age > 30) out.push(["soon", `⚖️ Weigh ${d.name} again. Last time was ${age} days ago`, "drv:" + d.id]); });
+  if (db.setups.length >= 3) { const last = db.backedUp ? Date.parse(db.backedUp) : 0;
+    if (Date.now() - last > 30 * 864e5) out.push(["soon", `💾 Back up your setups. ${last ? `Last backup was ${Math.floor((Date.now() - last) / 864e5)} days ago` : "You haven't saved a backup yet"}`, "backup"]); }
+  return out;
+}
+function homeSeason() {
+  const races = db.setups.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0);
+  const yNow = today().slice(0, 4), years = [...new Set(races.map(s => (s.date || "").slice(0, 4)))].sort();
+  const year = years.includes(yNow) ? yNow : (years.pop() || yNow);
+  const rows = db.karts.map(k => { const ks = db.setups.filter(s => s.kartId === k.id && (s.date || "").startsWith(year));
+    const nights = new Set(ks.map(s => s.date)).size; if (!nights) return null;
+    const r = ks.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0), fe = r.filter(s => s.session === "Feature");
+    const fin = (fe.length ? fe : r).map(s => parseInt(s.finish));
+    return { k, nights, starts: fin.length, wins: fin.filter(n => n === 1).length, top5: fin.filter(n => n <= 5).length, best: fin.length ? Math.min(...fin) : null, feat: !!fe.length };
+  }).filter(Boolean);
+  const last = db.setups.slice().sort(setupOrder).pop();
+  return { year, rows, last };
+}
+function homeNews() {
+  const t0 = today(), lim = dayShift(t0, 60), mine = [];
+  db.tracks.forEach(t => { const d = dirFor(t); if (!d || !d.schedule) return;
+    d.schedule.filter(x => x.date >= t0 && x.date <= lim).forEach(x => mine.push({ x, d, t, have: db.events.some(e => e.trackId === t.id && e.date === x.date) })); });
+  if (mine.length) return { mine: true, list: mine.sort((a, b) => a.x.date.localeCompare(b.x.date)).slice(0, 6) };
+  const all = []; TRACK_DIR.forEach(d => (d.schedule || []).filter(x => x.date >= t0 && x.date <= lim).forEach(x => all.push({ x, d })));
+  return { mine: false, list: all.sort((a, b) => a.x.date.localeCompare(b.x.date)).slice(0, 5) };
+}
+function renderHome() {
+  $("#hdr-sub").textContent = "Pit Notebook";
+  const m = $("#main"), R = homeRacer(), t0 = today();
+  const nx = db.events.filter(e => e.date >= t0).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const newbie = !db.karts.length && !db.setups.length;
+  // racer greeting
+  let hero;
+  if (newbie) hero = `<div class="hero"><div class="hero-txt"><div class="hi">Welcome to Stagger</div><div class="sub2">Your pit notebook for dirt oval karts. Three quick steps to get going:</div></div></div>
+    <div class="card"><div class="steps3">
+      <button class="btn ${db.karts.length ? "ghost" : ""}" id="hm-s1">1 · Add your kart</button>
+      <button class="btn ${db.tracks.length ? "ghost" : ""}" id="hm-s2">2 · Add your track</button>
+      <button class="btn ghost" id="hm-s3">3 · Save your first setup</button></div>
+      <p class="hint" style="margin-top:8px">Everything stays on your phone. No sign-up.</p></div>`;
+  else { const k = R && R.k, d = R && R.d, a = d ? seasonAge(d.birth, seasonYear()) : null;
+    hero = `<div class="hero">${d && d.photo ? `<img id="hm-photo" alt="" hidden>` : `<div class="hero-ph">${k && k.number ? esc(k.number) : "🏁"}</div>`}
+      <div class="hero-txt"><div class="hi">${greetWord()}${R && R.name ? ", " + esc(R.name.split(" ")[0]) : ""}!</div>
+        <div class="sub2">${esc([k && kartName(k), k && k.cls, a != null && seasonYear() + " racing age " + a].filter(Boolean).join(" · ")) || "Let's go racing."}</div></div></div>`; }
+  // next race
+  let next;
+  if (nx) { const tr = trackById(nx.trackId), n = daysTo(nx.date), when = n === 0 ? "TONIGHT" : n === 1 ? "TOMORROW" : `IN ${n} DAYS`;
+    next = `<div class="card nextrace"><div class="nr-top"><span class="nr-lbl">🏁 Next race</span><span class="nr-cd ${n === 0 ? "now" : ""}">${when}</span></div>
+      <div class="nr-track">${esc(tr ? tr.name : "Race night")}</div>
+      <div class="sub">${evDate(nx.date)}${nx.time ? " · " + esc(nx.time) : ""}${nx.note ? " · " + esc(nx.note) : ""}</div>
+      <div data-wx="${nx.id}" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:10px">${n === 0 ? `<button class="btn sm" data-hgo="setup:${nx.trackId}">＋ Setup for tonight</button><button class="btn sm ghost" data-hgo="timer">⏱️ Lap timer</button>`
+        : `<button class="btn sm" data-hgo="check">✅ Pre-tech checklist</button><button class="btn sm ghost" data-hgo="cal">📅 Calendar</button>`}</div></div>`; }
+  else next = `<div class="card nextrace"><div class="nr-top"><span class="nr-lbl">🏁 Next race</span></div>
+      <div class="sub" style="margin:4px 0 8px">No race nights on your calendar yet. Add one and you'll get a countdown and the race-night weather right here.</div>
+      <button class="btn sm" data-hgo="cal">📅 Add a race night</button></div>`;
+  // shortcuts
+  const needN = db.parts.filter(p => p.list === "need" && !p.got).length;
+  const tiles = [["setup", "＋", "New setup"], ["timer", "⏱️", "Lap timer"], ["calc", "🧮", "Gear calc"], ["parts", "🛒", "Parts list" + (needN ? ` (${needN})` : "")], ["check", "✅", "Checklist"], ["rules", "📖", "Rules"]];
+  // attention
+  const att = homeAttention();
+  // season
+  const S = homeSeason(), lt = S.last && trackById(S.last.trackId), lk = S.last && kartById(S.last.kartId);
+  // news
+  const N = homeNews();
+  const tip = TIPS[(dayNum() + tipShift) % TIPS.length];
+  m.innerHTML = `${hero}${next}
+    <div class="tiles">${tiles.map(([v, ic, l]) => `<button type="button" data-hgo="${v}"><span class="ic">${ic}</span>${esc(l)}</button>`).join("")}</div>
+    ${newbie ? "" : `<h2>Needs attention</h2>
+    ${att.length ? `<div class="card att">${att.map(([lvl, txt, act]) => `<button type="button" class="att-row att-${lvl}" data-hgo="${esc(act)}"><span class="dot"></span><span>${esc(txt)}</span><span class="chev">›</span></button>`).join("")}</div>`
+      : `<div class="card"><div class="title">✅ All caught up</div><div class="sub">Nothing due on your karts, no parts to buy, no sponsors waiting on a thank-you.</div></div>`}
+    <h2>${S.year} season so far</h2>
+    <div class="card">${S.rows.length ? S.rows.map(r => `<div class="seas"><div class="title">${esc(kartName(r.k))}${r.k.driver ? ` <span class="muted" style="font-weight:600">· ${esc(r.k.driver)}</span>` : ""}</div>
+        <div class="kv"><div><b>${r.nights}</b><span>Nights</span></div><div><b>${r.wins}</b><span>Wins</span></div><div><b>${r.top5}</b><span>Top 5s</span></div><div><b>${r.best ? ordinal(r.best) : "–"}</b><span>Best${r.feat ? " feature" : ""}</span></div></div></div>`).join("")
+        + `<div class="row" style="margin-top:10px"><button class="btn sm dark" data-hgo="season:${S.rows[0].k.id}">🏆 Full season results</button></div>`
+      : `<div class="sub">No race nights logged in ${S.year} yet. When you save a setup, pick <b>Heat</b> or <b>Feature</b> and type your finish, and your season builds itself here.</div>`}
+      ${S.last ? `<div class="lastn" data-hgo="setupd:${S.last.id}"><span class="muted">Last night:</span> <b>${esc([fmtDate(S.last.date), lt && lt.name].filter(Boolean).join(" · "))}</b>
+        ${esc([lk && kartName(lk), S.last.session, S.last.finish && "finished " + S.last.finish].filter(Boolean).join(" · "))} ${S.last.rating ? `<span class="stars">${stars(S.last.rating)}</span>` : ""} ${handPill(S.last.handling)}</div>` : ""}</div>`}
+    <h2>${N.mine ? "Coming up at your tracks" : "Coming up around the region"}</h2>
+    <div class="card">${N.list.length ? N.list.map(o => `<div class="news"><div class="nd"><b>${new Date(o.x.date + "T12:00").toLocaleDateString(undefined, { month: "short" })}</b><span>${+o.x.date.slice(8)}</span></div>
+        <div style="flex:1;min-width:0"><div class="title" style="font-size:.95rem">${esc(o.t ? o.t.name : o.d.name)}</div><div class="sub">${esc(o.x.note || "Race night")}${!N.mine && o.d.place ? " · " + esc(o.d.place) : ""}</div></div>
+        ${N.mine ? (o.have ? `<span class="pill good">On calendar</span>` : `<button class="btn sm" data-addev="${o.t.id}|${o.x.date}">＋ Add</button>`) : ""}</div>`).join("")
+      : `<div class="sub">No dates posted for the next 2 months yet. Tracks post their schedules on Facebook, and we add them to Stagger as they come in.</div>`}
+      <p class="hint" style="margin-top:8px">${N.mine ? "From the Stagger track directory." : "Add your track (Tracks → ＋ Add track → pick it from the list) to see its dates here."} Always check the track's page for rainouts.</p></div>
+    <div class="card tipcard"><div class="title">💡 Tip of the day</div><p style="margin:6px 0 8px">${esc(tip)}</p><button class="btn sm ghost" id="hm-tip">Next tip</button></div>
+    <div class="row" style="justify-content:center;margin-top:6px"><button class="btn sm ghost" id="hm-look">🎨 Change the look</button></div>`;
+  // wiring
+  if (newbie) { $("#hm-s1").onclick = () => kartForm(); $("#hm-s2").onclick = () => trackForm(); $("#hm-s3").onclick = () => setupForm(null, {}); }
+  m.querySelectorAll("[data-hgo]").forEach(b => b.onclick = () => homeGo(b.dataset.hgo));
+  m.querySelectorAll("[data-addev]").forEach(b => b.onclick = () => { const [tid, date] = b.dataset.addev.split("|"), t = trackById(tid), d = dirFor(t), x = d && d.schedule.find(y => y.date === date);
+    if (!db.events.some(e => e.trackId === tid && e.date === date)) db.events.push({ id: uid(), date, trackId: tid, time: (x && x.time) || (d && d.time) || "", note: (x && x.note) || "" });
+    save(); toast("Added to your calendar ✓"); renderHome(); });
+  $("#hm-tip").onclick = () => { tipShift++; renderHome(); };
+  $("#hm-look").onclick = lookForm;
+  if (nx) fillForecasts([nx]);
+  const img = $("#hm-photo"); if (img && R && R.d) photoGet(R.d.photo).then(b => { if (b && document.body.contains(img)) { img.src = URL.createObjectURL(b); img.hidden = false; } else if (document.body.contains(img)) img.outerHTML = `<div class="hero-ph">🏁</div>`; }).catch(() => {});
+}
+function homeGo(a) {
+  const [w, x, y] = a.split(":");
+  if (w === "setup") return setupForm(null, x ? { trackId: x } : {});
+  if (w === "miss") return setupForm(null, { trackId: x, date: y });
+  if (w === "setupd") return setupDetail(x);
+  if (w === "season") return seasonSheet(x);
+  if (w === "kart") return kartDetail(x);
+  if (w === "drv") return driverDetail(x);
+  if (w === "backup") return saveBackup(true).then(ok => ok && renderHome());
+  if (w === "timer" || w === "check" || w === "cal") { raceView = w; return go("race"); }
+  if (w === "calc" || w === "sponsors") { toolView = w; return go("tools"); }
+  if (w === "parts") { kartView = "parts"; return go("karts"); }
+  if (w === "rules") return go("rules");
+}
+
+/* ---------- WHAT'S NEW (shows once after an update) ----------
+   Add a new entry at the TOP each time a release has something racers should know about. */
+const WHATS_NEW = [
+  { v: 52, when: "December 2026", items: [
+    ["🏠", "New Home screen", "Your next race with a countdown and the weather, big shortcut buttons, what needs attention, your season so far, upcoming races at your tracks and a tip of the day.", "home"],
+    ["🌙", "Night mode & Sunlight mode", "Dark screen for racing under the lights, or extra-bold text for bright days in the pits.", "look"],
+    ["🎨", "Your team color & number plate", "Turn the app your team's color (pick any color you want) and put your kart number at the top.", "look"]] },
+  { v: 50, when: "December 2026", items: [
+    ["🧑", "Drivers", "Kid age-up helper (which classes they can run by age) and weight log.", "drivers"],
+    ["🤝", "Sponsor tracker", "Keep your sponsors in one place and get a nudge to thank them after races.", "sponsors"],
+    ["📄", "Racing resume", "A printable resume for sponsors, built from your results.", "drivers"],
+    ["💲", "Swap & sell list", "List parts you're selling and share the post in one tap.", "sell"]] }
+];
+function newsGo(w) {
+  closeSheet();
+  setTimeout(() => {
+    if (w === "home") return go("home");
+    if (w === "look") return lookForm();
+    if (w === "drivers") { kartView = "drivers"; return go("karts"); }
+    if (w === "sponsors" || w === "sell") { toolView = w; return go("tools"); }
+  }, 50);
+}
+function whatsNew(all, since) {
+  const seen = since ?? (+db.seenVer || 0), list = all ? WHATS_NEW : WHATS_NEW.filter(n => n.v > seen).slice(0, 2);
+  if (!list.length) return;
+  sheet(`<h2>🆕 What's new in Stagger <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">${all ? "Everything we've added lately." : "Stagger just updated. Here's what we added."}</p>
+    ${list.map(n => `<h3>${esc(n.when)}</h3>${n.items.map(([ic, t, d, w], i) => `<div class="card" style="padding:12px 14px"><div class="title">${ic} ${esc(t)}</div><div class="sub">${esc(d)}</div>
+      ${w ? `<button class="btn sm ghost" data-news="${w}" style="margin-top:8px">Show me</button>` : ""}</div>`).join("")}`).join("")}
+    <button class="btn full" data-close style="margin-top:6px">Got it</button>
+    <p class="hint" style="text-align:center">Got an idea for Stagger? More (⚙️) → Quick check-in.</p>`, root => {
+    root.querySelectorAll("[data-news]").forEach(b => b.onclick = () => newsGo(b.dataset.news));
+  });
+  track("whatsnew");
+}
+function whatsNewCheck() {
+  const seen = +db.seenVer || 0, used = db.karts.length || db.setups.length || db.tracks.length;
+  if (seen < APP_VER) { db.seenVer = APP_VER; save(); if (used && WHATS_NEW.some(n => n.v > seen)) setTimeout(() => { if (!$("#sheet")) whatsNew(false, seen); }, 600); }
+}
+
 /* ---------- PRINTABLE SETUP SHEET ---------- */
 // opens a clean printable page (its own tab) with a Print button
 function printDoc(title, body, file) {
@@ -3158,6 +3504,8 @@ function renderMore() {
       <li style="margin:4px 0">On the new phone, save the file you sent, then open Stagger <b>from the home screen</b>, go to More and tap <b>Restore from backup</b>.</li></ol>
     <p class="hint">iPhone keeps the home-screen app separate from Safari, so restore inside the home-screen app.</p>
     <button class="btn ghost" id="mv">📤 Send everything to my new phone</button></div>
+  <div class="card"><div class="title">🎨 Change the look</div><p class="muted">Night mode, sunlight mode, your team color and your number plate at the top.</p>
+    <div class="row"><button class="btn ghost" id="look-go">Change the look</button><button class="btn ghost" id="news-go">🆕 What's new</button></div></div>
   <div class="card"><div class="title">🛒 Parts &amp; shops</div><p class="muted">Kart parts and tires from shops racers trust. Call, text, or text them your whole parts list.</p>
     <button class="btn ghost" id="shops-go">See parts shops</button></div>
   <div class="card"><div class="title">📣 Tell a racer</div><p class="muted">Show a QR code they can scan in the pits, or send them the link.</p>
@@ -3187,6 +3535,8 @@ function renderMore() {
   $("#mv").onclick = async () => { if (await saveBackup(true)) renderMore(); };
   $("#tf").onclick = tellFriend;
   $("#shops-go").onclick = () => { kartView = "parts"; go("karts"); };
+  $("#look-go").onclick = lookForm;
+  $("#news-go").onclick = () => whatsNew(true);
   $("#ci-any").onclick = () => checkinForm(lastRaceDay());
   wireFeedback(m);
   $("#rs").onclick = () => $("#rs-file").click();
@@ -3200,7 +3550,7 @@ function renderMore() {
         if (!confirm(`Replace what's on this phone with the backup (${d.karts.length} karts, ${d.tracks.length} tracks, ${d.setups.length} setups)?`)) return;
         for (const k of ["runs", "tires", "costs", "events", "engines", "elog", "trips", "parts", "prep", "drivers", "sponsors", "sale"]) if (!Array.isArray(d[k])) d[k] = [];
         const photos = d.photos || {}; delete d.photos;
-        db = d; save();
+        db = d; save(); applyLook();
         for (const [pid, url] of Object.entries(photos)) { try { await photoPut(pid, await (await fetch(url)).blob()); } catch (e) {} }
         toast("Restored ✓"); renderMore();
       } catch (err) { alert("That file isn't a Stagger backup."); }
@@ -3209,9 +3559,17 @@ function renderMore() {
   };
 }
 
-go("setups");
+applyLook();
+$("#hdr-plate").onclick = () => { const k = plateKart(); if (k) kartDetail(k.id); };
+go("home");
 checkImport();
+whatsNewCheck();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  // a new version got installed while the app was open: offer to load it (then What's new shows)
+  const hadSW = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!hadSW || $("#upd-bar")) return;
+    const b = document.createElement("button"); b.id = "upd-bar"; b.className = "upd-bar"; b.textContent = "🆕 Stagger just updated. Tap to see what's new";
+    b.onclick = () => location.reload(); document.body.appendChild(b); });
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => { r.update().catch(() => {});
     // check for a new version whenever the app comes back to the screen
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") r.update().catch(() => {}); }); }).catch(() => {});

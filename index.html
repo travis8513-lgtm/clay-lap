@@ -114,6 +114,12 @@
   footer{background:var(--ink);color:#bfb1a3;padding:36px 0;font-size:.9rem}
   footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
   footer .brand{font-size:1.05rem}
+  /* racing style (matches the app) */
+  header{border-bottom:3px solid var(--clay);position:sticky;top:0;z-index:10}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:6px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/12px 12px;opacity:.9;pointer-events:none}
+  h1,h2{font-style:italic;letter-spacing:.01em}
+  footer{position:relative}
+  footer::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/12px 12px}
 </style>
 <script data-goatcounter="https://staggerkarts.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>

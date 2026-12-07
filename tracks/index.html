@@ -46,6 +46,12 @@
   .try img{width:160px;height:160px}
   .try b{font-size:1.25rem}
   footer{color:var(--muted);text-align:center;font-size:.85rem;padding:34px 20px 40px}
+  /* racing style (matches the app) */
+  header{border-bottom:3px solid var(--clay);position:sticky;top:0;z-index:10}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:6px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/12px 12px;opacity:.9;pointer-events:none}
+  h1,h2{font-style:italic;letter-spacing:.01em}
+  footer{position:relative}
+  footer::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/12px 12px}
 </style>
 <script data-goatcounter="https://staggerkarts.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
