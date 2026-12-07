@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 28; // keep in step with VERSION in sw.js
+const APP_VER = 29; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1911,7 +1911,10 @@ const TRACK_DIR = [
     notes: "1/8-mile banked clay oval just north of I-555. Runs the MARS (Mid American Racing Syndicate) point series.",
     nights: "MARS point races on Friday nights: gates open 4:30 PM, drivers' meeting 6:45 PM, racing at 7 PM. Check their Facebook for changes.",
     rulesUrl: "https://nebula.wsimg.com/41d4719278d658a2a0ab86fb0e7998cf?AccessKeyId=4AD94CB280F2FCF7F3F7&disposition=0&alloworigin=1", rulesLabel: "MARS rules (PDF)", rulesNote: "The 2026 MARS class rules and Jonesboro's own track rules are in the Rules tab, in plain words.",
-    fb: "https://www.facebook.com/GrowingRacers", schedule: [] }];
+    fb: "https://www.facebook.com/GrowingRacers", schedule: [] },
+  { key: "91st", name: "91 Short Track", place: "Hanceville, AL", lat: 34.061, lon: -86.768, locName: "Hanceville, AL", rules: "Track rules",
+    notes: "Private backyard track, grassroots flat kart racing. 23451 AL Hwy 91, Hanceville, AL.",
+    nights: "Race dates and rules are posted on their Facebook page.", fb: "https://www.facebook.com/profile.php?id=61553657497206", schedule: [] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
