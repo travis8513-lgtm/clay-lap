@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 61; // keep in step with VERSION in sw.js
+const APP_VER = 62; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1126,6 +1126,9 @@ const SHOPS = [
     fb: "https://www.facebook.com/DIRTKARTNAT", kind: "media",
     sells: "Race broadcasts · photography · driver interviews",
     blurb: "Dirt kart race broadcasts, photos and driver interviews (Saturdays With Sophia). Message them if you want your team or garage featured." },
+  { key: "kvtv", name: "KartVision TV", short: "KartVision TV", fb: "https://www.facebook.com/kartvisiontv", kind: "media",
+    sells: "Live dirt kart races · interviews · shows",
+    blurb: "\"Dirt karting. Covered.\" Live races, driver and track interviews, and the KRT Karting Roundtable show (Tuesdays 7:30 PM ET), all on their Facebook page. Message them to get your track, team or series covered." },
   { key: "phantom", name: "Phantom Racing Chassis", short: "Phantom", place: "China Grove, NC", web: "https://www.shopphantomchassis.com",
     fb: "https://www.facebook.com/PRCNation89",
     sells: "Oval kart chassis · chassis parts",
@@ -1165,7 +1168,7 @@ function shopWire(root, items) {
 }
 function shopsHTML(items) {
   const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank"]],
-    ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn"]]];
+    ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn", "kvtv"]]];
   const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
   return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
     return list.length ? `<div class="muted" style="font-weight:800;margin:12px 0 6px">${t}</div>${list.map(s => shopCard(s, items)).join("")}` : ""; }).join("")}${rest.map(s => shopCard(s, items)).join("")}
@@ -2835,8 +2838,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 61, when: "December 2026", items: [
-    ["🛒", "BMI Karts", "Big kart parts supplier in Versailles, OH. Order online, by phone or in person. Karts → Parts → Parts & shops.", ""]] },
+  { v: 62, when: "December 2026", items: [
+    ["🛒", "BMI Karts", "Big kart parts supplier in Versailles, OH. Order online, by phone or in person. Karts → Parts → Parts & shops.", ""],
+    ["📺", "KartVision TV", "Live dirt kart races, interviews and the Karting Roundtable show. Find it under Data, photos & video in Parts & shops.", ""]] },
   { v: 59, when: "December 2026", items: [
     ["🛒", "Parts & shops got bigger", "Added Phantom Racing Chassis, EC Carburetors, Big Block Clones, Cage Graphix, HP Graphics and DIRT Kart Nation, sorted by type (chassis, engines, parts, graphics, data). Shops now have a Website button too. Karts → Parts → Parts & shops.", ""]] },
   { v: 58, when: "December 2026", items: [
