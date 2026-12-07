@@ -156,11 +156,11 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 49; // keep in step with VERSION in sw.js
-const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
+const APP_VER = 50; // keep in step with VERSION in sw.js
+const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
-for (const k of ["karts", "tracks", "setups", "runs", "tires", "costs", "events", "engines", "elog", "trips", "parts", "prep"]) if (!Array.isArray(db[k])) db[k] = [];
+for (const k of ["karts", "tracks", "setups", "runs", "tires", "costs", "events", "engines", "elog", "trips", "parts", "prep", "drivers", "sponsors", "sale"]) if (!Array.isArray(db[k])) db[k] = [];
 const save = () => { db.saved = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(db)); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -266,8 +266,8 @@ function subNav(items, cur, pick) {
 }
 function renderRace() { $("#hdr-sub").textContent = "Race Day"; subNav([["check", "✅ Checklist"], ["timer", "⏱️ Timer"], ["prep", "🧪 Prep"], ["cal", "📅 Calendar"]], raceView, v => raceView = v);
   ({ check: renderCheck, timer: renderTimer, prep: renderPrep, cal: renderCal })[raceView](); }
-function renderTools() { $("#hdr-sub").textContent = "Tools"; subNav([["calc", "🧮 Calculators"], ["fix", "🔧 Quick fixes"], ["cost", "💵 Costs"]], toolView, v => toolView = v);
-  ({ calc: renderCalc, fix: renderFix, cost: renderCosts })[toolView](); }
+function renderTools() { $("#hdr-sub").textContent = "Tools"; subNav([["calc", "🧮 Calculators"], ["fix", "🔧 Quick fixes"], ["cost", "💵 Costs"], ["sponsors", "🤝 Sponsors"], ["sell", "🏷️ Sell"]], toolView, v => toolView = v);
+  ({ calc: renderCalc, fix: renderFix, cost: renderCosts, sponsors: renderSponsors, sell: renderSell })[toolView](); }
 
 /* ---------- SETUPS ---------- */
 function setupCard(s) {
@@ -307,12 +307,12 @@ function renderSetups() {
   if (filt.kart) list = list.filter(s => s.kartId === filt.kart);
   if (filt.track) list = list.filter(s => s.trackId === filt.track);
   m.innerHTML = `${(rb => rb + (rb.includes("How'd it go") ? "" : checkinNag()))(raceBanner())}${backupNag()}<button class="btn full" id="new-setup">＋ New setup</button>
-    <button class="btn ghost full" id="print-blank" style="margin-top:8px">🖨️ Print a blank setup sheet</button>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="print-blank" style="flex:1">🖨️ Blank setup sheet</button><button class="btn ghost" id="gallery" style="flex:1">📷 Photos &amp; videos</button></div>
     <h3>Kart</h3><div class="chips" id="fk"><button data-v="" class="${!filt.kart ? "on" : ""}">All</button>${db.karts.map(k => `<button data-v="${k.id}" class="${filt.kart === k.id ? "on" : ""}">${esc(kartName(k))}</button>`).join("")}</div>
     <h3 style="margin-top:4px">Track</h3><div class="chips" id="ft"><button data-v="" class="${!filt.track ? "on" : ""}">All</button>${db.tracks.map(t => `<button data-v="${t.id}" class="${filt.track === t.id ? "on" : ""}">${esc(t.name)}</button>`).join("")}</div>
     <div id="list">${list.length ? list.map(setupCard).join("") : `<div class="empty"><div class="big">📋</div>No setups saved${filt.kart || filt.track ? " for this filter" : " yet"}.<br>Tap <b>New setup</b> after your next session.</div>`}</div>
 ${feedbackCard()}`;
-  $("#print-blank").onclick = printBlankSetup;
+  $("#print-blank").onclick = printBlankSetup; $("#gallery").onclick = photoGallery;
   wireFeedback(m);
   $("#new-setup").onclick = () => setupForm(null, { kartId: filt.kart, trackId: filt.track });
   bannerWire(); backupNagWire(); checkinWire();
@@ -384,6 +384,8 @@ function setupForm(id, preset = {}) {
       <label>Photos</label><div class="thumbs" id="f-photos"></div>
       <label class="btn sm ghost" style="display:inline-flex;margin-top:6px">📷 Add photo<input type="file" accept="image/*" id="f-photo-in" multiple hidden></label>
       <div class="hint">Tire wear, the track, the scale screen… Saved on this phone with the setup.</div>
+      <label for="f-videos">Video links</label><textarea id="f-videos" style="min-height:56px" placeholder="Paste a link to the video (Facebook, YouTube, Google Drive…). One per line.">${esc((s.videos || []).join("\n"))}</textarea>
+      <div class="hint">Videos are too big to keep in the app, so save the link: post or upload the video, copy its link, paste it here.</div>
       <label for="f-notes">Notes</label><textarea id="f-notes" placeholder="What did the kart do? What would you change next time?">${esc(s.notes || "")}</textarea></fieldset>
     <div class="row" style="margin-top:14px"><button class="btn full" id="save-setup">Save setup</button></div>
     ${!ex && db.karts.length > 1 ? `<div class="row" style="margin-top:8px"><button class="btn dark full" id="save-next">Save &amp; next kart →</button></div>` : ""}`, root => {
@@ -451,7 +453,7 @@ function setupForm(id, preset = {}) {
       SETUP_FIELDS.forEach(n => { const el = $("#f-" + n); if (el) o[n] = el.value.trim(); });
       o.handling = root.querySelector('.seg[data-name="handling"]').dataset.val || "";
       o.rating = +root.querySelector('.starpick').dataset.val || 0;
-      o.photos = photos;
+      o.photos = photos; o.videos = $("#f-videos").value.split(/\s+/).filter(v => /^https?:\/\//i.test(v));
       if (!ex) db.setups.push(o);
       save(); closeSheet(); render(); cleanPhotos();
       if (goNext) { const i = db.karts.findIndex(k => k.id === o.kartId), nk = db.karts[(i + 1) % db.karts.length];
@@ -489,6 +491,7 @@ function setupDetail(id) {
     <div class="detail-grid" style="margin-top:10px">${rows.map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join("")}</div>
     ${changesHTML(s)}
     ${(s.photos || []).length ? `<h3>Photos</h3><div class="thumbs" id="d-photos"></div>` : ""}
+    ${(s.videos || []).length ? `<h3>Videos</h3><div class="row">${s.videos.map((v, i) => `<a class="btn sm ghost" href="${esc(v)}" target="_blank" rel="noopener">▶ Video ${i + 1}</a>`).join("")}</div>` : ""}
     ${s.notes ? `<h3>Notes</h3><p style="white-space:pre-wrap;margin:0">${esc(s.notes)}</p>` : ""}
     <div class="row" style="margin-top:16px">
       <button class="btn" id="d-edit">Edit</button>
@@ -505,7 +508,7 @@ function setupDetail(id) {
     $("#d-print").onclick = () => printSetup(s, rows);
     $("#d-edit").onclick = () => setupForm(id);
     $("#d-dup").onclick = () => {
-      const o = { ...s, id: uid(), created: Date.now(), date: today(), rating: 0, handling: "", photos: [] }; NO_COPY.forEach(n => o[n] = "");
+      const o = { ...s, id: uid(), created: Date.now(), date: today(), rating: 0, handling: "", photos: [], videos: [] }; NO_COPY.forEach(n => o[n] = "");
       db.setups.push(o); save(); setupForm(o.id); toast("Copied. Change what's different.");
     };
     $("#d-del").onclick = () => { if (confirm("Delete this setup? This can't be undone.")) { db.setups = db.setups.filter(x => x.id !== id); save(); closeSheet(); render(); toast("Deleted"); cleanPhotos(); } };
@@ -983,8 +986,8 @@ function tripForm(trackId, id) {
 
 /* ---------- KARTS TAB (karts / engines / tires) ---------- */
 let kartView = "karts";
-function renderKarts() { $("#hdr-sub").textContent = "Karts"; subNav([["karts", "🏎️ Karts"], ["engines", "🔧 Engines"], ["tires", "🛞 Tires"], ["parts", "🛒 Parts"]], kartView, v => kartView = v);
-  ({ karts: renderKartList, engines: renderEngines, tires: renderTires, parts: renderParts })[kartView](); }
+function renderKarts() { $("#hdr-sub").textContent = "Karts"; subNav([["karts", "🏎️ Karts"], ["drivers", "🧑 Drivers"], ["engines", "🔧 Engines"], ["tires", "🛞 Tires"], ["parts", "🛒 Parts"]], kartView, v => kartView = v);
+  ({ karts: renderKartList, drivers: renderDrivers, engines: renderEngines, tires: renderTires, parts: renderParts })[kartView](); }
 /* ---------- PARTS & SHOPS (parts sellers racers can call or text their list to) ---------- */
 const SHOPS = [
   { key: "waymaker", name: "Waymaker by Bailey Fabworks", short: "Waymaker", owner: "Jeramy Bailey", place: "Bruceton, TN", phone: "731-418-2707",
@@ -1259,7 +1262,7 @@ async function showThumbs(el, ids, onRemove) {
     el.appendChild(d); }
 }
 async function cleanPhotos() { // remove photos that no saved setup uses
-  try { const used = new Set(db.setups.flatMap(x => x.photos || [])); const keys = await ptx("readonly", st => st.getAllKeys());
+  try { const used = new Set(allPhotoIds()); const keys = await ptx("readonly", st => st.getAllKeys());
     for (const k of keys || []) if (!used.has(k)) await photoDel(k); } catch (e) {}
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -1693,7 +1696,7 @@ const nightLine = s => [s.condP && "Practice " + s.condP, s.condH && "Heats " + 
 /* ---------- BACKUPS & MOVING TO A NEW PHONE ---------- */
 async function backupBlob() {
   const photos = {};
-  for (const pid of db.setups.flatMap(x => x.photos || [])) { const b = await photoGet(pid).catch(() => null); if (b) photos[pid] = await blobToURL(b); }
+  for (const pid of allPhotoIds()) { const b = await photoGet(pid).catch(() => null); if (b) photos[pid] = await blobToURL(b); }
   return new Blob([JSON.stringify({ ...db, photos })], { type: "application/json" });
 }
 // viaShare: on a phone, open the share sheet (Save to Files, email, AirDrop...). Falls back to a plain download.
@@ -2102,7 +2105,7 @@ function checkinWire() {
   $("#ci-go").onclick = () => checkinForm($("#ci-go").dataset.d);
   $("#ci-no").onclick = () => { (db.checkins = db.checkins || {})[$("#ci-no").dataset.d] = "skip"; save(); render(); };
 }
-const CI_USED = ["Saving setups", "Lap timer", "Checklists", "Rules", "Race-night forecast", "Nights like tonight", "What changed", "Cheat sheet", "Tire / engine logs", "Prep timers", "Calculators", "Printing"];
+const CI_USED = ["Drivers & age-up", "Sponsors", "Racing resume", "Swap & sell", "Photos & videos", "Saving setups", "Lap timer", "Checklists", "Rules", "Race-night forecast", "Nights like tonight", "What changed", "Cheat sheet", "Tire / engine logs", "Prep timers", "Calculators", "Printing"];
 function checkinForm(d) {
   let rate = 0;
   sheet(`<h2>Quick check-in <button class="x" data-close>×</button></h2>
@@ -2126,6 +2129,301 @@ function checkinForm(d) {
       location.href = "mailto:" + FEEDBACK_TO + "?subject=" + encodeURIComponent("Stagger check-in" + (d ? " " + d : "")) + "&body=" + encodeURIComponent(body);
       closeSheet(); render(); setTimeout(() => toast("Thanks! Just tap Send in your email."), 600);
     };
+  });
+}
+
+/* ---------- SHARE HELPER (share sheet, then copy, then show the text) ---------- */
+async function shareText(text, files) {
+  if (navigator.share) {
+    try { if (files && files.length && navigator.canShare && navigator.canShare({ files })) { await navigator.share({ text, files }); return true; }
+      await navigator.share({ text }); return true; } catch (e) { if (e.name === "AbortError") return false; }
+  }
+  try { await navigator.clipboard.writeText(text); toast("Copied. Paste it in your post or text."); return true; }
+  catch (e) { sheet(`<h2>Copy this <button class="x" data-close>×</button></h2><textarea style="min-height:220px">${esc(text)}</textarea><p class="hint">Press and hold to select it all, then Copy.</p>`); return true; }
+}
+const allPhotoIds = () => [...db.setups.flatMap(x => x.photos || []), ...db.sale.flatMap(x => x.photos || []),
+  ...db.drivers.map(d => d.photo), ...db.sponsors.map(s => s.logo)].filter(Boolean);
+async function addPhotos(input, list) {
+  for (const file of input.files) { try { const pid = "ph" + uid(); await photoPut(pid, await shrinkPhoto(file)); list.push(pid); } catch (err) { toast("Couldn't add that photo"); } }
+  input.value = "";
+}
+
+/* ---------- DRIVERS: age-up, weight & lead helper, racing resume ---------- */
+// AKRA ages go by the driver's age on January 1st of that season. Tracks can use their own ages.
+const AGE_BANDS = [["Kid Kart (Comer 50cc)", 5, 7], ["Rookie / Red Plate (.375″)", 5, 8], ["Junior 1 / Green Plate (.425″)", 8, 10],
+  ["Junior 2 / Purple Plate (.500″)", 10, 12], ["Junior 3 / Blue Plate (.550″)", 12, 15], ["Adult classes (Clone, Predator, Champ…)", 15, 99]];
+const seasonAge = (birth, year) => { if (!birth) return null; const [y, m, d] = birth.split("-").map(Number); return year - y - (m > 1 || d > 1 ? 1 : 0); };
+const nowAge = birth => { if (!birth) return null; const t = new Date(), b = new Date(birth + "T12:00"); let a = t.getFullYear() - b.getFullYear();
+  if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--; return a; };
+const bandsFor = age => age == null ? [] : AGE_BANDS.filter(([, lo, hi]) => age >= lo && age <= hi).map(b => b[0]);
+const seasonYear = () => { const t = new Date(); return t.getMonth() >= 9 ? t.getFullYear() + 1 : t.getFullYear(); }; // Oct–Dec: plan for next season
+const sameName = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+const driverKarts = d => db.karts.filter(k => sameName(k.driver, d.name));
+const lastWt = d => (d.weights || []).slice().sort((a, b) => a.date.localeCompare(b.date)).pop();
+const driverNamesFromKarts = () => [...new Set(db.karts.map(k => (k.driver || "").trim()).filter(Boolean))].filter(n => !db.drivers.some(d => sameName(d.name, n)));
+function leadLine(k, dw) {
+  const min = classMin(k), kw = num(k.kartWeight);
+  if (!min || kw == null || dw == null) return `<div class="mrow"><span>${esc(kartName(k))}</span><span class="sub muted">Add the class, minimum weight and kart weight on the kart to see this</span></div>`;
+  const diff = min - (kw + dw);
+  return `<div class="mrow"><span>${esc(kartName(k))} <small class="muted">${min} lb min</small></span>${diff > 0 ? `<span class="pill due">Add ${diff.toFixed(1)} lbs of lead</span>`
+    : `<span class="pill good">${(-diff).toFixed(1)} lbs over${-diff >= 2 ? " · you can pull lead" : ""}</span>`}</div>`;
+}
+function renderDrivers() {
+  const m = $("#sub"), sy = seasonYear(), add = driverNamesFromKarts();
+  m.innerHTML = `<button class="btn full" id="dr-add">＋ Add driver</button>
+    ${add.length ? `<div class="note">From your karts: ${add.map(n => `<button class="btn sm dark" data-dradd="${esc(n)}" style="margin:4px 4px 0 0">＋ ${esc(n)}</button>`).join("")}</div>` : ""}
+    ${db.drivers.length ? db.drivers.map(d => { const a = seasonAge(d.birth, sy), w = lastWt(d);
+      return `<div class="card" data-dr="${d.id}" style="cursor:pointer"><div class="title">🧑 ${esc(d.name)}${d.number ? " · #" + esc(d.number) : ""}</div>
+        <div class="sub">${a != null ? `${sy} racing age: <b>${a}</b> · ${esc(bandsFor(a).join(" or ") || "check your track's ages")}` : "Add a birthday to see which classes they can run by age"}</div>
+        <div class="sub muted">${w ? `${w.lbs} lbs in full gear · weighed ${fmtDate(w.date)}` : "No weight logged yet"}</div></div>`; }).join("")
+    : `<div class="empty"><div class="big">🧑</div>Add each driver to keep their weight, see which kid classes they can run by age, and make a racing resume for sponsors.</div>`}`;
+  $("#dr-add").onclick = () => driverForm();
+  m.querySelectorAll("[data-dradd]").forEach(b => b.onclick = () => driverForm(null, b.dataset.dradd));
+  m.querySelectorAll("[data-dr]").forEach(c => c.onclick = () => driverDetail(c.dataset.dr));
+}
+function driverForm(id, name) {
+  const d = id ? db.drivers.find(x => x.id === id) : { name: name || "", weights: [] };
+  let photo = d.photo ? [d.photo] : [];
+  sheet(`<h2>${id ? "Edit driver" : "Add driver"} <button class="x" data-close>×</button></h2>
+    <div class="g2"><div><label>Name *</label><input id="dr-name" value="${esc(d.name)}" placeholder="e.g. Johnuh"></div>
+    <div><label>Kart number</label><input id="dr-num" value="${esc(d.number || "")}" placeholder="e.g. 14"></div></div>
+    <div class="g2"><div><label>Birthday</label><input id="dr-birth" type="date" value="${esc(d.birth || "")}"></div>
+    ${id ? "<div></div>" : `<div><label>Weight in full gear</label><input id="dr-wt" inputmode="decimal" placeholder="lbs"></div>`}</div>
+    <div class="hint">The birthday stays on this phone. It's used to work out their racing age (age on January 1st).</div>
+    <label>Hometown</label><input id="dr-town" value="${esc(d.town || "")}" placeholder="e.g. Camden, TN">
+    <label>Photo (for the racing resume)</label><div class="thumbs" id="dr-ph"></div>
+    <label class="btn sm ghost" style="display:inline-flex;margin-top:6px">📷 ${d.photo ? "Change" : "Add"} photo<input type="file" accept="image/*" id="dr-ph-in" hidden></label>
+    <label>About this driver (for sponsors)</label><textarea id="dr-bio" placeholder="e.g. Second season racing, 3 feature wins at Camden, loves working on the kart with Dad">${esc(d.bio || "")}</textarea>
+    <label>What sponsors get from you</label><textarea id="dr-pitch" placeholder="e.g. Your logo on the side pod, a thank-you post after every race night, and our team shirts">${esc(d.pitch || "")}</textarea>
+    <label>Contact for sponsors</label><input id="dr-contact" value="${esc(d.contact || "")}" placeholder="Phone or email to put on the resume">
+    <div class="row" style="margin-top:14px"><button class="btn full" id="dr-save">Save driver</button></div>
+    ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="dr-del">Delete driver</button></div>` : ""}`, () => {
+    const draw = () => showThumbs($("#dr-ph"), photo, () => { photo = []; draw(); }); draw();
+    $("#dr-ph-in").onchange = async e => { const got = []; await addPhotos(e.target, got); if (got.length) photo = [got[0]]; draw(); };
+    $("#dr-save").onclick = () => {
+      const nm = $("#dr-name").value.trim(); if (!nm) return toast("Type the driver's name");
+      const o = id ? d : { id: uid(), weights: [] };
+      Object.assign(o, { name: nm, number: $("#dr-num").value.trim().replace(/^#/, ""), birth: $("#dr-birth").value, town: $("#dr-town").value.trim(),
+        bio: $("#dr-bio").value.trim(), pitch: $("#dr-pitch").value.trim(), contact: $("#dr-contact").value.trim(), photo: photo[0] || "" });
+      const w = !id && num($("#dr-wt").value);
+      if (w) { o.weights.push({ date: today(), lbs: w }); db.karts.filter(k => sameName(k.driver, nm)).forEach(k => k.driverWeight = String(w)); }
+      if (!id) db.drivers.push(o); save(); toast("Driver saved ✓"); driverDetail(o.id); cleanPhotos();
+    };
+    if (id) $("#dr-del").onclick = () => { if (confirm(`Delete ${d.name}? Their karts and setups stay.`)) { db.drivers = db.drivers.filter(x => x.id !== id); save(); closeSheet(); render(); cleanPhotos(); } };
+  });
+}
+function driverDetail(id) {
+  const d = db.drivers.find(x => x.id === id); if (!d) return;
+  const sy = seasonYear(), a1 = seasonAge(d.birth, sy), a2 = seasonAge(d.birth, sy + 1), ks = driverKarts(d), w = lastWt(d);
+  const ws = (d.weights || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const b1 = bandsFor(a1), b2 = bandsFor(a2), gain = b2.filter(b => !b1.includes(b)), lose = b1.filter(b => !b2.includes(b));
+  const kidRows = AGE_BANDS.map(([n, lo, hi]) => `<tr><td style="text-align:left">${esc(n)}<br><small class="muted">ages ${lo}${hi < 99 ? "–" + hi : " & up"}</small></td>
+    <td>${b1.includes(n) ? "✅" : ""}</td><td>${b2.includes(n) ? "✅" : ""}</td></tr>`).join("");
+  sheet(`<h2>🧑 ${esc(d.name)}${d.number ? " · #" + esc(d.number) : ""} <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">${esc([d.birth && "Age " + nowAge(d.birth) + " today", d.town].filter(Boolean).join(" · ")) || "Tap Edit to add a birthday and more"}</p>
+    <div class="thumbs" id="dd-ph"></div>
+    <div class="row"><button class="btn sm ghost" id="dd-edit">Edit</button><button class="btn sm dark" id="dd-res">📄 Racing resume</button></div>
+    <h3>🎂 Class by age</h3>
+    ${a1 == null ? `<p class="muted">Add a birthday (Edit) and Stagger works out which classes they can run each season.</p>` : `
+      <div class="calc-out">${sy} racing age: <b>${a1}</b> · ${sy + 1}: <b>${a2}</b></div>
+      ${gain.length ? `<div class="note">⬆️ <b>In ${sy + 1} they can move up to:</b> ${esc(gain.join(", "))}</div>` : ""}
+      ${lose.length ? `<div class="note">⚠️ <b>After ${sy} they age out of:</b> ${esc(lose.join(", "))}</div>` : ""}
+      <table class="mini"><tr><th style="text-align:left">AKRA class</th><th>${sy}</th><th>${sy + 1}</th></tr>${kidRows}</table>
+      <p class="hint">Racing age = their age on January 1st, and it stays the same all season. These are AKRA's ages; your track can be different, so check their rules (Rules tab).</p>`}
+    <h3>⚖️ Weight</h3>
+    <div class="row"><input id="dd-wt" inputmode="decimal" placeholder="lbs in full gear" style="flex:1;width:auto"><button class="btn sm" id="dd-wt-add">Log weight</button></div>
+    ${ws.length ? `<div class="card" style="padding:4px 14px">${ws.slice(0, 8).map((x, i) => { const prev = ws[i + 1], ch = prev ? x.lbs - prev.lbs : 0;
+      return `<div class="mrow"><span>${fmtDate(x.date)}</span><span><b>${x.lbs} lbs</b>${ch ? ` <small class="muted">${ch > 0 ? "+" : ""}${ch.toFixed(1)}</small>` : ""} <button class="btn sm ghost" data-wdel="${x.date}|${x.lbs}">×</button></span></div>`; }).join("")}</div>`
+      : `<p class="hint">Weigh them in full gear (helmet, suit, shoes) every month or so. Kids grow fast and the lead has to keep up.</p>`}
+    <h3>🔩 Lead</h3>
+    ${ks.length ? `<div class="card" style="padding:4px 14px">${ks.map(k => leadLine(k, w ? w.lbs : null)).join("")}</div>
+      <p class="hint">Kart weight is what you typed on the kart: the kart with the lead it has now, no driver. Weigh in after the race with fuel burned off.</p>`
+      : `<p class="muted">Put <b>${esc(d.name)}</b> as the driver on a kart (Karts → tap the kart → Edit) and Stagger shows how much lead to add or pull.</p>`}`, () => {
+    if (d.photo) showThumbs($("#dd-ph"), [d.photo]);
+    $("#dd-edit").onclick = () => driverForm(id);
+    $("#dd-res").onclick = () => printResume(id);
+    $("#dd-wt-add").onclick = () => { const v = num($("#dd-wt").value); if (!v || v < 20) return toast("Type their weight in lbs");
+      (d.weights = d.weights || []).push({ date: today(), lbs: v }); ks.forEach(k => k.driverWeight = String(v)); save();
+      toast(ks.length ? `Saved ✓ Updated ${ks.map(kartName).join(", ")}` : "Weight saved ✓"); driverDetail(id); };
+    document.querySelectorAll("[data-wdel]").forEach(b => b.onclick = () => { const [dt, lb] = b.dataset.wdel.split("|");
+      const i = d.weights.findIndex(x => x.date === dt && String(x.lbs) === lb); if (i >= 0) d.weights.splice(i, 1); save(); driverDetail(id); });
+  });
+}
+function resumeData(d) {
+  const ids = driverKarts(d).map(k => k.id);
+  const all = db.setups.filter(s => ids.includes(s.kartId));
+  const races = all.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0);
+  const years = [...new Set(races.map(s => (s.date || "").slice(0, 4)))].filter(Boolean).sort().reverse();
+  const stat = list => { const f = list.map(s => parseInt(s.finish)); return { starts: f.length, wins: f.filter(n => n === 1).length, top3: f.filter(n => n <= 3).length, top5: f.filter(n => n <= 5).length }; };
+  const rows = years.map(y => [y, stat(races.filter(s => s.session === "Feature" && s.date.startsWith(y))), stat(races.filter(s => s.session === "Heat" && s.date.startsWith(y)))]);
+  const best = races.filter(s => s.session === "Feature").sort((a, b) => parseInt(a.finish) - parseInt(b.finish) || (b.date || "").localeCompare(a.date || "")).slice(0, 6)
+    .map(s => `${ordinal(parseInt(s.finish))}${s.cars ? " of " + s.cars : ""} · Feature · ${(trackById(s.trackId) || {}).name || ""} · ${fmtDate(s.date)}`);
+  const tracks = [...new Set(all.map(s => (trackById(s.trackId) || {}).name).filter(Boolean))];
+  const classes = [...new Set(driverKarts(d).map(k => k.cls).filter(Boolean))];
+  return { rows, best, tracks, classes };
+}
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"));
+async function printResume(id) {
+  const d = db.drivers.find(x => x.id === id); if (!d) return;
+  const r = resumeData(d), sp = db.sponsors.filter(s => s.status !== "past");
+  let img = ""; if (d.photo) { const b = await photoGet(d.photo).catch(() => null); if (b) img = await blobToURL(b); }
+  const body = `<div style="display:flex;gap:18px;align-items:center;border-bottom:4px solid #c0562b;padding-bottom:12px;margin-bottom:6px">
+      ${img ? `<img src="${img}" style="width:150px;height:150px;object-fit:cover;border-radius:14px">` : ""}
+      <div><div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#c0562b;font-weight:bold">Racing resume</div>
+        <h1 style="font-size:30px">${esc(d.name)}${d.number ? " · #" + esc(d.number) : ""}</h1>
+        <p class="m" style="font-size:15px">${esc([r.classes.join(" / "), d.town, d.birth && "Age " + nowAge(d.birth)].filter(Boolean).join(" · ")) || "Dirt oval kart racer"}</p></div></div>
+    ${d.bio ? `<h2>About</h2><p style="font-size:15px;margin:0">${esc(d.bio)}</p>` : ""}
+    ${r.rows.length ? `<h2>Season by season</h2><table><tr><th>Season</th><th>Feature starts</th><th>Feature wins</th><th>Top 3</th><th>Top 5</th><th>Heat wins</th></tr>
+      ${r.rows.map(([y, f, h]) => `<tr><td>${y}</td><td>${f.starts}</td><td>${f.wins}</td><td>${f.top3}</td><td>${f.top5}</td><td>${h.wins}</td></tr>`).join("")}</table>` : ""}
+    ${r.best.length ? `<h2>Best finishes</h2>${r.best.map(b => `<div class="ck">🏁 ${esc(b)}</div>`).join("")}` : ""}
+    ${r.tracks.length ? `<h2>Where we race</h2><p style="font-size:15px;margin:0">${esc(r.tracks.join(" · "))}</p>` : ""}
+    ${sp.length ? `<h2>Thank you to our sponsors</h2><p style="font-size:15px;margin:0">${esc(sp.map(s => s.name).join(" · "))}</p>` : ""}
+    ${d.pitch ? `<h2>What our sponsors get</h2><p style="font-size:15px;margin:0">${esc(d.pitch)}</p>` : ""}
+    ${d.contact ? `<h2>Contact</h2><p style="font-size:17px;margin:0"><b>${esc(d.contact)}</b></p>` : ""}`;
+  printDoc(`${d.name} racing resume`, body, `${d.name}-racing-resume`);
+}
+
+/* ---------- SPONSORS ---------- */
+const thanksDue = s => s.status !== "past" && db.setups.some(x => x.date && x.date <= today() && x.date > (s.thanked || s.since || ""));
+function renderSponsors() {
+  const m = $("#sub"), act = db.sponsors.filter(s => s.status !== "past"), past = db.sponsors.filter(s => s.status === "past");
+  const val = act.reduce((a, s) => a + (num(s.value) || 0), 0);
+  const card = s => `<div class="card" data-sp="${s.id}" style="cursor:pointer;${s.status === "past" ? "opacity:.7" : ""}"><div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div style="flex:1;min-width:0"><div class="title">🤝 ${esc(s.name)}</div>
+      ${s.gave ? `<div class="sub">${esc(s.gave)}${num(s.value) ? ` · <b>${money(+s.value)}</b>` : ""}</div>` : num(s.value) ? `<div class="sub"><b>${money(+s.value)}</b></div>` : ""}
+      ${s.decal ? `<div class="sub muted">Logo: ${esc(s.decal)}</div>` : ""}${s.promised ? `<div class="sub muted">You promised: ${esc(s.promised)}</div>` : ""}</div>
+      ${thanksDue(s) ? `<span class="pill soon-p">Thank-you due</span>` : ""}</div>
+      ${s.status !== "past" ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-thx="${s.id}">📣 Thank-you post</button></div>` : ""}</div>`;
+  m.innerHTML = `<button class="btn full" id="sp-add">＋ Add sponsor</button>
+    ${val ? `<div class="calc-out" style="margin-top:10px">Sponsor support: <b>${money(val)}</b> from ${act.length} sponsor${act.length === 1 ? "" : "s"}</div>` : ""}
+    ${act.length ? act.map(card).join("") : `<div class="empty"><div class="big">🤝</div>Keep track of who backs you: what they gave, where their logo goes and what you promised.<br>Stagger reminds you to post a thank-you after race nights.</div>`}
+    ${past.length ? `<h3>Past sponsors</h3>${past.map(card).join("")}` : ""}
+    <p class="hint">Asking a business to sponsor you? Make a racing resume: Karts → Drivers → tap a driver → Racing resume.</p>`;
+  $("#sp-add").onclick = () => sponsorForm();
+  m.querySelectorAll("[data-sp]").forEach(c => c.onclick = () => sponsorForm(c.dataset.sp));
+  m.querySelectorAll("[data-thx]").forEach(b => b.onclick = e => { e.stopPropagation(); thanksPost(b.dataset.thx); });
+}
+function lastNightLine() {
+  const d = db.setups.map(s => s.date).filter(x => x && x <= today()).sort().pop(); if (!d) return "";
+  const night = db.setups.filter(s => s.date === d), when = d === today() ? "Tonight" : "On " + evDate(d);
+  const t = (trackById(night[0].trackId) || {}).name;
+  const res = night.filter(s => s.session === "Feature" && parseInt(s.finish) > 0).map(s => { const k = kartById(s.kartId);
+    return `${k ? (k.driver ? k.driver + " in " : "") + kartName(k) : "We"} finished ${ordinal(parseInt(s.finish))} in the feature`; });
+  return res.length ? `${when}${t ? " at " + t : ""}: ${res.join(", and ")}! 🏁` : `${when} we were racing${t ? " at " + t : ""}. 🏁`;
+}
+function thanksPost(id) {
+  const s = db.sponsors.find(x => x.id === id); if (!s) return;
+  const drivers = [...new Set(db.karts.map(k => k.driver).filter(Boolean))];
+  const text = `A big thank you to ${s.name} for supporting ${drivers.length ? drivers.join(" & ") + " and " : ""}our racing team! 🙏\n${lastNightLine()}\nWe couldn't do it without you.${s.phone ? `\nNeed what they do? Call ${s.name}: ${s.phone}` : ""}${s.web ? "\n" + s.web : ""}`;
+  sheet(`<h2>Thank-you post <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">For ${esc(s.name)}. Change anything you want, then share it.</p>
+    <textarea id="thx-text" style="min-height:200px">${esc(text)}</textarea>
+    <p class="hint">Add a photo of the kart with their logo when you post it. Tag their page if they have one.</p>
+    <div class="row" style="margin-top:12px"><button class="btn full" id="thx-go">📤 Share or copy</button></div>`, () => {
+    $("#thx-go").onclick = async () => { if (await shareText($("#thx-text").value)) { s.thanked = today(); save(); closeSheet(); render(); } };
+  });
+}
+function sponsorForm(id) {
+  const s = id ? db.sponsors.find(x => x.id === id) : { status: "current", since: today() };
+  let logo = s.logo ? [s.logo] : [];
+  sheet(`<h2>${id ? "Sponsor" : "Add sponsor"} <button class="x" data-close>×</button></h2>
+    <label>Business name *</label><input id="sp-name" value="${esc(s.name || "")}" placeholder="e.g. Smith's Towing">
+    <div class="g2"><div><label>Contact person</label><input id="sp-who" value="${esc(s.who || "")}"></div><div><label>Phone</label><input id="sp-phone" inputmode="tel" value="${esc(s.phone || "")}"></div></div>
+    <label>Website or Facebook</label><input id="sp-web" value="${esc(s.web || "")}" placeholder="Goes in your thank-you posts">
+    <div class="g2"><div><label>What they give</label><input id="sp-gave" value="${esc(s.gave || "")}" placeholder="e.g. Cash, tires, entry fees"></div>
+    <div><label>Worth about ($)</label><input id="sp-val" inputmode="decimal" value="${esc(s.value || "")}" placeholder="0"></div></div>
+    <div class="g2"><div><label>Since</label><input id="sp-since" type="date" value="${esc(s.since || "")}"></div>
+    <div><label>Status</label><select id="sp-status"><option value="current" ${s.status !== "past" ? "selected" : ""}>Current</option><option value="past" ${s.status === "past" ? "selected" : ""}>Past</option></select></div></div>
+    <label>Where their logo goes</label><input id="sp-decal" value="${esc(s.decal || "")}" placeholder="e.g. Both side pods on #14, back of the shirts">
+    <label>What you promised them</label><textarea id="sp-prom" placeholder="e.g. Thank-you post after every race, their banner at the trailer">${esc(s.promised || "")}</textarea>
+    <label>Their logo</label><div class="thumbs" id="sp-logo"></div>
+    <label class="btn sm ghost" style="display:inline-flex;margin-top:6px">📷 ${s.logo ? "Change" : "Add"} logo<input type="file" accept="image/*" id="sp-logo-in" hidden></label>
+    <label>Notes</label><textarea id="sp-notes">${esc(s.notes || "")}</textarea>
+    ${s.thanked ? `<p class="hint">Last thank-you post: ${fmtDate(s.thanked)}</p>` : ""}
+    <div class="row" style="margin-top:14px"><button class="btn full" id="sp-save">Save</button></div>
+    ${id ? `<div class="row" style="margin-top:8px">${s.status !== "past" ? `<button class="btn dark" id="sp-thx">📣 Thank-you post</button>` : ""}<button class="btn danger" id="sp-del">Delete</button></div>` : ""}`, () => {
+    const draw = () => showThumbs($("#sp-logo"), logo, () => { logo = []; draw(); }); draw();
+    $("#sp-logo-in").onchange = async e => { const got = []; await addPhotos(e.target, got); if (got.length) logo = [got[0]]; draw(); };
+    $("#sp-save").onclick = () => { const nm = $("#sp-name").value.trim(); if (!nm) return toast("Type the business name");
+      const o = id ? s : { id: uid() };
+      Object.assign(o, { name: nm, who: $("#sp-who").value.trim(), phone: $("#sp-phone").value.trim(), web: $("#sp-web").value.trim(), gave: $("#sp-gave").value.trim(),
+        value: $("#sp-val").value.trim().replace(/[$,]/g, ""), since: $("#sp-since").value, status: $("#sp-status").value, decal: $("#sp-decal").value.trim(),
+        promised: $("#sp-prom").value.trim(), notes: $("#sp-notes").value.trim(), logo: logo[0] || "" });
+      if (!id) db.sponsors.push(o); save(); closeSheet(); render(); toast("Saved ✓"); cleanPhotos(); };
+    if ($("#sp-thx")) $("#sp-thx").onclick = () => thanksPost(id);
+    if (id) $("#sp-del").onclick = () => { if (confirm(`Delete ${s.name}?`)) { db.sponsors = db.sponsors.filter(x => x.id !== id); save(); closeSheet(); render(); cleanPhotos(); } };
+  });
+}
+
+/* ---------- SWAP & SELL ---------- */
+const SALE_COND = ["New", "Like new", "Used, good shape", "Needs work"];
+function saleText(list) {
+  const one = x => `${x.name}${num(x.price) != null ? " – " + money(+x.price) : ""}${x.cond ? " (" + x.cond.toLowerCase() + ")" : ""}${x.desc ? "\n" + x.desc : ""}`;
+  const where = list.map(x => x.pickup).find(Boolean);
+  return (list.length === 1 ? "FOR SALE: " + one(list[0]) : "KART PARTS FOR SALE 🏁\n" + list.map(x => "• " + one(x).replace(/\n/g, "\n   ")).join("\n"))
+    + (where ? "\nPickup: " + where : "") + "\nMessage me if you're interested!";
+}
+async function salePost(list) {
+  const files = [];
+  for (const x of list) for (const pid of (x.photos || []).slice(0, 4)) { const b = await photoGet(pid).catch(() => null); if (b) files.push(new File([b], pid + ".jpg", { type: "image/jpeg" })); }
+  await shareText(saleText(list), files.slice(0, 10));
+}
+function renderSell() {
+  const m = $("#sub"), sell = db.sale.filter(x => !x.sold).sort((a, b) => (b.created || 0) - (a.created || 0)), sold = db.sale.filter(x => x.sold);
+  const card = x => `<div class="card" data-sl="${x.id}" style="cursor:pointer;display:flex;gap:12px;align-items:center${x.sold ? ";opacity:.7" : ""}">
+      <div class="thumbs" id="slt-${x.id}" style="margin:0;flex:none"></div>
+      <div style="flex:1;min-width:0"><div class="title">${esc(x.name)}</div><div class="sub"><b>${x.sold ? "Sold" + (num(x.soldFor) != null ? " for " + money(+x.soldFor) : "") : num(x.price) != null ? money(+x.price) : "Make an offer"}</b>${x.cond ? " · " + esc(x.cond) : ""}</div></div></div>`;
+  const soldTot = sold.reduce((a, x) => a + (num(x.soldFor) || 0), 0);
+  m.innerHTML = `<button class="btn full" id="sl-add">＋ Add something to sell</button>
+    <p class="hint">Old tires, spare sprockets, a whole kart. Stagger writes the post for Facebook, Marketplace or a swap meet.</p>
+    ${sell.length ? sell.map(card).join("") : `<div class="empty"><div class="big">🏷️</div>Nothing for sale right now.</div>`}
+    ${sell.length > 1 ? `<button class="btn ghost full" id="sl-all">📣 Post everything as one list</button>` : ""}
+    ${sold.length ? `<h3>Sold${soldTot ? " · " + money(soldTot) : ""}</h3>${sold.map(card).join("")}` : ""}`;
+  $("#sl-add").onclick = () => saleForm();
+  if ($("#sl-all")) $("#sl-all").onclick = () => salePost(sell);
+  m.querySelectorAll("[data-sl]").forEach(c => c.onclick = () => saleForm(c.dataset.sl));
+  [...sell, ...sold].forEach(x => { if ((x.photos || []).length) showThumbs($("#slt-" + x.id), x.photos.slice(0, 1)); });
+}
+function saleForm(id) {
+  const x = id ? db.sale.find(y => y.id === id) : { cond: "Used, good shape", photos: [], pickup: db.drivers.map(d => d.town).find(Boolean) || "" };
+  let photos = (x.photos || []).slice();
+  sheet(`<h2>${id ? "For sale" : "Sell something"} <button class="x" data-close>×</button></h2>
+    <label>What is it *</label><input id="sl-name" value="${esc(x.name || "")}" placeholder="e.g. Set of Burris SS33A, 2 nights on them">
+    <div class="g2"><div><label>Price ($)</label><input id="sl-price" inputmode="decimal" value="${esc(x.price || "")}" placeholder="Blank = make an offer"></div>
+    <div><label>Condition</label><select id="sl-cond">${SALE_COND.map(c => `<option ${c === x.cond ? "selected" : ""}>${c}</option>`).join("")}</select></div></div>
+    <label>Details</label><textarea id="sl-desc" placeholder="Size, part number, how many nights, why you're selling">${esc(x.desc || "")}</textarea>
+    <label>Pickup</label><input id="sl-pick" value="${esc(x.pickup || "")}" placeholder="e.g. Camden Kart Racing on race night, or Camden, TN">
+    <label>Photos</label><div class="thumbs" id="sl-ph"></div>
+    <label class="btn sm ghost" style="display:inline-flex;margin-top:6px">📷 Add photo<input type="file" accept="image/*" id="sl-ph-in" multiple hidden></label>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="sl-save">Save</button></div>
+    ${id ? `<div class="row" style="margin-top:8px">${x.sold ? `<button class="btn ghost" id="sl-unsold">Put back for sale</button>` : `<button class="btn dark" id="sl-post">📣 Make a post</button><button class="btn ghost" id="sl-sold">✓ Sold it</button>`}
+      <button class="btn danger" id="sl-del">Delete</button></div>` : ""}`, () => {
+    const draw = () => showThumbs($("#sl-ph"), photos, pid => { photos = photos.filter(p => p !== pid); draw(); }); draw();
+    $("#sl-ph-in").onchange = async e => { await addPhotos(e.target, photos); draw(); };
+    const keep = () => { const nm = $("#sl-name").value.trim(); if (!nm) { toast("Type what you're selling"); return false; }
+      Object.assign(x, { name: nm, price: $("#sl-price").value.trim().replace(/[$,]/g, ""), cond: $("#sl-cond").value, desc: $("#sl-desc").value.trim(), pickup: $("#sl-pick").value.trim(), photos });
+      if (!id) { x.id = uid(); x.created = Date.now(); db.sale.push(x); } save(); return true; };
+    $("#sl-save").onclick = () => { if (keep()) { closeSheet(); render(); toast("Saved ✓ Tap it to make a post"); cleanPhotos(); } };
+    if ($("#sl-post")) $("#sl-post").onclick = () => { if (keep()) salePost([x]); };
+    if ($("#sl-sold")) $("#sl-sold").onclick = () => { if (!keep()) return; const p = prompt("What did it sell for? ($)", x.price || ""); if (p === null) return;
+      x.sold = today(); x.soldFor = String(p).replace(/[$,]/g, "").trim(); save(); closeSheet(); render(); toast("Sold ✓"); };
+    if ($("#sl-unsold")) $("#sl-unsold").onclick = () => { x.sold = ""; save(); closeSheet(); render(); };
+    if (id) $("#sl-del").onclick = () => { if (confirm("Delete this?")) { db.sale = db.sale.filter(y => y.id !== id); save(); closeSheet(); render(); cleanPhotos(); } };
+  });
+}
+
+/* ---------- RACE-NIGHT PHOTOS & VIDEOS ---------- */
+function photoGallery() {
+  const withMedia = db.setups.filter(s => (s.photos || []).length || (s.videos || []).length);
+  const nights = [...new Set(withMedia.map(s => s.date + "|" + s.trackId))].sort().reverse();
+  sheet(`<h2>📷 Race-night photos &amp; videos <button class="x" data-close>×</button></h2>
+    ${nights.length ? nights.map((n, i) => { const [d, tid] = n.split("|"), ss = withMedia.filter(s => s.date === d && s.trackId === tid), vids = ss.flatMap(s => s.videos || []);
+      return `<h3>${evDate(d)} · ${esc((trackById(tid) || {}).name || "")}</h3><div class="thumbs" id="gal-${i}"></div>
+        ${vids.length ? `<div class="row">${vids.map((v, j) => `<a class="btn sm ghost" href="${esc(v)}" target="_blank" rel="noopener">▶ Video ${j + 1}</a>`).join("")}</div>` : ""}
+        <div class="chips" style="margin-top:6px">${ss.map(s => { const k = kartById(s.kartId); return `<button data-gs="${s.id}">${esc((k ? kartName(k) : "Setup") + (s.session ? " · " + s.session : ""))}</button>`; }).join("")}</div>`; }).join("")
+    : `<div class="empty"><div class="big">📷</div>No photos or videos yet.<br>Add them when you save a setup: tire wear, the track, the scale screen, a video of the feature.</div>`}`, root => {
+    nights.forEach((n, i) => { const [d, tid] = n.split("|"); showThumbs($("#gal-" + i), withMedia.filter(s => s.date === d && s.trackId === tid).flatMap(s => s.photos || [])); });
+    root.querySelectorAll("[data-gs]").forEach(b => b.onclick = () => setupDetail(b.dataset.gs));
   });
 }
 
@@ -2895,7 +3193,7 @@ function renderMore() {
         const d = JSON.parse(r.result);
         if (!d || !Array.isArray(d.karts) || !Array.isArray(d.tracks) || !Array.isArray(d.setups)) throw 0;
         if (!confirm(`Replace what's on this phone with the backup (${d.karts.length} karts, ${d.tracks.length} tracks, ${d.setups.length} setups)?`)) return;
-        for (const k of ["runs", "tires", "costs", "events", "engines", "elog", "trips", "parts", "prep"]) if (!Array.isArray(d[k])) d[k] = [];
+        for (const k of ["runs", "tires", "costs", "events", "engines", "elog", "trips", "parts", "prep", "drivers", "sponsors", "sale"]) if (!Array.isArray(d[k])) d[k] = [];
         const photos = d.photos || {}; delete d.photos;
         db = d; save();
         for (const [pid, url] of Object.entries(photos)) { try { await photoPut(pid, await (await fetch(url)).blob()); } catch (e) {} }
