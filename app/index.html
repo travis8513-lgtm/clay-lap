@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 68; // keep in step with VERSION in sw.js
+const APP_VER = 69; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2259,6 +2259,13 @@ const TRACK_DIR = [
     notes: "Dirt kart track at 1518 Paradise Dr, Sellers, SC (between Sellers and Latta). Hosts WKA Dirt Series races and its own Triple Crown. Big race: the Wayne Poole Memorial ($10,092 to win in 2026, pays top 10, livestreamed on RevX TV) during the two-day Thanksgiving in Paradise.",
     nights: "The 2027 schedule isn't posted yet. Thanksgiving in Paradise (Wayne Poole Memorial) is Thanksgiving weekend each year. Watch their Facebook page.",
     fb: "https://www.facebook.com/paradiseraceway", schedule: [] },
+  { key: "wkadirt", name: "WKA Dirt Series (Daytona KartWeek)", place: "Daytona Beach, FL (series runs at many tracks)", lat: 29.185, lon: -81.070, locName: "Daytona Beach, FL", rules: "Other",
+    notes: "The World Karting Association's speedway dirt series (WKA, Concord, NC: 704-455-1606, worldkarting.com). WKA membership is required to race (it covers insurance). Runs WKA engine and competition rules, HBM Reaper and Vega tire classes. Includes the National Series, Regional Championship Series, Commonwealth Series, WKA Grand Nationals and All-Stars. 2026 stops included Tri County Kartway, Paradise Raceway (Moree Birthday Bash), Coleridge, Woodleaf and Hunterstown.",
+    nights: "53rd Daytona KartWeek Dirt Championships at the Daytona International Speedway Flat Track: registration at the track Dec 26, racing Dec 27 (Grand Nationals), Dec 28 and Dec 29 (WKA All-Stars), rain date Dec 30, 2026. Pre-entry (optional, saves money) closes Dec 18 at raceselect.com. Parking questions: Savanna, 704-914-5550. The 2027 series schedule isn't out yet.",
+    rulesUrl: "https://www.worldkarting.com/series/speedway-dirt/", rulesLabel: "WKA dirt rules & eligibility",
+    fb: "https://www.facebook.com/wkadirt",
+    schedule: [{ date: "2026-12-26", note: "Daytona KartWeek: registration at the track" }, { date: "2026-12-27", note: "Daytona KartWeek Dirt, day 1: WKA Grand Nationals" },
+      { date: "2026-12-28", note: "Daytona KartWeek Dirt, day 2" }, { date: "2026-12-29", note: "Daytona KartWeek Dirt, day 3: WKA All-Stars" }] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
@@ -2866,8 +2873,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 68, when: "December 2026", items: [
-    ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL, with its 2027 dates, and Paradise Raceway in Sellers, SC. Tracks → Add a track.", ""]] },
+  { v: 69, when: "December 2026", items: [
+    ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL, with its 2027 dates, Paradise Raceway in Sellers, SC, and the WKA Dirt Series with Daytona KartWeek (Dec 26–29). Tracks → Add a track.", ""]] },
   { v: 63, when: "December 2026", items: [
     ["🛒", "BMI Karts", "Big kart parts supplier in Versailles, OH. Order online, by phone or in person. Karts → Parts → Parts & shops.", ""],
     ["📺", "KartVision TV", "Live dirt kart races, interviews and the Karting Roundtable show. Find it under Data, photos & video in Parts & shops.", ""],
