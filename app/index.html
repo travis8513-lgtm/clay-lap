@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 32; // keep in step with VERSION in sw.js
+const APP_VER = 34; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1934,7 +1934,24 @@ const TRACK_DIR = [
     schedule: [{ date: "2027-01-01", note: "Liberty Indoors" }, { date: "2027-01-02", note: "Liberty Indoors" }, { date: "2027-01-16", note: "Liberty Indoors" }, { date: "2027-02-13", note: "Liberty Indoors" }] },
   { key: "benton", name: "Benton Speedway", place: "Benton, MO", lat: 37.098, lon: -89.563, locName: "Benton, MO", size: "1/8 mile", rules: "Track rules",
     notes: "1/8-mile go-kart track at 817 County Road 505, Benton, MO, next to a 3/8-mile dirt car track.", nights: "Kart race dates are posted on their Facebook page.",
-    fb: "https://www.facebook.com/BentonSpeedway", schedule: [] }];
+    fb: "https://www.facebook.com/BentonSpeedway", schedule: [] },
+  { key: "corbin", name: "Corbin Kart Track", place: "Corbin, KY", lat: 36.949, lon: -84.097, locName: "Corbin, KY", rules: "Track rules",
+    notes: "Kart track in the infield of the old Corbin Speedway, 6194 Cumberland Falls Hwy, Corbin, KY. Backyard-style racing: no tire additives, and the leader runs the top. Classes: Light Predator, Heavy Predator, Modified Clone, Rookie.",
+    nights: "Friday nights. The 2027 spring schedule isn't out yet (they aimed for late March or early April last year). Rules are on their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=61586871977123", schedule: [] },
+  { key: "22a", name: "22A Speedway", place: "Luray, TN", lat: 35.591, lon: -88.576, locName: "Luray, TN", rules: "AKRA",
+    notes: "Dirt oval kart track at 455 Highway 22A, Luray, TN. Open tire rule, AKRA and NKA engine rules. Races spring through fall.",
+    nights: "Spring through fall. The 2027 dates aren't posted yet. Watch their Facebook page.",
+    fb: "https://www.facebook.com/22ASpeedway", schedule: [] },
+  { key: "butlerbanks", name: "Butler Banks Speedway", place: "Woodlawn, TN", lat: 36.544, lon: -87.511, locName: "Woodlawn, TN", rules: "Track rules",
+    notes: "Go-kart track at 2697 Outlaw Rd, Woodlawn, TN (near Clarksville).", nights: "The 2027 dates aren't posted yet. Watch their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=61585965303922", schedule: [] },
+  { key: "adjhearts", name: "Adjoining Hearts Raceway", place: "Woodlawn, TN", lat: 36.544, lon: -87.511, locName: "Woodlawn, TN", rules: "Track rules",
+    notes: "Go-kart track at 2635 Liverpool Rd, Woodlawn, TN (near Clarksville).", nights: "Race dates are posted on their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=61586954367061", schedule: [] },
+  { key: "sleepyhollow", name: "Sleepy Hollow Speedway", place: "Indian Mound, TN", lat: 36.501, lon: -87.694, locName: "Indian Mound, TN", rules: "Track rules",
+    notes: "Dirt oval kart track at 537 Gillum Hollow Rd, Indian Mound, TN. Hosts the yearly Trick or Traction race in October.", nights: "Race dates are posted on their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=61575321410720", schedule: [] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
