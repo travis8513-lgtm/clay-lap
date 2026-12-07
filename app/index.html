@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 47; // keep in step with VERSION in sw.js
+const APP_VER = 48; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2055,7 +2055,11 @@ const TRACK_DIR = [
   { key: "bir", name: "B.I.R. Speedway", place: "Boaz, AL", lat: 34.201, lon: -86.166, locName: "Boaz, AL", rules: "Track rules",
     notes: "Dirt kart track in Boaz, AL. NKA clone rules (section 40.4) for the plate and beginner classes. Classes they've run: Beginner, Beginner A, Beginner K, Super Stock, Box Stock, B.I.R. Bellas (ladies), Red Plate, Blue Plate, Clone, RWYB, Southern Unlimited. Big race: the Rusty Nance Memorial.",
     nights: "Race dates and events are posted in their Facebook group (b.i.r speedway).",
-    fb: "https://www.facebook.com/groups/512969239598066", schedule: [] }];
+    fb: "https://www.facebook.com/groups/512969239598066", schedule: [] },
+  { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
+    notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
+    nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
+    fb: "https://www.facebook.com/593Club", schedule: [{ date: "2026-12-12", note: "593 Winter Points Series, night 17" }] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
