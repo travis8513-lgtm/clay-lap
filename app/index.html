@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 24; // keep in step with VERSION in sw.js
+const APP_VER = 25; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -301,7 +301,7 @@ function renderSetups() {
   let list = db.setups.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0));
   if (filt.kart) list = list.filter(s => s.kartId === filt.kart);
   if (filt.track) list = list.filter(s => s.trackId === filt.track);
-  m.innerHTML = `${raceBanner()}${backupNag()}<button class="btn full" id="new-setup">＋ New setup</button>
+  m.innerHTML = `${(rb => rb + (rb.includes("How'd it go") ? "" : checkinNag()))(raceBanner())}${backupNag()}<button class="btn full" id="new-setup">＋ New setup</button>
     <button class="btn ghost full" id="print-blank" style="margin-top:8px">🖨️ Print a blank setup sheet</button>
     <h3>Kart</h3><div class="chips" id="fk"><button data-v="" class="${!filt.kart ? "on" : ""}">All</button>${db.karts.map(k => `<button data-v="${k.id}" class="${filt.kart === k.id ? "on" : ""}">${esc(kartName(k))}</button>`).join("")}</div>
     <h3 style="margin-top:4px">Track</h3><div class="chips" id="ft"><button data-v="" class="${!filt.track ? "on" : ""}">All</button>${db.tracks.map(t => `<button data-v="${t.id}" class="${filt.track === t.id ? "on" : ""}">${esc(t.name)}</button>`).join("")}</div>
@@ -310,7 +310,7 @@ ${feedbackCard()}`;
   $("#print-blank").onclick = printBlankSetup;
   wireFeedback(m);
   $("#new-setup").onclick = () => setupForm(null, { kartId: filt.kart, trackId: filt.track });
-  bannerWire(); backupNagWire();
+  bannerWire(); backupNagWire(); checkinWire();
   $("#fk").querySelectorAll("button").forEach(b => b.onclick = () => { filt.kart = b.dataset.v; render(); });
   $("#ft").querySelectorAll("button").forEach(b => b.onclick = () => { filt.track = b.dataset.v; render(); });
   m.querySelectorAll("[data-setup]").forEach(c => c.onclick = () => setupDetail(c.dataset.setup));
@@ -523,6 +523,7 @@ function renderTracks() {
 function trackForm(id) {
   const t = id ? trackById(id) : {};
   sheet(`<h2>${id ? "Edit track" : "Add track"} <button class="x" data-close>×</button></h2>
+    ${!id ? dirPicker() : ""}
     <label>Track name *</label><input id="t-name" value="${esc(t.name || "")}" placeholder="e.g. Camden Kart Racing">
     <label>City, state</label><input id="t-place" value="${esc(t.place || "")}" placeholder="e.g. Camden, TN">
     <div class="g2"><div><label>Size</label><input id="t-size" value="${esc(t.size || "")}" placeholder="e.g. 1/8 mile"></div>
@@ -537,6 +538,12 @@ function trackForm(id) {
     ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="t-del">Delete track</button></div>` : ""}`, () => {
     let loc = t.lat != null ? { lat: t.lat, lon: t.lon, locName: t.locName } : null;
     const setLoc = (l) => { loc = l; $("#t-loc").textContent = "📍 " + l.locName; $("#t-geo").innerHTML = ""; };
+    let dirKey = t.dirKey || "";
+    document.querySelectorAll("[data-dir]").forEach(b => b.onclick = () => { const d = TRACK_DIR.find(x => x.key === b.dataset.dir); dirKey = d.key;
+      $("#t-name").value = d.name; $("#t-place").value = d.place || ""; if (d.size) $("#t-size").value = d.size; if (d.rules) $("#t-rules").value = d.rules; if (d.clay) $("#t-clay").value = d.clay;
+      if (d.lat != null) setLoc({ lat: d.lat, lon: d.lon, locName: d.locName || d.place }); else $("#t-loc").textContent = "Not set yet. Tap \"I'm at the track\" when you're there, so the weather works.";
+      if (d.notes && !$("#t-notes").value) $("#t-notes").value = d.notes;
+      document.querySelectorAll("[data-dir]").forEach(x => x.classList.toggle("ghost", x !== b)); toast("Filled in ✓ Now tap Save track"); });
     $("#t-here").onclick = () => {
       if (!navigator.geolocation) return toast("This phone can't share its location");
       $("#t-loc").textContent = "Finding you…";
@@ -558,7 +565,7 @@ function trackForm(id) {
       const name = $("#t-name").value.trim(); if (!name) return toast("Give the track a name");
       const o = id ? t : { id: uid() };
       if (loc) Object.assign(o, loc);
-      o.clay = $("#t-clay").value;
+      o.clay = $("#t-clay").value; if (dirKey) o.dirKey = dirKey;
       Object.assign(o, { name, place: $("#t-place").value.trim(), size: $("#t-size").value.trim(), rules: $("#t-rules").value, notes: $("#t-notes").value.trim() });
       if (!id) db.tracks.push(o); save(); closeSheet(); toast("Track saved ✓"); render();
     };
@@ -583,6 +590,7 @@ function trackDetail(id) {
   sheet(`<h2>${esc(t.name)} <button class="x" data-close>×</button></h2>
     <p class="muted" style="margin-top:-6px">${esc([t.place, t.size, t.clay, t.rules].filter(Boolean).join(" · "))}</p>
     <button class="btn full" id="td-cheat">📄 Cheat sheet &amp; lap-time chart</button>
+    ${dirInfo(t)}
     ${t.notes ? `<div class="note" style="white-space:pre-wrap">${esc(t.notes)}</div>` : ""}
     <h3>📝 Track log</h3>
     ${tripsFor(id).slice(0, 5).map(tripCard).join("") || `<p class="muted">Write down what the track was like each trip: moisture, clay, where the groove went.</p>`}
@@ -593,7 +601,7 @@ function trackDetail(id) {
       <button class="btn ghost" id="td-all">See all ${ss.length}</button><button class="btn ghost" id="td-edit">Edit track</button></div>`, root => {
     root.querySelectorAll("[data-setup]").forEach(c => c.onclick = () => setupDetail(c.dataset.setup));
     $("#td-new").onclick = () => setupForm(null, { trackId: id });
-    $("#td-cheat").onclick = () => cheatSheet(id);
+    $("#td-cheat").onclick = () => cheatSheet(id); dirWire(t);
     $("#td-all").onclick = () => { closeSheet(); filt = { kart: "", track: id }; go("setups"); };
     $("#td-edit").onclick = () => trackForm(id);
     $("#td-trip").onclick = () => tripForm(id);
@@ -1888,6 +1896,78 @@ const FIRST_NIGHT = ["<b>Before you go:</b> check the helmet sticker (Rules → 
   "<b>After the checkered,</b> go straight to the scales if they wave you in. Don't touch the kart until tech is done.",
   "<b>Before you leave,</b> save how it went in Stagger. Next time at this track, you'll know where to start."];
 
+/* ---------- BUILT-IN TRACK LIST ---------- */
+// Tracks racers can pick instead of typing everything in. Add more as tracks come on board.
+// schedule: [{ date: "YYYY-MM-DD", note }]  ·  time: "6:00 PM"  ·  nights: plain-words schedule
+const TRACK_DIR = [
+  { key: "camden", name: "Camden Kart Racing", place: "Camden, TN", lat: 36.059, lon: -88.097, locName: "Camden, TN", rules: "Track rules", schedule: [] },
+  { key: "41a", name: "41A Speedway", place: "", rules: "Track rules", rulesNote: "41A Speedway's local class rules are in the Rules tab, marked with the track's name.", schedule: [] }];
+const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
+function dirPicker() {
+  const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
+  return `<div class="note"><b>Pick your track</b> and it fills in for you:<div>${left.map(d => `<button type="button" class="btn sm dark" data-dir="${d.key}" style="margin:6px 6px 0 0">${esc(d.name)}${d.place ? " · " + esc(d.place) : ""}</button>`).join("")}</div>
+    <div class="sub" style="margin-top:6px">Don't see yours? Type it in below.</div></div>`;
+}
+function dirInfo(t) {
+  const d = dirFor(t); if (!d) return "";
+  const up = d.schedule.filter(x => x.date >= today()), have = up.filter(x => db.events.some(e => e.trackId === t.id && e.date === x.date)).length;
+  if (!d.nights && !d.rulesNote && !up.length && !d.fb) return "";
+  return `<div class="card" style="padding:10px 14px"><div class="title">🏁 Track info</div>
+    ${d.nights ? `<div class="sub">${esc(d.nights)}</div>` : ""}${d.rulesNote ? `<div class="sub">${esc(d.rulesNote)}</div>` : ""}
+    <div class="row" style="margin-top:6px">${d.rulesNote ? `<button class="btn sm ghost" id="td-rules">📋 Local rules</button>` : ""}
+      ${up.length > have ? `<button class="btn sm" id="td-sched">📅 Add ${up.length - have} race night${up.length - have === 1 ? "" : "s"} to my calendar</button>` : up.length ? `<span class="pill">✓ Schedule on your calendar</span>` : ""}
+      ${d.fb ? `<a class="btn sm ghost" href="${esc(d.fb)}" target="_blank" rel="noopener">Track's Facebook</a>` : ""}</div></div>`;
+}
+function dirWire(t) {
+  const d = dirFor(t); if (!d) return;
+  if ($("#td-rules")) $("#td-rules").onclick = () => { closeSheet(); go("rules"); };
+  if ($("#td-sched")) $("#td-sched").onclick = () => { let n = 0;
+    d.schedule.filter(x => x.date >= today() && !db.events.some(e => e.trackId === t.id && e.date === x.date)).forEach(x => { db.events.push({ id: uid(), date: x.date, trackId: t.id, time: d.time || "", note: x.note || "" }); n++; });
+    save(); toast(`Added ${n} race night${n === 1 ? "" : "s"} ✓`); trackDetail(t.id); };
+}
+
+/* ---------- TESTER CHECK-IN (after a race night) ---------- */
+function lastRaceDay() {
+  const t0 = today();
+  return [...db.setups.map(s => s.date), ...db.runs.map(r => r.date), ...db.events.map(e => e.date)].filter(d => d && d < t0 && daysTo(d) >= -4).sort().pop() || "";
+}
+function checkinNag() {
+  const d = lastRaceDay(); if (!d || (db.checkins || {})[d]) return "";
+  return `<div class="banner">🙋 <b>How'd Stagger do at the track on ${evDate(d)}?</b> Takes 30 seconds, and it tells us what to fix and build next.
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="ci-go" data-d="${d}">Tell us</button><button class="btn sm ghost" id="ci-no" data-d="${d}">Not now</button></div></div>`;
+}
+function checkinWire() {
+  if (!$("#ci-go")) return;
+  $("#ci-go").onclick = () => checkinForm($("#ci-go").dataset.d);
+  $("#ci-no").onclick = () => { (db.checkins = db.checkins || {})[$("#ci-no").dataset.d] = "skip"; save(); render(); };
+}
+const CI_USED = ["Saving setups", "Lap timer", "Checklists", "Rules", "Race-night forecast", "Nights like tonight", "What changed", "Cheat sheet", "Tire / engine logs", "Prep timers", "Calculators", "Printing"];
+function checkinForm(d) {
+  let rate = 0;
+  sheet(`<h2>Quick check-in <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">${d ? "Race night: " + evDate(d) : "Tell us how Stagger is working for you."}</p>
+    <label>What did you use? Tap all that apply.</label><div class="chips" id="ci-used">${CI_USED.map(u => `<button type="button" data-v="${esc(u)}">${esc(u)}</button>`).join("")}</div>
+    <label>How much did it help?</label><div class="chips" id="ci-rate">${["1 · Not much", "2", "3 · Some", "4", "5 · A lot"].map((x, i) => `<button type="button" data-v="${i + 1}">${x}</button>`).join("")}</div>
+    <label>Anything confusing or broken?</label><textarea id="ci-conf" placeholder="e.g. couldn't find where to…"></textarea>
+    <label>What do you wish it did?</label><textarea id="ci-wish" placeholder="e.g. I wish I could…"></textarea>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="ci-send">📨 Send it</button></div>
+    <p class="hint">Opens your email with it all filled in. Just tap Send.</p>`, () => {
+    $("#ci-used").querySelectorAll("button").forEach(b => b.onclick = () => b.classList.toggle("on"));
+    $("#ci-rate").querySelectorAll("button").forEach(b => b.onclick = () => { rate = +b.dataset.v; $("#ci-rate").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+    $("#ci-send").onclick = () => {
+      const used = [...$("#ci-used").querySelectorAll("button.on")].map(b => b.dataset.v), conf = $("#ci-conf").value.trim(), wish = $("#ci-wish").value.trim();
+      if (!used.length && !rate && !conf && !wish) return toast("Tap or type at least one thing");
+      const classes = [...new Set(db.karts.map(k => k.cls).filter(Boolean))].join(", ");
+      const body = [d ? "Race night: " + d : "General check-in", "Used: " + (used.join(", ") || "-"), "Helped: " + (rate ? rate + " of 5" : "-"),
+        "", "Confusing or broken:", conf || "-", "", "Wish it did:", wish || "-", "",
+        `-- Stagger app ${APP_VER} · ${(navigator.userAgent.match(/iPhone|iPad|Android|Windows|Mac/) || ["phone"])[0]} · ${db.setups.length} setups · ${classes || "no class set"}`].join("\n");
+      if (d) (db.checkins = db.checkins || {})[d] = "sent"; save();
+      location.href = "mailto:" + FEEDBACK_TO + "?subject=" + encodeURIComponent("Stagger check-in" + (d ? " " + d : "")) + "&body=" + encodeURIComponent(body);
+      closeSheet(); render(); setTimeout(() => toast("Thanks! Just tap Send in your email."), 600);
+    };
+  });
+}
+
 /* ---------- PRINTABLE SETUP SHEET ---------- */
 // opens a clean printable page (its own tab) with a Print button
 function printDoc(title, body, file) {
@@ -2518,7 +2598,7 @@ function renderMore() {
   $("#hdr-sub").textContent = "Your data & info";
   const m = $("#main");
   const last = db.backedUp ? new Date(db.backedUp).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "never";
-  m.innerHTML = `<p class="hint" style="text-align:right;margin:0">App version ${APP_VER}</p>${feedbackCard()}<h2>Your data</h2>
+  m.innerHTML = `<p class="hint" style="text-align:right;margin:0">App version ${APP_VER}</p>${feedbackCard()}<button class="btn ghost sm" id="ci-any" style="margin-bottom:6px">🙋 Quick check-in: how's Stagger working?</button><h2>Your data</h2>
   <div class="card"><div class="title">🔒 It all stays on this phone</div>
     <p class="muted">No sign-up and your setups are never sent anywhere. (The weather button only sends your track's location to a free weather service, Open-Meteo.) If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
     <p class="muted">You have <b>${db.karts.length}</b> kart${db.karts.length === 1 ? "" : "s"}, <b>${db.tracks.length}</b> track${db.tracks.length === 1 ? "" : "s"} and <b>${db.setups.length}</b> setup${db.setups.length === 1 ? "" : "s"}${db.setups.some(x => (x.photos || []).length) ? " (photos go in the backup too)" : ""}. Last backup: <b>${last}</b>.</p>
@@ -2557,6 +2637,7 @@ function renderMore() {
   $("#bk").onclick = async () => { if (await saveBackup(true)) renderMore(); };
   $("#mv").onclick = async () => { if (await saveBackup(true)) renderMore(); };
   $("#tf").onclick = tellFriend;
+  $("#ci-any").onclick = () => checkinForm(lastRaceDay());
   wireFeedback(m);
   $("#rs").onclick = () => $("#rs-file").click();
   $("#rs-file").onchange = e => {

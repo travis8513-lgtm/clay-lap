@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- Stagger. Copyright (c) 2026 Stagger. All rights reserved. Not licensed for copying or reuse. See LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stagger for tracks, promoters &amp; kart series</title>
+<meta name="description" content="Stagger is a free pit-notebook app for dirt kart racers. Tracks, promoters, kart series and indoor winter tracks can get set up in the app for free.">
+<meta property="og:title" content="Get your track or series on Stagger">
+<meta property="og:description" content="A free pit-notebook app for dirt kart racers. We set your track or series up in the app for free.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1a17'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='14' fill='none' stroke='%23c8632b' stroke-width='7'/%3E%3C/svg%3E">
+<style>
+  :root{--clay:#c8632b;--clay-dark:#9c4718;--clay-light:#f0a46f;--clay-pale:#fbeadd;--ink:#1d1a17;--cream:#f7efe4;--sand:#eadbc6;--text:#2a2420;--muted:#6e6258}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--text);background:var(--cream);line-height:1.55}
+  a{color:var(--clay-dark)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header{background:var(--ink);color:#fff}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:900;font-size:1.25rem;text-transform:uppercase}
+  .brand svg{width:36px;height:36px}
+  header nav a{color:#e3d6c8;text-decoration:none;font-weight:700;margin-left:16px;font-size:.95rem}
+  .hero{background:var(--ink);color:#fff;padding:40px 0 48px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-180px;top:-140px;width:520px;height:330px;border:34px solid var(--clay);border-radius:50%;opacity:.2}
+  .kicker{display:inline-block;font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--clay-light)}
+  h1{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:900;text-transform:uppercase;line-height:1;margin:.25em 0 .3em;position:relative;z-index:1}
+  h1 span{color:var(--clay-light)}
+  .hero p{font-size:1.15rem;color:#e3d6c8;max-width:640px;margin:0;position:relative;z-index:1}
+  .btn{display:inline-block;background:var(--clay);color:#fff;font-weight:800;text-decoration:none;padding:12px 20px;border-radius:12px;margin:18px 10px 0 0;position:relative;z-index:1}
+  .btn.ghost{background:transparent;border:2px solid var(--clay-light);color:#fff}
+  section{padding:40px 0 8px}
+  h2{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:900;text-transform:uppercase;margin:0 0 .4em;line-height:1.1}
+  .lead{color:var(--muted);max-width:680px;margin:0 0 18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .card{background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 1px 0 var(--sand)}
+  .card h3{margin:0 0 6px;font-size:1.15rem}
+  .card .ico{font-size:1.6rem}
+  .card ul{margin:8px 0 0;padding-left:20px}
+  .card li{margin:4px 0}
+  .free{background:var(--clay-pale);border-left:5px solid var(--clay);border-radius:12px;padding:16px 20px}
+  .free ul{margin:6px 0 0;padding-left:20px}
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+  ol.steps li{background:#fff;border-radius:12px;padding:14px 16px 14px 58px;position:relative}
+  ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--clay);color:#fff;font-weight:900;display:grid;place-items:center}
+  .try{display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:16px;padding:20px;border:3px solid var(--clay)}
+  .try img{width:160px;height:160px}
+  .try b{font-size:1.25rem}
+  footer{color:var(--muted);text-align:center;font-size:.85rem;padding:34px 20px 40px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="../"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2b2622"/><ellipse cx="32" cy="32" rx="22" ry="14" fill="none" stroke="#c8632b" stroke-width="7"/><circle cx="50" cy="26" r="4" fill="#f7efe4"/></svg>Stagger</a>
+  <nav><a href="../app/">Try the app</a><a href="../">Home</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <span class="kicker">For tracks, promoters &amp; kart series</span>
+  <h1>Get your track<br>on <span>Stagger</span></h1>
+  <p>Stagger is a free pit-notebook app for dirt kart racers, built by a racer who races every weekend. Racers save their setups by track, time their laps, run their checklists and learn the rules. We'll set your track or series up in the app for free.</p>
+  <a class="btn" href="../app/">Try the app now</a><a class="btn ghost" href="#how">How to get on</a>
+</div></div>
+
+<section><div class="wrap">
+  <h2>Who it's for</h2>
+  <p class="lead">Whether you run one track every Saturday or a series that travels, Stagger helps your racers show up ready and keep coming back.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">🏁</div><h3>Weekly dirt ovals</h3>
+      <ul><li>Your track built into the app: racers pick it from a list, with the weather spot set</li><li>Your local rules in plain words, credited to your track</li><li>Your race nights on racers' phone calendars with a reminder the night before</li></ul></div>
+    <div class="card"><div class="ico">🗺️</div><h3>Kart series</h3>
+      <ul><li>Your series rules in the app, next to the AKRA rules</li><li>Every stop on your schedule, at every track, onto racers' calendars in one tap</li><li>Racers keep a cheat sheet for each track they visit, so a new track isn't a guessing game</li></ul></div>
+    <div class="card"><div class="ico">❄️</div><h3>Indoor &amp; winter tracks</h3>
+      <ul><li>Your indoor track built in, so racers save setups for it apart from their summer tracks</li><li>Racers stay sharp and keep their notebooks going all winter</li><li>Your winter schedule on their calendars</li></ul></div>
+    <div class="card"><div class="ico">📣</div><h3>Promoters &amp; big events</h3>
+      <ul><li>Special events and race weekends added for the racers coming in</li><li>A poster with a QR code for your pit gate or sign-in</li><li>Rookie help: a first-race-night walk-through and pit-word guide</li></ul></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>What your racers get</h2>
+  <div class="grid">
+    <div class="card"><h3>📋 Setups by track</h3>Stagger, pressures, gear, scales, tire prep and how the track changed through the night. It shows what changed since last time and whether it helped.</div>
+    <div class="card"><h3>⏱️ Lap timer</h3>Big-button timer, several karts at once, and MyChron import. Best laps chart over the season.</div>
+    <div class="card"><h3>✅ Pre-tech &amp; checklists</h3>Safety wire, lead bolts, helmet stickers and gear, checked before they get in your tech line.</div>
+    <div class="card"><h3>🌤️ Race-night forecast</h3>The weather at race time, and their past night at your track that was most like it.</div>
+  </div>
+  <p class="lead" style="margin-top:14px">Works with no signal. No sign-up. Racers' setups stay on their own phones.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="free"><h2 style="margin-bottom:.2em">Free. Here's all we ask.</h2>
+    <ul><li>Hang the Stagger poster at sign-in or the pit gate</li><li>Share the app once on your Facebook page</li><li>Mention it at a drivers' meeting</li></ul></div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How to get on Stagger</h2>
+  <p class="lead">Just reply to the message this link came in, with whatever you have:</p>
+  <ol class="steps">
+    <li><b>Your track or series name</b>, and the town (or the address of each track you race at)</li>
+    <li><b>Your schedule</b>: race nights, gate times and any special events</li>
+    <li><b>Your rule sheet</b>: a link, a PDF or a photo is fine</li>
+    <li><b>Your Facebook page or website</b>, so racers can find you</li>
+  </ol>
+  <p class="lead" style="margin-top:12px">We'll set it up and send you a poster with your QR code, ready to print.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="try"><img src="../app/qr.svg" alt="QR code for the Stagger app">
+    <div><b>See it for yourself</b><br>Point your phone camera at the code, or open <a href="../app/">the Stagger app</a>. It takes 10 seconds.</div></div>
+</div></section>
+
+<footer>Stagger · Setup guides &amp; race-day tools for dirt oval karts · © 2026 Stagger. All rights reserved.<br>Stagger is independent and is not affiliated with or endorsed by AKRA or NKA.</footer>
+</body>
+</html>
