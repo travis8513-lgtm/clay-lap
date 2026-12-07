@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 41; // keep in step with VERSION in sw.js
+const APP_VER = 42; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1969,7 +1969,16 @@ const TRACK_DIR = [
   { key: "morrison", name: "Morrison Speedway", place: "Morrison, TN", lat: 35.603, lon: -85.920, locName: "Morrison, TN", rules: "AKRA",
     notes: "2138 Smoot Rd, Morrison, TN. Clone classes run AKRA or NKA engine rules, Burris tires in most classes, AKTPA insurance. Classes (2025): kid plate classes Beginner Red 235, Red 250, Green 275, Purple 285, Blue 300, JR Clone 325 · Clone Lite 325, Medium 350, Heavy 375, Super Heavy 425, Sumo 450 · Tru Box Medium 350, Heavy 375, Super Heavy 425 · JR Predator 325 · DUCAR 375 · Stock Flathead 365 · Super Box 365 · 14.5 Small Block Open 365 · RWYB. Kids 15 and up may run adult classes. Leader starts inside the starting box; 1 restart allowed; 2 cautions or 2 laps down = black flag.",
     nights: "Saturdays, about twice a month from late February to October, with lots of money races (Graveyard 100, UAS Grand Nationals). Big race: the 4th Annual Nathan Chappell Top Gun Shootout, Saturday April 24, 2027 (Goddard Race Promotions). 2027 dates go up on their Facebook page.",
-    fb: "https://www.facebook.com/profile.php?id=100063598399750", schedule: [{ date: "2027-04-24", note: "4th Annual Nathan Chappell Top Gun Shootout" }] }];
+    fb: "https://www.facebook.com/profile.php?id=100063598399750", schedule: [{ date: "2027-04-24", note: "4th Annual Nathan Chappell Top Gun Shootout" }] },
+  { key: "hrw", name: "HRW Indoor National Series", place: "Greenville, KY", lat: 37.237, lon: -87.159, locName: "Greenville, KY", size: "Indoor", rules: "Track rules",
+    notes: "Indoor winter kart racing at Greenville, KY (3705 State Route 1380, Powderly, KY). Two-day race weekends, November to March.",
+    nights: "Winter 2026–27: two-day weekends, Fri & Sat (Christmas weekend is Sat practice, Sun racing). Times and classes are on their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=100095268369750",
+    schedule: [{ date: "2026-12-26", note: "HRW Indoor: practice (Saturday)" }, { date: "2026-12-27", note: "HRW Indoor: racing (Sunday)" },
+      { date: "2027-01-08", note: "HRW Indoor weekend, day 1" }, { date: "2027-01-09", note: "HRW Indoor weekend, day 2" },
+      { date: "2027-01-22", note: "HRW Indoor weekend, day 1" }, { date: "2027-01-23", note: "HRW Indoor weekend, day 2" },
+      { date: "2027-02-12", note: "HRW Indoor weekend, day 1" }, { date: "2027-02-13", note: "HRW Indoor weekend, day 2" },
+      { date: "2027-03-05", note: "HRW Indoor weekend, day 1" }, { date: "2027-03-06", note: "HRW Indoor weekend, day 2" }] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
