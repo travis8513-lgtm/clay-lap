@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 64; // keep in step with VERSION in sw.js
+const APP_VER = 65; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1130,9 +1130,9 @@ const SHOPS = [
     fb: "https://www.facebook.com/DIRTKARTNAT", kind: "media",
     sells: "Race broadcasts · photography · driver interviews",
     blurb: "Dirt kart race broadcasts, photos and driver interviews (Saturdays With Sophia). Message them if you want your team or garage featured." },
-  { key: "kvtv", name: "KartVision TV", short: "KartVision TV", fb: "https://www.facebook.com/kartvisiontv", kind: "media",
+  { key: "kvtv", name: "KartVision TV", short: "KartVision TV", web: "https://www.kartvision.tv", fb: "https://www.facebook.com/kartvisiontv", kind: "media",
     sells: "Live dirt kart races · interviews · shows",
-    blurb: "\"Dirt karting. Covered.\" Live races, driver and track interviews, and the KRT Karting Roundtable show (Tuesdays 7:30 PM ET), all on their Facebook page. Message them to get your track, team or series covered." },
+    blurb: "\"Dirt karting. Covered.\" Live races, driver and track interviews, and the KRT Karting Roundtable show (Tuesdays 7:30 PM ET), all on their Facebook page. Message them to get your track, team or series covered. KRT Regional Awards: the community nominates tracks, builders, crews and racers at nominate.kartvision.tv (1 nomination per category, verified by text)." },
   { key: "phantom", name: "Phantom Racing Chassis", short: "Phantom", place: "China Grove, NC", web: "https://www.shopphantomchassis.com",
     fb: "https://www.facebook.com/PRCNation89",
     sells: "Oval kart chassis · chassis parts",
