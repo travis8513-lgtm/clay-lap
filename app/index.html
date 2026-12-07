@@ -156,7 +156,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 48; // keep in step with VERSION in sw.js
+const APP_VER = 49; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1996,13 +1996,13 @@ const TRACK_DIR = [
     nights: "Spring through fall. The 2027 dates aren't posted yet. Watch their Facebook page.",
     fb: "https://www.facebook.com/22ASpeedway", schedule: [] },
   { key: "butlerbanks", name: "Butler Banks Speedway", place: "Woodlawn, TN", lat: 36.544, lon: -87.511, locName: "Woodlawn, TN", rules: "Track rules",
-    notes: "Go-kart track at 2697 Outlaw Rd, Woodlawn, TN (near Clarksville).", nights: "The 2027 dates aren't posted yet. Watch their Facebook page.",
+    notes: "Go-kart track at 2697 Outlaw Rd, Woodlawn, TN (near Clarksville). Part of the Triple Crown Kart Series with Sleepy Hollow and Adjoining Hearts (Facebook group: Triple Crown Kart Series).", nights: "The 2027 dates aren't posted yet. Watch their Facebook page.",
     fb: "https://www.facebook.com/profile.php?id=61585965303922", schedule: [] },
   { key: "adjhearts", name: "Adjoining Hearts Raceway", place: "Woodlawn, TN", lat: 36.544, lon: -87.511, locName: "Woodlawn, TN", rules: "Track rules",
-    notes: "Go-kart track at 2635 Liverpool Rd, Woodlawn, TN (near Clarksville).", nights: "Race dates are posted on their Facebook page.",
+    notes: "Go-kart track at 2635 Liverpool Rd, Woodlawn, TN (near Clarksville). Part of the Triple Crown Kart Series with Sleepy Hollow and Butler Banks (Facebook group: Triple Crown Kart Series).", nights: "Race dates are posted on their Facebook page.",
     fb: "https://www.facebook.com/profile.php?id=61586954367061", schedule: [] },
   { key: "sleepyhollow", name: "Sleepy Hollow Speedway", place: "Indian Mound, TN", lat: 36.501, lon: -87.694, locName: "Indian Mound, TN", rules: "Track rules",
-    notes: "Dirt oval kart track at 537 Gillum Hollow Rd, Indian Mound, TN. Hosts the yearly Trick or Traction race in October.", nights: "Race dates are posted on their Facebook page.",
+    notes: "Dirt oval kart track at 537 Gillum Hollow Rd, Indian Mound, TN. Hosts the yearly Trick or Traction race in October. Part of the Triple Crown Kart Series with Adjoining Hearts and Butler Banks (Facebook group: Triple Crown Kart Series).", nights: "Race dates are posted on their Facebook page.",
     fb: "https://www.facebook.com/profile.php?id=61575321410720", schedule: [] },
   { key: "triplefive", name: "Jamee's Triple Five Raceway", place: "Benton, KY", lat: 36.857, lon: -88.350, locName: "Benton, KY", size: "1/8 mile", rules: "Track rules",
     notes: "High-banked, high-speed 1/8-mile dirt track with more than one racing line. Benton, KY.", nights: "Race dates are posted on their Facebook page.",
