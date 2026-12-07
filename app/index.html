@@ -135,6 +135,7 @@
   .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--sand)}
   .mrow .nm{font-weight:700}
 </style>
+<script data-goatcounter="https://staggerkarts.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header>
@@ -156,7 +157,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 50; // keep in step with VERSION in sw.js
+const APP_VER = 51; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -255,14 +256,18 @@ const ratio = (c, a) => (num(c) && num(a)) ? (a / c).toFixed(2) : "";
 function handPill(h) { const m = { good: ["good", "Good"], tight: ["tight", "Tight"], loose: ["loose", "Loose"] }[h]; return m ? `<span class="pill ${m[0]}">${m[1]}</span>` : ""; }
 
 /* ---------- tabs ---------- */
-function go(t) { tab = t; document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); render(); window.scrollTo(0, 0); }
+// Anonymous usage count (GoatCounter, no cookies): which screens get opened, once per visit. Never names, setups or any data you type.
+const _seen = new Set();
+function track(name) { try { if (!name || _seen.has(name) || !window.goatcounter || !window.goatcounter.count) return; _seen.add(name);
+  window.goatcounter.count({ path: "app-" + name, title: name, event: true }); } catch (e) {} }
+function go(t) { tab = t; track(t); document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); render(); window.scrollTo(0, 0); }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.tab));
 $("#hdr-more").onclick = () => go("more");
 let raceView = "check", toolView = "calc";
 function render() { if (!(tab === "race" && raceView === "timer")) releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, race: renderRace, tools: renderTools, rules: renderRules, more: renderMore })[tab](); }
 function subNav(items, cur, pick) {
   $("#main").innerHTML = `<div class="seg subnav" style="margin-bottom:12px">${items.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === cur ? "on" : ""}">${l}</button>`).join("")}</div><div id="sub"></div>`;
-  $("#main").querySelectorAll(".subnav button").forEach(b => b.onclick = () => { pick(b.dataset.v); render(); window.scrollTo(0, 0); });
+  $("#main").querySelectorAll(".subnav button").forEach(b => b.onclick = () => { pick(b.dataset.v); track(tab + "-" + b.dataset.v); render(); window.scrollTo(0, 0); });
 }
 function renderRace() { $("#hdr-sub").textContent = "Race Day"; subNav([["check", "✅ Checklist"], ["timer", "⏱️ Timer"], ["prep", "🧪 Prep"], ["cal", "📅 Calendar"]], raceView, v => raceView = v);
   ({ check: renderCheck, timer: renderTimer, prep: renderPrep, cal: renderCal })[raceView](); }
@@ -3142,7 +3147,7 @@ function renderMore() {
   const last = db.backedUp ? new Date(db.backedUp).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "never";
   m.innerHTML = `<p class="hint" style="text-align:right;margin:0">App version ${APP_VER}</p>${feedbackCard()}<button class="btn ghost sm" id="ci-any" style="margin-bottom:6px">🙋 Quick check-in: how's Stagger working?</button><h2>Your data</h2>
   <div class="card"><div class="title">🔒 It all stays on this phone</div>
-    <p class="muted">No sign-up and your setups are never sent anywhere. (The weather button only sends your track's location to a free weather service, Open-Meteo.) If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
+    <p class="muted">No sign-up and your setups are never sent anywhere. (The weather button only sends your track's location to a free weather service, Open-Meteo.) Stagger does count visits and which screens get opened, with no names, no setups and no cookies, so we know what to build next. If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
     <p class="muted">You have <b>${db.karts.length}</b> kart${db.karts.length === 1 ? "" : "s"}, <b>${db.tracks.length}</b> track${db.tracks.length === 1 ? "" : "s"} and <b>${db.setups.length}</b> setup${db.setups.length === 1 ? "" : "s"}${db.setups.some(x => (x.photos || []).length) ? " (photos go in the backup too)" : ""}. Last backup: <b>${last}</b>.</p>
     <div class="row"><button class="btn" id="bk">💾 Save a backup</button><button class="btn ghost" id="rs">⬆️ Restore from backup</button></div>
     <p class="hint">On iPhone, pick <b>Save to Files</b> (iCloud Drive) or email it to yourself, so it's safe even if the phone isn't. The app reminds you once a month.</p>
