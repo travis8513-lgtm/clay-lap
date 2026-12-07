@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 65; // keep in step with VERSION in sw.js
+const APP_VER = 66; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2251,6 +2251,10 @@ const TRACK_DIR = [
     schedule: [{ date: "2027-01-23", note: "Florida Karting Series Race 1 (The Speedway Park)" }, { date: "2027-02-27", note: "Florida Karting Series Race 2 (Callahan Speedway)" },
       { date: "2027-04-02", note: "JK79 Jason Kimball Memorial, day 1 (Cross Roads Motorplex, Jasper FL)" }, { date: "2027-04-03", note: "JK79 Jason Kimball Memorial 79, day 2" },
       { date: "2027-04-24", note: "Florida Karting Series Race 4 (The Speedway Park)" }, { date: "2027-05-22", note: "Florida Karting Series Race 5 (Callahan Speedway)" }] },
+  { key: "burbank", name: "Burbank Speedway", place: "Fort McCoy, FL", lat: 29.361, lon: -81.981, locName: "Fort McCoy, FL", rules: "Track rules",
+    notes: "Dirt kart track at 9680 NE 100th Ave, Fort McCoy, FL (near Ocala). Open karts need a transponder pouch on the front steering column. Juice Box races at intermission. No animals allowed on the property. Bring bug spray! Phone (352) 427-2944. Big race: the Lil Shane Memorial for Open karts in October.",
+    nights: "Friday nights. Race dates are posted on their Facebook page.",
+    fb: "https://www.facebook.com/BurbankSpeedway", schedule: [] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
@@ -2858,8 +2862,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 64, when: "December 2026", items: [
-    ["🗺️", "Ashway Speedway & Florida Karting Series", "Both added with their full 2027 schedules: Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79). Tracks → Add a track.", ""]] },
+  { v: 66, when: "December 2026", items: [
+    ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL. Tracks → Add a track.", ""]] },
   { v: 63, when: "December 2026", items: [
     ["🛒", "BMI Karts", "Big kart parts supplier in Versailles, OH. Order online, by phone or in person. Karts → Parts → Parts & shops.", ""],
     ["📺", "KartVision TV", "Live dirt kart races, interviews and the Karting Roundtable show. Find it under Data, photos & video in Parts & shops.", ""],
