@@ -256,7 +256,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 99; // keep in step with VERSION in sw.js
+const APP_VER = 100; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -443,8 +443,10 @@ function lastSetup(kartId, trackId) {
 const SETUP_FIELDS = ["rStag", "fStag", "pLF", "pRF", "pLR", "pRR", "hLF", "hRF", "hLR", "hRR", "clutch", "axle",
   "wLF", "wRF", "wLR", "wRR", "seat", "caster", "camber", "toe", "rearWidth", "axleHubs", "tireCompound", "prep", "finish", "bestLap", "notes",
   "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps",
-  "dLF", "dRF", "dLR", "dRR", "casLF", "casRF", "camLF", "camRF", "hubLF", "hubRF", "hubLR", "hubRR", "sTot", "sLeft", "sNose", "sCross", "tprep", "tprepNote", "condP", "condH", "condF", "cSpring", "cSprings", "cWeight", "cWeights", "cGrab"];
-const NO_COPY = ["finish", "bestLap", "notes", "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps", "dLF", "dRF", "dLR", "dRR", "tprep", "tprepNote", "condP", "condH", "condF"];
+  "dLF", "dRF", "dLR", "dRR", "casLF", "casRF", "camLF", "camRF", "hubLF", "hubRF", "hubLR", "hubRR", "sTot", "sLeft", "sNose", "sCross", "tprep", "tprepNote", "condP", "condH", "condF", "cSpring", "cSprings", "cWeight", "cWeights", "cGrab", "nextTime"];
+const NO_COPY = ["finish", "bestLap", "notes", "nextTime", "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps", "dLF", "dRF", "dLR", "dRR", "tprep", "tprepNote", "condP", "condH", "condF"];
+// The "Start from last time" box. The note you left for next time shows at the top.
+function copyNoteHTML(src) { return `<div class="note">${src.nextTime ? `<div style="margin-bottom:6px"><b>Next time, go back to:</b><br><span style="white-space:pre-wrap">${esc(src.nextTime)}</span></div>` : ""}You've raced this kart here before. <button type="button" class="btn sm dark" id="copy-last">Start from last time (${fmtDate(src.date)})</button></div>`; }
 function tripNote(trackId) { const t = tripsFor(trackId)[0]; if (!t) return "";
   return `<div class="note">📝 <b>Last trip here (${fmtDate(t.date)}):</b> ${esc(tripLine(t)) || "no conditions logged"}${t.notes ? `<br>${esc(t.notes)}` : ""}</div>`; }
 const engineOpts = sel => `<option value="">—</option>` + db.engines.map(e => `<option value="${e.id}" ${e.id === sel ? "selected" : ""}>${esc(e.name)}</option>`).join("");
@@ -466,7 +468,7 @@ function setupForm(id, preset = {}) {
     <div><label>Track</label><select id="f-trackId">${db.tracks.map(t => `<option value="${t.id}" ${t.id === s.trackId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div></div>
     <div id="trip-row">${tripNote(s.trackId)}</div>
     <div id="sim-row"></div>
-    <div id="copy-row">${copyFrom ? `<div class="note">You've raced this kart here before. <button type="button" class="btn sm dark" id="copy-last">Start from last time (${fmtDate(copyFrom.date)})</button></div>` : ""}</div>
+    <div id="copy-row">${copyFrom ? copyNoteHTML(copyFrom) : ""}</div>
     <div class="g2"><div><label>Date</label><input id="f-date" type="date" value="${esc(s.date || today())}"></div>
     <div><label>Session</label><select id="f-session"><option value="">—</option>${SESSIONS.map(x => `<option ${x === s.session ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
     <fieldset><legend>The track</legend><div class="g2"><div><label>Track condition</label><select id="f-cond"><option value="">—</option>${CONDS.map(x => `<option ${x === s.cond ? "selected" : ""}>${x}</option>`).join("")}</select></div>
@@ -512,6 +514,8 @@ function setupForm(id, preset = {}) {
       <div class="hint">Tire wear, the track, the scale screen… Saved on this phone with the setup.</div>
       <label for="f-videos">Video links</label><textarea id="f-videos" style="min-height:56px" placeholder="Paste a link to the video (Facebook, YouTube, Google Drive…). One per line.">${esc((s.videos || []).join("\n"))}</textarea>
       <div class="hint">Videos are too big to keep in the app, so save the link: post or upload the video, copy its link, paste it here.</div>
+      <label for="f-nextTime">Next time, go back to</label><textarea id="f-nextTime" style="min-height:56px" placeholder="The changes you want to start from next time, like back to 1.25 rear stagger, 12 psi cold, the purple spring">${esc(s.nextTime || "")}</textarea>
+      <div class="hint">Shows at the top of Start from last time the next time you run this kart here.</div>
       <label for="f-notes">Notes</label><textarea id="f-notes" placeholder="What did the kart do? What would you change next time?">${esc(s.notes || "")}</textarea></fieldset>
     <div class="row" style="margin-top:14px"><button class="btn full" id="save-setup">Save setup</button></div>
     ${!ex && db.karts.length > 1 ? `<div class="row" style="margin-top:8px"><button class="btn dark full" id="save-next">Save &amp; next kart →</button></div>` : ""}`, root => {
@@ -555,7 +559,7 @@ function setupForm(id, preset = {}) {
     $("#f-cond").addEventListener("change", () => { const n = { Practice: "condP", "Hot laps": "condP", Heat: "condH", Feature: "condF" }[$("#f-session").value];
       if (n && !$("#f-" + n).value) $("#f-" + n).value = $("#f-cond").value; });
     const refreshCopy = () => { const src = lastSetup($("#f-kartId").value, $("#f-trackId").value);
-      $("#copy-row").innerHTML = src && !ex ? `<div class="note">You've raced this kart here before. <button type="button" class="btn sm dark" id="copy-last">Start from last time (${fmtDate(src.date)})</button></div>` : ""; copyBtn(); };
+      $("#copy-row").innerHTML = src && !ex ? copyNoteHTML(src) : ""; copyBtn(); };
     $("#f-kartId").onchange = () => { refreshCopy(); $("#f-tireSet").innerHTML = tireOpts($("#f-kartId").value, "");
       const ke = (kartById($("#f-kartId").value) || {}).engineId; if (ke) $("#f-engineId").value = ke; };
     $("#f-trackId").onchange = () => { refreshCopy(); $("#trip-row").innerHTML = tripNote($("#f-trackId").value); if (!ex) autoWx(); };
@@ -619,6 +623,7 @@ function setupDetail(id) {
     ${(s.photos || []).length ? `<h3>Photos</h3><div class="thumbs" id="d-photos"></div>` : ""}
     ${(s.videos || []).length ? `<h3>Videos</h3><div class="row">${s.videos.map((v, i) => `<a class="btn sm ghost" href="${esc(v)}" target="_blank" rel="noopener">▶ Video ${i + 1}</a>`).join("")}</div>` : ""}
     ${s.notes ? `<h3>Notes</h3><p style="white-space:pre-wrap;margin:0">${esc(s.notes)}</p>` : ""}
+    ${s.nextTime ? `<h3>Next time, go back to</h3><p style="white-space:pre-wrap;margin:0">${esc(s.nextTime)}</p>` : ""}
     <div class="row" style="margin-top:16px">
       <button class="btn" id="d-edit">Edit</button>
       <button class="btn ghost" id="d-dup">Use as new setup</button>
@@ -1417,6 +1422,7 @@ const CMP = [["Track", s => (trackById(s.trackId) || {}).name], ["Kart", s => { 
   ["Rear stagger", s => s.rStag, 1], ["Front stagger", s => s.fStag, 1], ["Cold LF", s => s.pLF, 1], ["Cold RF", s => s.pRF, 1], ["Cold LR", s => s.pLR, 1], ["Cold RR", s => s.pRR, 1],
   ["Hot LF", s => s.hLF, 1], ["Hot RF", s => s.hRF, 1], ["Hot LR", s => s.hLR, 1], ["Hot RR", s => s.hRR, 1], ["Tire set", s => tireName(s.tireSet)], ["Tire", s => s.tireCompound], ["Prep", s => s.prep],
   ["Duro LF", s => s.dLF, 1], ["Duro RF", s => s.dRF, 1], ["Duro LR", s => s.dLR, 1], ["Duro RR", s => s.dRR, 1],
+  ["Engine", s => (engineById(s.engineId) || {}).name], ["Clutch spring", s => s.cSpring], ["Clutch springs", s => s.cSprings, 1], ["Clutch weight (g)", s => s.cWeight, 1], ["Clutch weights", s => s.cWeights, 1], ["RPM where it grabs", s => s.cGrab, 1],
   ["Gear", s => s.clutch && s.axle ? `${s.clutch}/${s.axle}` : ""], ["Gear ratio", s => ratio(s.clutch, s.axle), 1],
   ["Left %", s => pct(s, "L"), 1], ["Nose %", s => pct(s, "N"), 1], ["Cross %", s => pct(s, "X"), 1], ["Total lbs", s => pct(s, "T"), 1],
   ["Seat", s => s.seat], ["Rear width", s => s.rearWidth], ["Caster LF", s => s.casLF, 1], ["Caster RF", s => s.casRF, 1], ["Camber LF", s => s.camLF, 1], ["Camber RF", s => s.camRF, 1],
@@ -2111,8 +2117,8 @@ async function fillForecasts(evs) {
 }
 
 /* ---------- WHAT CHANGED, AND DID IT HELP? ---------- */
-const CHG = new Set(["Rear stagger", "Front stagger", "Cold LF", "Cold RF", "Cold LR", "Cold RR", "Tire set", "Tire", "Prep", "Gear", "Left %", "Nose %", "Cross %", "Total lbs",
-  "Seat", "Rear width", "Caster LF", "Caster RF", "Camber LF", "Camber RF", "Caster", "Camber", "Hub LF", "Hub RF", "Hub LR", "Hub RR", "Toe", "Axle / hubs"]);
+const CHG = new Set(["Rear stagger", "Front stagger", "Cold LF", "Cold RF", "Cold LR", "Cold RR", "Hot LF", "Hot RF", "Hot LR", "Hot RR", "Duro LF", "Duro RF", "Duro LR", "Duro RR", "Tire set", "Tire", "Prep", "Gear", "Left %", "Nose %", "Cross %", "Total lbs",
+  "Seat", "Rear width", "Caster LF", "Caster RF", "Camber LF", "Camber RF", "Caster", "Camber", "Hub LF", "Hub RF", "Hub LR", "Hub RR", "Toe", "Axle / hubs", "Engine", "Clutch spring", "Clutch springs", "Clutch weight (g)", "Clutch weights"]);
 // "17.23" or "1:02.30" → milliseconds (same as the timer)
 function lapMs(v) {
   const s = String(v || "").trim(); if (!s) return null;
@@ -2144,10 +2150,18 @@ function helped(a, b) {
   if (a.rating && b.rating && a.rating !== b.rating) return b.rating > a.rating;
   return null;
 }
+// The first setup you saved for this kart and track on the same date: the night's starting point. Null if there's none before this one.
+function firstTonight(s) { return db.setups.filter(x => x.id !== s.id && x.kartId === s.kartId && x.trackId === s.trackId && x.date === s.date && setupOrder(x, s) < 0).sort(setupOrder)[0] || null; }
 function changesHTML(s) {
   const p = prevSetup(s); if (!p) return "";
+  const f = firstTonight(s);
+  return changeBox(`🔁 What changed since ${fmtDate(p.date)}${p.session ? " " + esc(p.session) : ""}`, p, s)
+    + (f && f.id !== p.id ? changeBox(`🔁 What changed since the first setup tonight${f.session ? " (" + esc(f.session) + ")" : ""}`, f, s) : "");
+}
+// One "What changed" box: the settings that differ between setup p and setup s, and how it went.
+function changeBox(title, p, s) {
   const ch = setupChanges(p, s), res = resultLines(p, s), h = helped(p, s);
-  return `<h3>🔁 What changed since ${fmtDate(p.date)}${p.session ? " " + esc(p.session) : ""}</h3><div class="note" style="margin-top:4px">
+  return `<h3>${title}</h3><div class="note" style="margin-top:4px">
     ${ch.length ? ch.map(([l, x, y]) => `<div>${esc(l)}: ${esc(x)} → <b>${esc(y)}</b></div>`).join("") : "<div>Nothing on the kart changed.</div>"}
     ${p.cond && s.cond && p.cond !== s.cond ? `<div class="sub" style="margin-top:6px">The track was ${esc(p.cond.toLowerCase())}, then ${esc(s.cond.toLowerCase())}. Lap times change with the track too.</div>` : ""}
     ${res.length ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.12)">${res.join("<br>")}</div>` : `<div class="sub" style="margin-top:6px">Add a best lap or how it handled, and this will tell you if the change helped.</div>`}
@@ -3112,6 +3126,10 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 100, when: "December 2026", items: [
+    ["🔁", "What changed counts more", "Hot pressures, durometer, the engine and the clutch springs and weights now show in What changed and Compare. What changed also compares with the first setup of the night.", ""],
+    ["📝", "Next time, go back to", "Each setup has a box for the changes you want to start from next time. It shows at the top of Start from last time, and on the setup.", ""]
+  ] },
   { v: 99, when: "December 2026", items: [
     ["🟡", "Bright yellow and gold", "Yellow and gold stay bright in the color picker instead of turning olive. Text on a light team color is dark, so it's easy to read.", ""]
   ] },
