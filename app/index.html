@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 77; // keep in step with VERSION in sw.js
+const APP_VER = 78; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1143,6 +1143,10 @@ const SHOPS = [
     fb: "https://www.facebook.com/RaceFuelLubricants",
     sells: "Race fuel · oils & lubricants · local dealers",
     blurb: "Race fuels and lubricants blended in Kentucky, run by racers in everything from karts to sprint cars. Use Find a Dealer on their website to buy near you, and sign up for Renegade Rewards contingency: win a race anywhere and get rewards. Check your class rules first, since many clone classes require pump gas. Email service@renegaderacefuel.com." },
+  { key: "mm", name: "M&M Performance", short: "M&M", place: "Goshen, IN", phone: "574-536-1588", noText: true, web: "https://www.mandmperformance.com",
+    fb: "https://www.facebook.com/mandmperformance",
+    sells: "Kart bodies · champ side panels · bolt kits",
+    blurb: "Kart bodywork since 2000. Their Super Tuff bodies are made to take a hard lick and are easy to fix and get back on track. Also champ side panels, bolt kits and custom plastics, backed by a satisfaction guarantee. Order online, or call Monday to Friday. Email david@mandmperformance.com." },
   { key: "cage", name: "Cage Graphix", short: "Cage Graphix", place: "Acworth, GA", phone: "678-391-3923", web: "https://cagegraphix.com",
     fb: "https://www.facebook.com/CageGraphix",
     sells: "Kart side wraps · number panels · trailer graphics · pit mats",
@@ -1200,7 +1204,7 @@ function shopWire(root, items) {
     }); });
 }
 function shopsHTML(items) {
-  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r", "mammaws"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]], ["⛽ Fuel & oil", ["renegade"]],
+  const groups = [["🏎️ Chassis & bodies", ["phantom", "mm"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r", "mammaws"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]], ["⛽ Fuel & oil", ["renegade"]],
     ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn", "kvtv", "hpm"]]];
   const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
   return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
@@ -2917,7 +2921,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 77, when: "December 2026", items: [
+  { v: 78, when: "December 2026", items: [
+    ["🏎️", "M&M Performance kart bodies", "M&M Performance (Goshen, IN) and their Super Tuff kart bodies are now under Chassis & bodies in Parts & shops.", ""],
     ["⛽", "Renegade Race Fuels & Lubricants", "New Fuel & oil section in Parts & shops, starting with Renegade (blended in Kentucky): dealer finder and their Renegade Rewards contingency.", ""],
     ["🔧", "Mammaw’s Speed Shop", "Clone and SBO engine builder in Whitesville, KY, now under Engines & carbs in Parts & shops.", ""],
     ["🎨", "Waymaker logo", "Waymaker by Bailey Fabworks now shows its logo in Parts & shops.", ""],
