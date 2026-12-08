@@ -62,7 +62,7 @@
   header small{display:block;font-weight:600;letter-spacing:0;text-transform:none;color:#d8cabb;font-size:.75rem}
   main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-  nav.tabs button{flex:1;min-width:0;background:none;border:0;color:#bfb1a3;padding:9px 1px 8px;font-weight:700;font-size:.68rem;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+  nav.tabs button{flex:1;min-width:0;background:none;border:0;color:#bfb1a3;padding:9px 1px 8px;font-weight:700;font-size:.75rem;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
   nav.tabs button .ic{font-size:1.25rem;line-height:1}
   nav.tabs button.on{color:var(--clay-light)}
   h2{font-size:1.25rem;font-weight:900;text-transform:uppercase;margin:4px 0 10px;color:var(--txt)}
@@ -74,7 +74,7 @@
   .btn.ghost{background:var(--white);color:var(--txt);border:1.5px solid var(--sand)}
   .btn.dark{background:var(--ink)}
   .btn.danger{background:var(--white);color:var(--bad);border:1.5px solid #f0c9c6}
-  .btn.sm{padding:8px 12px;font-size:.88rem;border-radius:10px}
+  .btn.sm{padding:8px 12px;font-size:.88rem;border-radius:10px;min-height:44px}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .card{background:var(--white);border:1px solid var(--sand);border-radius:14px;padding:14px;margin-bottom:10px}
   .card.tap{cursor:pointer}
@@ -88,7 +88,7 @@
   .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
   .kv div{background:var(--cream);border-radius:8px;padding:6px 6px;text-align:center}
   .kv b{display:block;font-size:.98rem}
-  .kv span{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .kv span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
   .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
   .chips button{flex:none;border:1.5px solid var(--sand);background:var(--white);border-radius:999px;padding:7px 12px;font-weight:700;font-size:.85rem;font-family:inherit;color:var(--txt);cursor:pointer}
   .chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -154,7 +154,7 @@
   main{padding-top:20px}
   main h2{font-style:italic;letter-spacing:.03em;border-left:6px solid var(--clay);padding-left:10px;margin-top:18px}
   nav.tabs{border-top:3px solid var(--clay)}
-  nav.tabs button{font-size:.64rem}
+  nav.tabs button{font-size:.75rem}
   nav.tabs button.on{color:#fff;background:linear-gradient(to bottom,var(--clay) 0 3px,transparent 3px)}
   .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .swatches button{border:3px solid transparent;border-radius:12px;height:54px;cursor:pointer;color:#fff;font-weight:800;font-family:inherit;font-size:.78rem;display:flex;align-items:flex-end;justify-content:center;padding:4px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
@@ -175,7 +175,7 @@
   .kartsw{display:flex;gap:8px;overflow-x:auto;margin:-2px 0 10px;padding-bottom:2px}
   .kartsw button{flex:1 0 auto;min-width:76px;background:var(--white);border:2px solid var(--sand);border-radius:12px;padding:7px 10px;font-family:inherit;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}
   .kartsw button b{font-size:1.05rem;font-style:italic;font-weight:900}
-  .kartsw button span{font-size:.72rem;color:var(--muted);font-weight:700}
+  .kartsw button span{font-size:.75rem;color:var(--muted);font-weight:700}
   .kartsw button.on{background:var(--clay);border-color:var(--clay);color:#fff}
   .kartsw button.on span{color:#fff}
   .nextrace{border:0;border-left:6px solid var(--clay)}
@@ -199,7 +199,7 @@
   .news{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--sand)}
   .news:last-of-type{border-bottom:0}
   .nd{flex:none;width:46px;text-align:center;background:var(--panel);color:#fff;border-radius:10px;padding:4px 0;line-height:1.1}
-  .nd b{display:block;font-size:.68rem;text-transform:uppercase;color:var(--clay-light)}
+  .nd b{display:block;font-size:.75rem;text-transform:uppercase;color:var(--clay-light)}
   .nd span{font-size:1.25rem;font-weight:900}
   .tipcard{border-left:6px solid var(--clay-light)}
   .upd-bar{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;background:var(--clay);color:#fff;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}
@@ -219,7 +219,7 @@
   html.th-sun body{font-size:18px}
   html.th-sun .card,html.th-sun .tiles button,html.th-sun input,html.th-sun select,html.th-sun textarea{border-width:2px}
   html.th-sun .sub,html.th-sun .muted,html.th-sun .hint{font-weight:600}
-  html.th-sun nav.tabs button{color:#fff;font-size:.7rem}
+  html.th-sun nav.tabs button{color:#fff;font-size:.75rem}
 </style>
 <script data-goatcounter="https://staggerkarts.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -244,7 +244,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 82; // keep in step with VERSION in sw.js
+const APP_VER = 83; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -390,7 +390,7 @@ function renderSetups() {
       <div class="card"><div class="title">${db.tracks.length ? "✅" : "2."} Add a track you race</div><p class="muted">What works at one track won't work at another, so every setup is saved to a track.</p>
         <button class="btn sm" id="w-track">＋ Add track</button></div>
       <div class="card"><div class="title">3. Save your first setup</div><p class="muted">Stagger, pressures, gear, weights, how it handled.</p></div>
-      <p class="muted">🔒 Everything stays on this phone. No sign-up. Works with no signal at the track.</p>`;
+      <p class="muted">🔒 Your setups stay on this phone unless you send them. No sign-up. Works with no signal at the track.</p>`;
     $("#w-kart").onclick = () => kartForm();
     $("#w-track").onclick = () => trackForm();
     return;
@@ -2856,7 +2856,7 @@ function renderHome() {
       <button class="btn ${db.karts.length ? "ghost" : ""}" id="hm-s1">1 · Add your kart</button>
       <button class="btn ${db.tracks.length ? "ghost" : ""}" id="hm-s2">2 · Add your track</button>
       <button class="btn ghost" id="hm-s3">3 · Save your first setup</button></div>
-      <p class="hint" style="margin-top:8px">Everything stays on your phone. No sign-up.</p></div>`;
+      <p class="hint" style="margin-top:8px">Your setups stay on your phone unless you send them. No sign-up.</p></div>`;
   else { const k = R && R.k, d = R && R.d, a = d ? seasonAge(d.birth, seasonYear()) : null;
     hero = `<div class="hero">${d && d.photo ? `<img id="hm-photo" alt="" hidden>` : `<div class="hero-ph">${k && k.number ? esc(k.number) : "🏁"}</div>`}
       <div class="hero-txt"><div class="hi">${greetWord()}${R && R.name ? ", " + esc(R.name.split(" ")[0]) : ""}!</div>
@@ -2935,7 +2935,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 82, when: "December 2026", items: [
+  { v: 83, when: "December 2026", items: [
+    ["📖", "Easier to read", "Bigger tab labels and small text. The Your data screen now says exactly what leaves your phone.", ""],
     ["💬", "Feedback button", "The feedback button now sends to a new email address, so your ideas and bug reports reach the right inbox.", ""],
     ["🔗", "Link previews", "Share a Stagger link and it now shows a picture and a short description, so people know what they're opening.", ""],
     ["🪖", "Velocita-USA safety gear", "New Safety gear & suits section in Parts & shops: Velocita-USA karting jackets, suits, helmets, gloves, shoes and neck restraints, adult and youth.", ""],
@@ -3009,7 +3010,7 @@ function printDoc(title, body, file) {
 <style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:24px}h1{margin:0 0 2px;font-size:22px}p.m{margin:0 0 14px;color:#444}table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:6px}
 td,th{border:1px solid #bbb;padding:6px 8px;vertical-align:top;text-align:left}td:first-child{width:36%;font-weight:bold;background:#f4efe9}th{background:#e9dfd4}h2{font-size:16px;margin:18px 0 6px}
 .ln{border-bottom:1px solid #999;height:28px}.blank td{height:22px}.g4 td{width:25%;background:none;font-weight:normal}.ck{margin:6px 0;font-size:15px}.ck span{display:inline-block;width:16px;height:16px;border:2px solid #333;margin-right:8px;vertical-align:-3px}
-.ft{margin-top:18px;font-size:11px;color:#777}.pb{margin:0 0 14px;padding:10px 16px;font-size:16px;background:#c0562b;color:#fff;border:0;border-radius:8px}
+.ft{margin-top:18px;font-size:12px;color:#666}.pb{margin:0 0 14px;padding:10px 16px;font-size:16px;background:#c0562b;color:#fff;border:0;border-radius:8px}
 @media print{body{margin:10mm}.pb{display:none}h2{break-after:avoid}table,.ck{break-inside:avoid}}</style></head><body>
 <button class="pb" onclick="window.print()">🖨️ Print this</button>${body}<p class="ft">Made with Stagger</p></body></html>`;
   const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
@@ -3716,8 +3717,8 @@ function renderMore() {
   const m = $("#main");
   const last = db.backedUp ? new Date(db.backedUp).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "never";
   m.innerHTML = `<p class="hint" style="text-align:right;margin:0">App version ${APP_VER}</p>${feedbackCard()}<button class="btn ghost sm" id="ci-any" style="margin-bottom:6px">🙋 Quick check-in: how's Stagger working?</button><h2>Your data</h2>
-  <div class="card"><div class="title">🔒 It all stays on this phone</div>
-    <p class="muted">No sign-up and your setups are never sent anywhere. (The weather button only sends your track's location to a free weather service, Open-Meteo.) Stagger does count visits and which screens get opened, with no names, no setups and no cookies, so we know what to build next. If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
+  <div class="card"><div class="title">🔒 Your setups stay on this phone</div>
+    <p class="muted">No sign-up. Your setups only leave this phone when you tap Send or Share. Weather sends only the track's location to Open-Meteo, a free weather service. Searching for a town sends the name you type to them too. Stagger does count visits and which screens get opened, with no names, no setups and no cookies, so we know what to build next. If you lose or replace this phone, or clear your browser, your setups go with it, so save a backup now and then.</p>
     <p class="muted">You have <b>${db.karts.length}</b> kart${db.karts.length === 1 ? "" : "s"}, <b>${db.tracks.length}</b> track${db.tracks.length === 1 ? "" : "s"} and <b>${db.setups.length}</b> setup${db.setups.length === 1 ? "" : "s"}${db.setups.some(x => (x.photos || []).length) ? " (photos go in the backup too)" : ""}. Last backup: <b>${last}</b>.</p>
     <div class="row"><button class="btn" id="bk">💾 Save a backup</button><button class="btn ghost" id="rs">⬆️ Restore from backup</button></div>
     <p class="hint">On iPhone, pick <b>Save to Files</b> (iCloud Drive) or email it to yourself, so it's safe even if the phone isn't. The app reminds you once a month.</p>

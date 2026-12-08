@@ -124,6 +124,9 @@
   footer{background:var(--ink);color:#bfb1a3;padding:36px 0;font-size:.9rem}
   footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
   footer .brand{font-size:1.05rem}
+  footer a{color:var(--clay-light);text-decoration:none;font-weight:700}
+  footer a:hover{color:var(--white)}
+  footer .flinks{display:flex;gap:18px;flex-wrap:wrap}
   /* racing style (matches the app) */
   header{border-bottom:3px solid var(--clay);position:sticky;top:0;z-index:10}
   header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:6px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/12px 12px;opacity:.9;pointer-events:none}
@@ -144,6 +147,7 @@
     <nav>
       <a href="#guides">Guides</a>
       <a href="#app">App</a>
+      <a class="hide-sm" href="tracks/">For tracks</a>
       <a class="hide-sm" href="#faq">FAQ</a>
     </nav>
   </div>
@@ -160,8 +164,9 @@
     <span class="kicker">For dirt oval kart racers</span>
     <h1>Faster on the <span>clay</span>, every Saturday night.</h1>
     <p class="lead">Setup guides and a race-day phone app for <b>every dirt kart class</b>, from Kid Karts to Champ Karts. Matched to the AKRA rules most dirt tracks run. Made by a racer who's in the pits every week.</p>
-    <a class="btn btn-clay" href="#classes">Find your class</a>
-    <a class="btn btn-ghost" href="#guides">See the guides</a>
+    <a class="btn btn-clay" href="app/">Open the app (free)</a>
+    <a class="btn btn-ghost" href="#classes">Find your class</a>
+    <p style="margin:16px 0 0;color:#d8cabb;font-size:.95rem">No sign-up. Works with no signal at the track.</p>
     <div class="tags">
       <span class="tag">Kid Kart</span><span class="tag">Rookie</span><span class="tag">Junior 1-2-3</span><span class="tag">Box Stock</span><span class="tag">Champ Karts</span><span class="tag">Predator &amp; 212</span><span class="tag">Methanol</span><span class="tag">Briggs</span>
     </div>
@@ -190,7 +195,7 @@
   <div class="wrap">
     <span class="kicker">Setup guides</span>
     <h2>Guides you can print and keep in the trailer</h2>
-    <p class="intro">Plain-English, no-fluff guides for weekly dirt kart racing. Instant download, and you can print them out. Buy once and they're yours to keep.</p>
+    <p class="intro">Plain-English, no-fluff guides for weekly dirt kart racing. They're being written now, and nothing is for sale yet. The prices below are planned prices. We'll post here when the first guides are ready.</p>
 
     <div class="grid">
       <article class="card">
@@ -241,9 +246,10 @@
     </div>
 
     <div class="bundle">
-      <div><b>Season Bundle:</b> all six guides for <b>$49</b>, a $17 savings.</div>
+      <div><b>Season Bundle (planned):</b> all six guides for <b>$49</b>, a $17 savings.</div>
       <span class="soon">Coming soon</span>
     </div>
+    <p style="margin:24px 0 0"><a class="btn btn-clay" href="mailto:travisrainey1220@gmail.com?subject=Tell%20me%20when%20the%20Stagger%20guides%20are%20ready">Tell me when they're ready</a></p>
   </div>
 </section>
 
@@ -319,8 +325,9 @@
   <div class="wrap">
     <span class="kicker">Questions</span>
     <h2>FAQ</h2>
-    <details><summary>When can I buy the guides?</summary><p>Soon. The first guides are being written now. Check back here.</p></details>
-    <details><summary>How do I get a guide after I buy it?</summary><p>Right after checkout you get a download link by email. Save the PDF to your phone or print it.</p></details>
+    <details><summary>Is anything for sale yet?</summary><p>No. The app is free to use right now. The guides are still being written, so nothing can be bought on this site yet.</p></details>
+    <details><summary>When can I buy the guides?</summary><p>Soon. The first guides are being written now. Check back here, or use the button in the guides section and we'll let you know when they're ready.</p></details>
+    <details><summary>How will I get a guide after I buy it?</summary><p>Once guides are for sale, you'll get a download link by email right after checkout. Save the PDF to your phone or print it.</p></details>
     <details><summary>Do I need an iPhone or Android for the app?</summary><p>Either one. The app runs right in your phone's web browser, and you can add it to your home screen like any other app.</p></details>
     <details><summary>Will this work for my class?</summary><p>Yes, if you race on a dirt oval. Stagger covers Kid Kart, Rookie (Junior Amateur and Red Plate), Junior 1, 2 and 3, every Box Stock weight class, Champ Karts, Predator and 212, the Methanol Clone classes, and Briggs.</p></details>
     <details><summary>Does it follow my track's rules?</summary><p>Our guides follow the current AKRA 4-Cycle rulebook, which most dirt tracks around here use. Tracks often add their own rules, so always check your track's rule sheet too. Your track's rules win.</p></details>
@@ -332,6 +339,7 @@
 <footer>
   <div class="wrap">
     <span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:28px;height:28px"><rect width="64" height="64" rx="14" fill="#2b2622"/><ellipse cx="32" cy="32" rx="22" ry="14" fill="none" stroke="#c8632b" stroke-width="7"/></svg> Stagger</span>
+    <span class="flinks"><a href="tracks/">For tracks &amp; series</a><a href="privacy/">Privacy</a><a href="mailto:travisrainey1220@gmail.com?subject=Stagger%20question">Contact</a></span>
     <span>Setup guides &amp; race-day tools for dirt oval karts · © 2026 Stagger. All rights reserved.<br><small>Stagger is independent and is not affiliated with or endorsed by AKRA or NKA.</small></span>
   </div>
 </footer>
