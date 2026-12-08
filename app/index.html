@@ -244,7 +244,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 86; // keep in step with VERSION in sw.js
+const APP_VER = 87; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -279,7 +279,7 @@ const CLASS_GROUPS = [
     ["Briggs Stock Super Heavy, Animal", 400], ["Briggs Stock Super Heavy, Raptor", 375], ["Briggs Animal Heavy", 375],
     ["Briggs Limited Modified, Animal", 375], ["Briggs Limited Modified, Raptor", 350]]],
   ["Stock Appearing, Super Stock & open", [["Stock Appearing", 375], ["Builders Prepared / Limited Modified", null], ["Super Stock", null], ["SBO (Small Block Open)", null],
-    ["Briggs (Animal / Raptor / 206)", null], ["Outlaw / RWYB", null], ["Unlimited All Stars, 100cc", 315], ["Unlimited All Stars, 135cc", 345], ["Unlimited All Stars, up to 150cc", 360], ["Other", null]]],
+    ["Briggs (Animal / Raptor / 206)", null], ["Outlaw / RWYB", null], ["Unlimited All Stars, 100cc", 315], ["Unlimited All Stars, 135cc", 345], ["Unlimited All Stars, up to 150cc", 360], ["Jr UAS two-stroke, 100cc (13–17)", 300], ["Jr UAS four-stroke, up to 14.5 cu in (13–17)", null], ["Other", null]]],
   ["Track classes (weight set by your track)", [["Pro Purple (purple plate)", null], ["Jr 4 Blue (blue plate)", null], ["SBO 14.5", null],
     ["B.I.R. Bellas (ladies)", null], ["Southern Unlimited", null]]],
   ["MARS series (Jonesboro & other MARS tracks)", [["MARS Juicebox", null], ["MARS Rookie Cage", 260, ".375″ (red)"], ["MARS JR1 Cage", 290, ".425″ (green)"], ["MARS JR1 Flat", 275, ".425″ (green)"],
@@ -2947,6 +2947,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 87, when: "December 2026", items: [
+    ["🏁", "Jr UAS class", "Junior UAS (ages 13 to 17) is in the class list, with the 2026 UAS rulebook's Jr engine weights. The Unlimited All Stars rules card now covers Jr engines, body heights, the rear bumper rule and dues.", ""]
+  ] },
   { v: 86, when: "December 2026", items: [
     ["🏁", "Track classes and UAS rules", "Pro Purple, Jr 4 Blue, SBO 14.5, B.I.R. Bellas and Southern Unlimited are in the class list, with weights set by your track. Unlimited All Stars has its own rules card, with a link to the 2026 UAS rules.", ""]
   ] },
@@ -3470,13 +3473,16 @@ const RULE_CLASSES = [
       ["Outlaw", "Any engine · alcohol allowed · slicks only · no sprint wings · 15 & up · the only class not teched (41A Speedway 2026)"],
       ["Stock Appearing 6.5 OHV, Heavy (AKRA)", "Ages 15 & up · <b>375 lbs</b> · methanol only · built to AKRA Super Box spec"],
       ["Builders Prepared / Limited Modified", "Ages 15 & up · methanol only · built to AKRA BP spec"], ["Exhaust", "AKRA approved, per the engine spec"]] },
-  { name: "Unlimited All Stars (UAS)", sub: "Open fuel · UAS has its own rulebook", blurb: "AKRA's book lists three UAS weights and sends racers to the UAS rules. Those rules are for 2026, so check for 2027 changes.",
+  { name: "Unlimited All Stars (UAS)", sub: "Open fuel · UAS has its own rulebook", blurb: "AKRA's book lists three UAS weights and sends racers to the UAS rules, which also cover Jr UAS (ages 13 to 17). Those rules are for 2026, so check for 2027 changes.",
     match: /all stars|\buas\b/i,
     rules: [["Official UAS rules (2026 PDF)", "<a href='https://www.unlimitedallstars.org/2026uasrules.pdf' target='_blank' rel='noopener'>Open the 2026 UAS rules</a> · check them for your event"],
       ["AKRA book weights", "<b>100cc 315 lbs</b> · <b>135cc 345 lbs</b> · <b>up to 150cc 360 lbs</b> · AKRA engines: any normally aspirated single-cylinder 2-cycle, 4-cycle Open Modified or F2000 without gearbox · AKRA exhaust"],
       ["UAS rulebook weights", "Set by engine type and size, with formulas. Example: single-cylinder reed or rotary 2-strokes up to 199cc are <b>200 lbs plus 1 lb per cc</b>. The AKRA numbers above may not match, so check the UAS sheet for your engine"],
       ["Age", "UAS rulebook: Senior UAS drivers <b>18 and up</b>. Jr UAS drivers <b>13 to 17</b>. The AKRA book says 16 and up"],
-      ["Points and dues", "Only UAS members earn National Ranking points. For 2026, dues are $40 plus a $35 American Muscle Kart subscription, $75 total"]] },
+      ["Points and dues", "Only UAS members earn National Ranking points. For 2026, dues are $40 plus a $35 American Muscle Kart subscription, $75 total"],
+      ["Jr UAS engines and weights", "Jr follows the adult UAS rules unless its section says otherwise. <b>Two-stroke:</b> piston port, purpose-built “100cc” engines that keep piston-port induction, <b>120cc max</b>, one carburetor. Weight <b>200 lbs + 1 lb per cc</b> (100cc = 300 lbs, 120cc = 320 lbs). <b>Four-stroke:</b> industrial or utility flat-head or pushrod OHV engines, <b>14.5 cubic inch (238cc) max</b>, one carburetor. Weight <b>201 lbs + 1 lb per 2cc</b> (at 238cc = 320 lbs)"],
+      ["Jr UAS body and safety", "Body rules match the adult UAS, except: front height <b>15 inches max</b> (from the ground at the front axle center) and body height <b>24 inches max</b> (from the ground at the rear axle center). Tires: any brand, <b>6-inch max rim</b> (same as UAS). <b>Rear bumper</b> must reach at least halfway across the tread of the left rear tire, with a full-coverage bumper or a device such as a “hopper stopper”. A tether-type engine kill switch and a fuel-tank vent check valve are suggested, not required"],
+      ["Jr UAS dues and points", "Jr dues are $40 plus a $35 American Muscle Kart subscription, $75 total, the same amounts as adult UAS. The Jr section says <b>2024</b> and the adult section says <b>2026</b>, so confirm this year's price. Jr members earn National points, using the same point system as UAS"]] },
   { name: "Clone engine tech (in depth)", sub: "AKRA 6.5 OHV 196cc · the numbers tech checks", blurb: "The AKRA Clone engine specs as 41A Speedway posted them. AKRA can change numbers each year, so check the current manual before you build.",
     match: /(?!)/,
     rules: [["CC check", "Combustion chamber <b>26.5 cc minimum</b>, piston at TDC. The liquid cc check is the official one: fail it and the engine is illegal"],
