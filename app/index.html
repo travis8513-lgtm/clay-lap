@@ -24,7 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-192.png">
 <style>
-  :root{--clay:#c8632b;--clay-dark:#9c4718;--clay-light:#f0a46f;--clay-pale:#fbeadd;--ink:#1d1a17;--ink2:#2b2622;
+  :root{--clay:#c8632b;--clay-dark:#9c4718;--clay-light:#f0a46f;--clay-pale:#fbeadd;--on-clay:#fff;--clay-fg:#c8632b;--ink:#1d1a17;--ink2:#2b2622;
     --cream:#f7efe4;--sand:#eadbc6;--muted:#6e6258;--good:#2f7d32;--bad:#b3261e;--white:#fff;--txt:#1d1a17;--body:#2a2420;--field:#fffaf4;--panel:#1d1a17}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%}
@@ -36,7 +36,7 @@
   details.rule{background:var(--white);border:1px solid var(--sand);border-radius:14px;margin-bottom:10px;overflow:hidden}
   details.rule>summary{list-style:none;cursor:pointer;padding:14px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
   details.rule>summary::-webkit-details-marker{display:none}
-  details.rule>summary::after{content:"＋";color:var(--clay);font-weight:900}
+  details.rule>summary::after{content:"＋";color:var(--clay-fg);font-weight:900}
   details.rule[open]>summary::after{content:"－"}
   details.rule>summary small{display:block;font-weight:600;color:var(--muted);font-size:.8rem;margin-top:2px}
   details.rule .body{padding:0 14px 14px}
@@ -52,7 +52,7 @@
   .viewer{position:fixed;inset:0;background:#000;z-index:40;display:flex;align-items:center;justify-content:center}
   .viewer img{max-width:100%;max-height:100%}
   .ck{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px dashed var(--sand);cursor:pointer;user-select:none}
-  .ck .bx{flex:none;width:26px;height:26px;border:2px solid var(--clay);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+  .ck .bx{flex:none;width:26px;height:26px;border:2px solid var(--clay);border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--on-clay);font-weight:900}
   .ck.done .bx{background:var(--clay)} .ck.done .tx{color:var(--muted);text-decoration:line-through}
   .ck .del{margin-left:auto;background:none;border:0;color:var(--bad);font-size:1.2rem;cursor:pointer}
   .bar{height:10px;border-radius:5px;background:var(--clay);margin-top:3px}
@@ -68,11 +68,11 @@
   h2{font-size:1.25rem;font-weight:900;text-transform:uppercase;margin:4px 0 10px;color:var(--txt)}
   h3{font-size:1rem;margin:16px 0 6px;color:var(--txt)}
   .muted{color:var(--muted);font-size:.9rem}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:1rem;font-family:inherit;cursor:pointer;background:var(--clay);color:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:1rem;font-family:inherit;cursor:pointer;background:var(--clay);color:var(--on-clay)}
   .btn:active{transform:scale(.98)}
   .btn.full{width:100%}
   .btn.ghost{background:var(--white);color:var(--txt);border:1.5px solid var(--sand)}
-  .btn.dark{background:var(--ink)}
+  .btn.dark{background:var(--ink);color:#fff}
   .btn.danger{background:var(--white);color:var(--bad);border:1.5px solid #f0c9c6}
   .btn.sm{padding:8px 12px;font-size:.88rem;border-radius:10px;min-height:44px}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -84,7 +84,7 @@
   .card .sub{color:var(--muted);font-size:.86rem}
   .pill{display:inline-block;font-size:.75rem;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--sand);color:var(--txt);white-space:nowrap}
   .pill.good{background:#e3f1e3;color:var(--good)} .pill.tight{background:#e5ecf8;color:#2a4d8f} .pill.loose{background:#fbe4e1;color:var(--bad)}
-  .stars{color:var(--clay);letter-spacing:1px;white-space:nowrap}
+  .stars{color:var(--clay-fg);letter-spacing:1px;white-space:nowrap}
   .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
   .kv div{background:var(--cream);border-radius:8px;padding:6px 6px;text-align:center}
   .kv b{display:block;font-size:.98rem}
@@ -116,10 +116,10 @@
   legend{font-weight:900;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--clay-dark);padding:0 6px}
   .seg{display:flex;gap:6px;flex-wrap:wrap}
   .seg button{flex:1;min-width:70px;border:1.5px solid var(--sand);background:var(--white);border-radius:10px;padding:9px 6px;font-weight:700;font-size:.85rem;font-family:inherit;cursor:pointer;color:var(--txt)}
-  .seg button.on{background:var(--clay);border-color:var(--clay);color:#fff}
+  .seg button.on{background:var(--clay);border-color:var(--clay);color:var(--on-clay)}
   .subnav button{font-size:.82rem;padding:9px 4px;min-width:0}
   .starpick button{font-size:1.6rem;background:none;border:0;color:var(--sand);cursor:pointer;padding:0 3px}
-  .starpick button.on{color:var(--clay)}
+  .starpick button.on{color:var(--clay-fg)}
   .hint{font-size:.78rem;color:var(--muted);margin-top:3px}
   .calc-out{background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;margin-top:10px}
   .calc-out b{color:var(--clay-light);font-size:1.3rem}
@@ -136,8 +136,8 @@
   .clock .now{font-size:3.4rem;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05}
   .clock .meta{display:flex;justify-content:space-around;margin-top:8px;font-size:.8rem;color:#d8cabb}
   .clock .meta b{display:block;color:var(--clay-light);font-size:1.15rem;font-variant-numeric:tabular-nums}
-  .lapbtn{width:100%;height:150px;margin-top:10px;border:0;border-radius:18px;background:var(--clay);color:#fff;font-weight:900;font-size:2.2rem;font-family:inherit;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;user-select:none}
-  .lapbtn:active{background:var(--clay-dark)}
+  .lapbtn{width:100%;height:150px;margin-top:10px;border:0;border-radius:18px;background:var(--clay);color:var(--on-clay);font-weight:900;font-size:2.2rem;font-family:inherit;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;user-select:none}
+  .lapbtn:active{background:var(--clay-dark);color:#fff}
   .lapbtn.go{background:var(--good)}
   .laps td{font-variant-numeric:tabular-nums}
   .laps tr.best td{background:#e3f1e3;font-weight:800}
@@ -176,17 +176,17 @@
   .kartsw button{flex:1 0 auto;min-width:76px;background:var(--white);border:2px solid var(--sand);border-radius:12px;padding:7px 10px;font-family:inherit;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}
   .kartsw button b{font-size:1.05rem;font-style:italic;font-weight:900}
   .kartsw button span{font-size:.75rem;color:var(--muted);font-weight:700}
-  .kartsw button.on{background:var(--clay);border-color:var(--clay);color:#fff}
-  .kartsw button.on span{color:#fff}
+  .kartsw button.on{background:var(--clay);border-color:var(--clay);color:var(--on-clay)}
+  .kartsw button.on span{color:var(--on-clay)}
   .nextrace{border:0;border-left:6px solid var(--clay)}
   .nr-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .nr-lbl{font-weight:900;text-transform:uppercase;font-size:.78rem;letter-spacing:.08em;color:var(--clay-dark)}
   .nr-cd{background:var(--panel);color:#fff;font-weight:900;font-style:italic;border-radius:999px;padding:4px 12px;font-size:.85rem;letter-spacing:.05em}
-  .nr-cd.now{background:var(--clay)}
+  .nr-cd.now{background:var(--clay);color:var(--on-clay)}
   .nr-track{font-size:1.35rem;font-weight:900;margin-top:4px;color:var(--txt)}
   .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
   .tiles button{background:var(--white);border:1.5px solid var(--sand);border-bottom:4px solid var(--clay);border-radius:14px;padding:12px 4px 10px;font-weight:800;font-size:.8rem;font-family:inherit;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
-  .tiles button .ic{font-size:1.6rem;line-height:1;color:var(--clay)}
+  .tiles button .ic{font-size:1.6rem;line-height:1;color:var(--clay-fg)}
   .tiles button:active{transform:scale(.97)}
   .att{padding:4px 0}
   .att-row{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px dashed var(--sand);padding:11px 14px;text-align:left;font:inherit;font-size:.92rem;color:var(--body);cursor:pointer}
@@ -202,7 +202,7 @@
   .nd b{display:block;font-size:.75rem;text-transform:uppercase;color:var(--clay-light)}
   .nd span{font-size:1.25rem;font-weight:900}
   .tipcard{border-left:6px solid var(--clay-light)}
-  .upd-bar{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;background:var(--clay);color:#fff;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}
+  .upd-bar{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;background:var(--clay);color:var(--on-clay);border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}
   /* ---- night mode ---- */
   html.th-night{--cream:#121010;--white:#1e1a17;--sand:#3a322b;--muted:#b0a294;--txt:#f4eadf;--body:#e6dbcf;--field:#191512;--panel:#050404;--ink:#050404;--good:#6cc070;--bad:#ff7a6e;color-scheme:dark}
   html.th-night .x{background:rgba(255,255,255,.1)}
@@ -231,7 +231,7 @@
   html.ts-large nav.tabs button,html.ts-xl nav.tabs button{font-size:12px}
   html.ts-large nav.tabs button .ic,html.ts-xl nav.tabs button .ic{font-size:20px}
   .plate.plate-black{background:#111;color:#fff}
-  .plate.plate-team{background:var(--clay);color:#fff}
+  .plate.plate-team{background:var(--clay);color:var(--on-clay)}
 </style>
 <script data-goatcounter="https://staggerkarts.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -256,7 +256,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 98; // keep in step with VERSION in sw.js
+const APP_VER = 99; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -834,8 +834,8 @@ function kartForm(id) {
     <div><label>Name *</label><input id="k-name" value="${esc(k.name || "")}" placeholder="e.g. Box Stock kart"></div></div>
     <label>Driver</label><input id="k-driver" value="${esc(k.driver || "")}" placeholder="Who drives it">
     <label>Team color for this kart</label>
-    <div class="swatches" id="k-colors"><button type="button" data-kc="" class="${!k.color ? "on" : ""}" style="background:${teamPal(look().color)[1]}" aria-label="App color"><span>App color</span></button>${Object.entries(TEAM_COLORS).map(([key, c]) => `<button type="button" data-kc="${key}" class="${k.color === key ? "on" : ""}" style="background:${c[1]}" aria-label="${esc(c[0])}"><span>${esc(c[0])}</span></button>`).join("")}</div>
-    <label class="anycol ${hexRGB(k.color) ? "on" : ""}" id="k-any" style="${hexRGB(k.color) ? "background:" + teamPal(k.color)[1] : ""}">🎨 Pick any color<input type="color" id="k-pick" value="${hexRGB(k.color) ? esc(k.color) : "#e85d04"}"></label>
+    <div class="swatches" id="k-colors"><button type="button" data-kc="" class="${!k.color ? "on" : ""}" style="background:${teamPal(look().color)[1]};color:${teamPal(look().color)[6]}" aria-label="App color"><span>App color</span></button>${Object.entries(TEAM_COLORS).map(([key, c]) => `<button type="button" data-kc="${key}" class="${k.color === key ? "on" : ""}" style="background:${c[1]};color:${presetPal(c)[6]}" aria-label="${esc(c[0])}"><span>${esc(c[0])}</span></button>`).join("")}</div>
+    <label class="anycol ${hexRGB(k.color) ? "on" : ""}" id="k-any" style="${hexRGB(k.color) ? "background:" + teamPal(k.color)[1] + ";color:" + teamPal(k.color)[6] : ""}">🎨 Pick any color<input type="color" id="k-pick" value="${hexRGB(k.color) ? esc(k.color) : "#e85d04"}"></label>
     <div class="hint">When this kart is picked on Home, the app uses this color. On App color, it uses the color from 🎨 Change the look.</div>
     <div class="g2"><div><label>Class</label>${classPicker("k-cls", k.cls)}</div>
     <div><label>Minimum weight at your track</label><input id="k-minw" inputmode="decimal" value="${esc(k.minW || "")}" placeholder="lbs"></div></div>
@@ -851,7 +851,7 @@ function kartForm(id) {
     ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="k-del">Delete kart</button></div>` : ""}`, () => {
     let kc = k.color || "";
     const kcSet = v => { kc = v; $("#k-colors").querySelectorAll("[data-kc]").forEach(x => x.classList.toggle("on", x.dataset.kc === v));
-      const a = $("#k-any"); a.classList.toggle("on", !!hexRGB(v)); a.style.background = hexRGB(v) ? teamPal(v)[1] : ""; };
+      const a = $("#k-any"); a.classList.toggle("on", !!hexRGB(v)); a.style.background = hexRGB(v) ? teamPal(v)[1] : ""; a.style.color = hexRGB(v) ? teamPal(v)[6] : ""; };
     $("#k-colors").querySelectorAll("[data-kc]").forEach(b => b.onclick = () => kcSet(b.dataset.kc));
     $("#k-pick").oninput = e => kcSet(e.target.value);
     $("#k-save").onclick = () => {
@@ -2848,19 +2848,31 @@ const TEAM_COLORS = {
   green: ["Green", "#2e7d32", "#1e5622", "#8fd694", "#e2f2e3", "#17301a"],
   teal: ["Teal", "#00838f", "#005a63", "#7fd3dc", "#ddf2f4", "#0f2f33"],
   pink: ["Pink", "#c2185b", "#87103f", "#f48fb1", "#fbe0ea", "#3a1424"],
-  gold: ["Gold", "#b8860b", "#7d5a05", "#f2cc6b", "#f8ecd0", "#352a0f"],
+  gold: ["Gold", "#ffc61a", "#8a5a00", "#fff0b3", "#fff8e0", "#3d2a00"],
   black: ["Black & silver", "#3d3d3d", "#1f1f1f", "#bdbdbd", "#ececec", "#2a2a2a"]
 };
-// any color the racer picks → the same 5 shades the presets have. Very light colors get darkened so white button text stays readable.
+// Each team color has 7 shades: main, dark, light, pale, night pale, text on the main shade, and icon color on white. Dark colors get white text. A light color (yellow, gold, pink) keeps its exact color and gets dark text, because darkening a yellow turns it olive.
 function hexRGB(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 const rgbHex = c => "#" + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
 const mixC = (c, t, k) => c.map((v, i) => v + (t[i] - v) * k);
 const lumC = c => (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+function rgbHsl(c) { const [r, g, b] = c.map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+  if (!d) return [0, 0, l];
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, d / (1 - Math.abs(2 * l - 1)), l]; }
+function hslHex(h, s, l) { const C = (1 - Math.abs(2 * l - 1)) * s, X = C * (1 - Math.abs((h / 60) % 2 - 1)), m = l - C / 2;
+  const [r, g, b] = h < 60 ? [C, X, 0] : h < 120 ? [X, C, 0] : h < 180 ? [0, C, X] : h < 240 ? [0, X, C] : h < 300 ? [X, 0, C] : [C, 0, X];
+  return rgbHex([r + m, g + m, b + m].map(v => v * 255)); }
+// A preset's 6 shades, plus its text color on the main shade and its icon color on white. A light preset (Gold) gets dark text.
+function presetPal(p) { const light = lumC(hexRGB(p[1])) > 0.5;
+  return [p[0], p[1], p[2], p[3], p[4], p[5], light ? "#1d1a17" : "#fff", light ? p[2] : p[1]]; }
 function teamPal(key) {
-  if (TEAM_COLORS[key]) return TEAM_COLORS[key];
-  const c = hexRGB(key); if (!c) return TEAM_COLORS.clay;
-  let m = c; for (let i = 0; i < 12 && lumC(m) > 0.5; i++) m = mixC(m, [0, 0, 0], 0.12);
-  return ["Your color", rgbHex(m), rgbHex(mixC(m, [0, 0, 0], 0.32)), rgbHex(mixC(c, [255, 255, 255], 0.45)), rgbHex(mixC(c, [255, 255, 255], 0.86)), rgbHex(mixC(m, [0, 0, 0], 0.72))];
+  if (TEAM_COLORS[key]) return presetPal(TEAM_COLORS[key]);
+  const c = hexRGB(key); if (!c) return presetPal(TEAM_COLORS.clay);
+  if (lumC(c) <= 0.5) return ["Your color", rgbHex(c), rgbHex(mixC(c, [0, 0, 0], 0.32)), rgbHex(mixC(c, [255, 255, 255], 0.45)), rgbHex(mixC(c, [255, 255, 255], 0.86)), rgbHex(mixC(c, [0, 0, 0], 0.72)), "#fff", rgbHex(c)];
+  // A light color keeps its exact color. Its dark shades keep the hue, but yellows and golds go amber (hue 40) so they don't turn olive.
+  const [h, s] = rgbHsl(c), dh = h >= 40 && h <= 75 ? 40 : h, dark = hslHex(dh, s, 0.28);
+  return ["Your color", rgbHex(c), dark, rgbHex(mixC(c, [255, 255, 255], 0.45)), rgbHex(mixC(c, [255, 255, 255], 0.86)), hslHex(dh, s, 0.12), "#1d1a17", dark];
 }
 const LOOK_THEMES = [["classic", "☀️ Classic"], ["night", "🌙 Night"], ["sun", "🔆 Sunlight"], ["auto", "🔄 Auto"]];
 const LOOK_SIZES = [["normal", "Normal"], ["large", "Large"], ["xl", "Extra large"]];
@@ -2874,6 +2886,7 @@ function applyLook() {
   r.classList.toggle("ts-large", L.textSize === "large"); r.classList.toggle("ts-xl", L.textSize === "xl");
   r.style.setProperty("--clay", night && colorKey === "black" ? "#8a8a8a" : c[1]); r.style.setProperty("--clay-dark", night ? c[3] : c[2]);
   r.style.setProperty("--clay-light", c[3]); r.style.setProperty("--clay-pale", night ? c[5] : c[4]);
+  r.style.setProperty("--on-clay", c[6]); r.style.setProperty("--clay-fg", night ? (colorKey === "black" ? "#8a8a8a" : c[1]) : c[7]);
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = night ? "#0c0a09" : "#1d1a17";
   plateUpdate();
 }
@@ -2895,8 +2908,8 @@ function lookForm() {
     <p class="hint">🔄 <b>Auto</b> uses Night when your phone is in dark mode, or after dark.</p>
     <label>Text size</label>${segHTML("lk-size", LOOK_SIZES, L.textSize || "normal")}
     <label>Team color</label>
-    <div class="swatches">${Object.entries(TEAM_COLORS).map(([key, c]) => `<button type="button" data-col="${key}" class="${(L.color || "clay") === key ? "on" : ""}" style="background:${c[1]}" aria-label="${esc(c[0])}"><span>${esc(c[0])}</span></button>`).join("")}</div>
-    <label class="anycol ${hexRGB(L.color) ? "on" : ""}" id="lk-any" style="${hexRGB(L.color) ? "background:" + teamPal(L.color)[1] : ""}">🎨 Pick any color<input type="color" id="lk-pick" value="${hexRGB(L.color) ? esc(L.color) : "#e85d04"}"></label>
+    <div class="swatches">${Object.entries(TEAM_COLORS).map(([key, c]) => `<button type="button" data-col="${key}" class="${(L.color || "clay") === key ? "on" : ""}" style="background:${c[1]};color:${presetPal(c)[6]}" aria-label="${esc(c[0])}"><span>${esc(c[0])}</span></button>`).join("")}</div>
+    <label class="anycol ${hexRGB(L.color) ? "on" : ""}" id="lk-any" style="${hexRGB(L.color) ? "background:" + teamPal(L.color)[1] + ";color:" + teamPal(L.color)[6] : ""}">🎨 Pick any color<input type="color" id="lk-pick" value="${hexRGB(L.color) ? esc(L.color) : "#e85d04"}"></label>
     <p class="hint">Tap <b>Pick any color</b> to match your kart, your wrap or your sponsor's logo exactly.</p>
     ${hk && hk.color ? `<p class="hint">The kart on Home, <b>${esc(kartName(hk))}</b>, has its own color, so the app shows that. Change it in that kart's details. The color above is used for karts without their own color.</p>` : `<p class="hint">Each kart can have its own color, set in its details. Karts without one use the color above.</p>`}
     <label for="lk-plate">Number plate at the top</label>
@@ -2916,9 +2929,9 @@ function lookForm() {
     $("#lk-plate").onchange = live;
     $("#lk-driver").onchange = live;
     root.querySelectorAll("[data-col]").forEach(b => b.onclick = () => { L.color = b.dataset.col;
-      root.querySelectorAll("[data-col]").forEach(x => x.classList.toggle("on", x === b)); const a = $("#lk-any"); a.classList.remove("on"); a.style.background = ""; applyLook(); });
+      root.querySelectorAll("[data-col]").forEach(x => x.classList.toggle("on", x === b)); const a = $("#lk-any"); a.classList.remove("on"); a.style.background = ""; a.style.color = ""; applyLook(); });
     $("#lk-pick").oninput = e => { L.color = e.target.value; root.querySelectorAll("[data-col]").forEach(x => x.classList.remove("on"));
-      const a = $("#lk-any"); a.classList.add("on"); a.style.background = teamPal(L.color)[1]; applyLook(); };
+      const a = $("#lk-any"); a.classList.add("on"); a.style.background = teamPal(L.color)[1]; a.style.color = teamPal(L.color)[6]; applyLook(); };
     let saved = false;
     $("#lk-save").onclick = () => { live(); saved = true; save(); track("look-" + L.theme + "-" + L.color); closeSheet(); render(); toast("Looking good ✓"); };
     $("#lk-reset").onclick = () => { Object.assign(L, { theme: "classic", color: "clay", plate: "", driver: "", textSize: "normal", plateStyle: "white" }); saved = true; save(); applyLook(); closeSheet(); render(); toast("Original look ✓"); };
@@ -3099,6 +3112,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 99, when: "December 2026", items: [
+    ["🟡", "Bright yellow and gold", "Yellow and gold stay bright in the color picker instead of turning olive. Text on a light team color is dark, so it's easy to read.", ""]
+  ] },
   { v: 98, when: "December 2026", items: [
     ["🛢️", "Oil and air filter on the engine", "Oil change and Air filter clean come off the kart lists. Oil is tracked on the engine's oil card, and Home lists the engine when its oil is due. A kart with no engine keeps them until you pick one.", ""]
   ] },
@@ -3353,7 +3369,7 @@ function renderTimerMulti() {
     <label>Track</label><select id="tm-track">${db.tracks.length ? db.tracks.map(t => `<option value="${t.id}" ${t.id === T.trackId ? "selected" : ""}>${esc(t.name)}</option>`).join("") : `<option value="">No tracks yet</option>`}</select>
     <label>Karts on the track</label><div class="chips" id="mk-pick">${db.karts.map(k => `<button type="button" data-mk="${k.id}" class="${S.sel.includes(k.id) ? "on" : ""}">${esc(kartName(k))}</button>`).join("")}</div>
     <div style="display:grid;grid-template-columns:${on.length > 1 ? "1fr 1fr" : "1fr"};gap:10px;margin-top:12px">${on.map(k => { const x = st(k.id), best = x.laps.length ? Math.min(...x.laps) : null;
-      return `<button type="button" data-tap="${k.id}" style="border:0;border-radius:16px;padding:16px 8px;min-height:130px;background:${x.start ? "var(--clay)" : "#2f9e44"};color:#fff;font-weight:800;font-family:inherit;cursor:pointer">
+      return `<button type="button" data-tap="${k.id}" style="border:0;border-radius:16px;padding:16px 8px;min-height:130px;background:${x.start ? "var(--clay)" : "#2f9e44"};color:${x.start ? "var(--on-clay)" : "#fff"};font-weight:800;font-family:inherit;cursor:pointer">
         <div style="font-size:1.9rem;line-height:1">${esc(k.number ? "#" + k.number : kartName(k))}</div>
         <div class="mk-now" data-id="${k.id}" style="font-size:1.3rem;margin:6px 0;font-variant-numeric:tabular-nums">${x.start ? "" : "START"}</div>
         <div style="font-size:.8rem;font-weight:600">${x.laps.length} laps · last ${fmtLap(x.laps[x.laps.length - 1])}<br>best ${fmtLap(best)}</div></button>`; }).join("")}</div>
