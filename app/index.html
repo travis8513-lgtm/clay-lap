@@ -256,7 +256,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 97; // keep in step with VERSION in sw.js
+const APP_VER = 98; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -986,7 +986,7 @@ function oilPill(o) {
   return `<span class="pill ${o.state === "due" ? "due" : o.state === "soon" ? "soon-p" : o.lastOil ? "good" : ""}">${o.state === "due" ? "🛢️ Oil due · " : ""}${txt}</span>`;
 }
 // Engine maintenance: the same Done ✓ flow as the kart list. The oil keeps its own card.
-const ENGINE_MAINT = [["Valve lash check", 3], ["Spark plug", 5]];
+const ENGINE_MAINT = [["Valve lash check", 3], ["Spark plug", 5], ["Air filter clean", 1]];
 function ensureEngMaint(e) {
   if (!Array.isArray(e.maint)) e.maint = ENGINE_MAINT.map(([name, every]) => ({ id: uid(), name, every, unit: "nights", last: "" }));
   return e;
@@ -1787,26 +1787,39 @@ function costForm(id, type) {
 }
 
 /* ---------- MAINTENANCE (per kart, counted in race nights) ---------- */
-// Starting points only; every racer sets their own. Valve lash and spark plug live on the engine, not here.
-const DEFAULT_MAINT = [["Oil change", 1], ["Air filter clean", 1], ["Chain clean & lube", 1], ["Clutch clean & check", 3]];
+// Starting points only; every racer sets their own. Valve lash, spark plug, air filter and oil live on the engine, not here.
+const DEFAULT_MAINT = [["Chain clean & lube", 1], ["Clutch clean & check", 3]];
 const WEAR_MAINT = [["Replace chain", 0, "laps"], ["Clutch springs & shoes", 0, "laps"]];
-// App 97: valve lash and spark plug move from the kart lists to the engine.
-// A kart gives up its copies the first time it has an engine picked; a newer Done date carries over to the engine.
-// A kart with no engine yet keeps its copies. The kart's History keeps every logged entry. New karts never get them.
-const ENGINE_JOBS = ["Valve lash check", "Spark plug"];
+// Engine jobs on a kart's list move to that kart's engine, once per batch, the first time the kart has an engine picked.
+// engJobsMoved = App 97 (valve lash, spark plug). engJobsMoved2 = App 98 (air filter, oil).
+// A newer Done date carries over. Oil's interval (if the engine has none yet) and last date go to the engine's oil card.
+// The kart's History keeps every logged entry. A kart with no engine keeps its copies. New karts never get them.
+const ENGINE_JOB_BATCHES = [["engJobsMoved", ["Valve lash check", "Spark plug"]], ["engJobsMoved2", ["Air filter clean", "Oil change"]]];
+function carryJob(e, x) { // a kart job that now lives on the engine's maintenance list
+  let t = e.maint.find(y => y.name === x.name);
+  if (!t) { t = { id: uid(), name: x.name, every: x.every, unit: x.unit || "nights", last: "" }; e.maint.push(t); }
+  if (x.last && (!t.last || x.last > t.last)) t.last = x.last;
+}
+function carryOil(e, x) { // the kart's Oil change: interval and last date go to the engine's oil card
+  if (num(e.oilEvery) == null && +x.every > 0) { e.oilEvery = String(x.every); e.oilUnit = x.unit === "laps" ? "laps" : "nights"; }
+  const newest = db.elog.filter(l => l.engineId === e.id && l.type === "oil").reduce((a, l) => !a || after(l, a) ? l : a, null);
+  if (x.last && (!newest || x.last > newest.date)) db.elog.push({ id: uid(), engineId: e.id, type: "oil", date: x.last, note: "Carried over from the kart list", created: Date.now() });
+}
 function moveEngineJobs() {
   let changed = false;
   db.karts.forEach(k => {
     const eng = Array.isArray(k.maint) && engineById(k.engineId);
-    if (!eng || k.engJobsMoved) return;
+    if (!eng) return;
     ensureEngMaint(eng);
-    k.maint = k.maint.filter(x => {
-      const t = ENGINE_JOBS.includes(x.name) && eng.maint.find(y => y.name === x.name);
-      if (!t) return true;
-      if (x.last && (!t.last || x.last > t.last)) t.last = x.last;
-      return false;
+    ENGINE_JOB_BATCHES.forEach(([flag, names]) => {
+      if (k[flag]) return;
+      k.maint = k.maint.filter(x => {
+        if (!names.includes(x.name)) return true;
+        if (x.name === "Oil change") carryOil(eng, x); else carryJob(eng, x);
+        return false;
+      });
+      k[flag] = 1; changed = true;
     });
-    k.engJobsMoved = 1; changed = true;
   });
   if (changed) save();
 }
@@ -1824,7 +1837,7 @@ function maintSub(it) {
   return `Done ${fmtDate(it.last)} · ${left > 0 ? (laps ? `next at ${every} laps (${left} to go)` : `next in ${left} more ${u(left)}`) : "due now"}`;
 }
 function ensureMaint(k) {
-  if (!Array.isArray(k.maint)) { k.maint = DEFAULT_MAINT.map(([name, every]) => ({ id: uid(), name, every, last: "" })); k.engJobsMoved = 1; }
+  if (!Array.isArray(k.maint)) { k.maint = DEFAULT_MAINT.map(([name, every]) => ({ id: uid(), name, every, last: "" })); k.engJobsMoved = 1; k.engJobsMoved2 = 1; }
   if (!k.wear) { WEAR_MAINT.forEach(([name, every, unit]) => { if (!k.maint.some(x => x.name === name)) k.maint.push({ id: uid(), name, every, unit, last: "" }); }); k.wear = 1; }
   if (!Array.isArray(k.nights)) k.nights = [];
   if (!Array.isArray(k.log)) k.log = [];
@@ -2962,9 +2975,10 @@ function homeAttention() {
   db.karts.forEach(k => { const it = maintDue(k), due = it.filter(x => x.state === "due"), soon = it.filter(x => x.state === "soon");
     if (due.length) out.push(["due", `🔧 ${kartName(k)}: ${due.map(x => x.name).slice(0, 3).join(", ")}${due.length > 3 ? " +" + (due.length - 3) + " more" : ""} ${due.length === 1 ? "is" : "are"} due`, "kart:" + k.id]);
     else if (soon.length) out.push(["soon", `🔧 ${kartName(k)}: ${soon.map(x => x.name).slice(0, 3).join(", ")} due next race night`, "kart:" + k.id]); });
-  db.engines.forEach(e => { const it = engMaintDue(e), due = it.filter(x => x.state === "due"), soon = it.filter(x => x.state === "soon");
-    if (due.length) out.push(["due", `🔧 ${e.name}: ${due.map(x => x.name).slice(0, 3).join(", ")} ${due.length === 1 ? "is" : "are"} due`, "engine:" + e.id]);
-    else if (soon.length) out.push(["soon", `🔧 ${e.name}: ${soon.map(x => x.name).slice(0, 3).join(", ")} due next race night`, "engine:" + e.id]); });
+  db.engines.forEach(e => { const it = engMaintDue(e), due = it.filter(x => x.state === "due").map(x => x.name), soon = it.filter(x => x.state === "soon").map(x => x.name);
+    if (engineOil(e).state === "due") due.unshift("Oil change"); // the engine's oil card
+    if (due.length) out.push(["due", `🔧 ${e.name}: ${due.slice(0, 3).join(", ")} ${due.length === 1 ? "is" : "are"} due`, "engine:" + e.id]);
+    else if (soon.length) out.push(["soon", `🔧 ${e.name}: ${soon.slice(0, 3).join(", ")} due next race night`, "engine:" + e.id]); });
   const need = db.parts.filter(p => p.list === "need" && !p.got);
   if (need.length) out.push(["soon", `🛒 ${need.length} part${need.length === 1 ? "" : "s"} to buy: ${need.slice(0, 3).map(p => p.name).join(", ")}${need.length > 3 ? "…" : ""}`, "parts"]);
   db.sponsors.filter(thanksDue).slice(0, 3).forEach(s => out.push(["soon", `🤝 Thank ${s.name} for your last race`, "sponsors"]));
@@ -3085,6 +3099,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 98, when: "December 2026", items: [
+    ["🛢️", "Oil and air filter on the engine", "Oil change and Air filter clean come off the kart lists. Oil is tracked on the engine's oil card, and Home lists the engine when its oil is due. A kart with no engine keeps them until you pick one.", ""]
+  ] },
   { v: 97, when: "December 2026", items: [
     ["🔧", "Valve lash and spark plug live on the engine", "Those two jobs come off the kart lists and live on the engine, so Done ✓ is logged in one place. Anything logged on a kart stays in its History. A kart with no engine picked yet keeps them until you pick one.", ""]
   ] },
