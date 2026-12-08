@@ -244,7 +244,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 88; // keep in step with VERSION in sw.js
+const APP_VER = 89; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -279,7 +279,7 @@ const CLASS_GROUPS = [
     ["Briggs Stock Super Heavy, Animal", 400], ["Briggs Stock Super Heavy, Raptor", 375], ["Briggs Animal Heavy", 375],
     ["Briggs Limited Modified, Animal", 375], ["Briggs Limited Modified, Raptor", 350]]],
   ["Stock Appearing, Super Stock & open", [["Stock Appearing", 375], ["Builders Prepared / Limited Modified", null], ["Super Stock", null], ["SBO (Small Block Open)", null],
-    ["Briggs (Animal / Raptor / 206)", null], ["Outlaw / RWYB", null], ["Unlimited All Stars, 100cc", 315], ["Unlimited All Stars, 135cc", 345], ["Unlimited All Stars, up to 150cc", 360], ["Jr UAS two-stroke, 100cc (13–17)", 300], ["Jr UAS four-stroke, up to 14.5 cu in (13–17)", null], ["Other", null]]],
+    ["Briggs (Animal / Raptor / 206)", null], ["Outlaw / RWYB", null], ["Outlaw", null], ["RWYB", null], ["Unlimited All Stars, 100cc", 315], ["Unlimited All Stars, 135cc", 345], ["Unlimited All Stars, up to 150cc", 360], ["Jr UAS two-stroke, 100cc (13–17)", 300], ["Jr UAS four-stroke, up to 14.5 cu in (13–17)", null], ["Other", null]]],
   ["Track classes (weight set by your track)", [["Pro Purple (purple plate)", null], ["Jr 4 Blue (blue plate)", null], ["SBO 14.5", null],
     ["B.I.R. Bellas (ladies)", null], ["Southern Unlimited", null]]],
   ["MARS series (Jonesboro & other MARS tracks)", [["MARS Juicebox", null], ["MARS Rookie Cage", 260, ".375″ (red)"], ["MARS JR1 Cage", 290, ".425″ (green)"], ["MARS JR1 Flat", 275, ".425″ (green)"],
@@ -2955,6 +2955,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 89, when: "December 2026", items: [
+    ["🏁", "Outlaw and RWYB classes", "Outlaw and RWYB are each in the class picker now. RWYB also has a row on the Stock Appearing, Super Stock & Outlaw rules card.", ""]
+  ] },
   { v: 88, when: "December 2026", items: [
     ["🏁", "Tech card weight hint", "Classes with no set weight now tell you to type your track's minimum, and Jr UAS shows its UAS rulebook source.", ""]
   ] },
@@ -3482,6 +3485,7 @@ const RULE_CLASSES = [
       ["Stock Appearing (41A Speedway 2026)", "<b>350 lbs</b> · ages 15 & up · must look stock outside at tech, no welding or bracing showing · bump start OK · open pipes and clutches · no alcohol"],
       ["Stock Appearing (Triple Crown 2026)", "<b>365 lbs</b> · electric start and aluminum valve covers OK · open clutch · <b>alcohol allowed</b> · slicks only"],
       ["Outlaw", "Any engine · alcohol allowed · slicks only · no sprint wings · 15 & up · the only class not teched (41A Speedway 2026)"],
+      ["RWYB", "Open class. Your track sets the rules, so check them before you run"],
       ["Stock Appearing 6.5 OHV, Heavy (AKRA)", "Ages 15 & up · <b>375 lbs</b> · methanol only · built to AKRA Super Box spec"],
       ["Builders Prepared / Limited Modified", "Ages 15 & up · methanol only · built to AKRA BP spec"], ["Exhaust", "AKRA approved, per the engine spec"]] },
   { name: "Unlimited All Stars (UAS)", sub: "Open fuel · UAS has its own rulebook", blurb: "AKRA's book lists three UAS weights and sends racers to the UAS rules, which also cover Jr UAS (ages 13 to 17). Those rules are for 2026, so check for 2027 changes.",
