@@ -256,7 +256,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 100; // keep in step with VERSION in sw.js
+const APP_VER = 101; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -382,8 +382,8 @@ function subNav(items, cur, pick) {
 }
 function renderRace() { $("#hdr-sub").textContent = "Race Day"; subNav([["check", "✅ Checklist"], ["timer", "⏱️ Timer"], ["prep", "🧪 Prep"], ["cal", "📅 Calendar"]], raceView, v => raceView = v);
   ({ check: renderCheck, timer: renderTimer, prep: renderPrep, cal: renderCal })[raceView](); }
-function renderTools() { $("#hdr-sub").textContent = "Tools"; subNav([["calc", "🧮 Calculators"], ["fix", "🔧 Quick fixes"], ["cost", "💵 Costs"], ["sponsors", "🤝 Sponsors"], ["sell", "🏷️ Sell"]], toolView, v => toolView = v);
-  ({ calc: renderCalc, fix: renderFix, cost: renderCosts, sponsors: renderSponsors, sell: renderSell })[toolView](); }
+function renderTools() { $("#hdr-sub").textContent = "Tools"; subNav([["calc", "🧮 Calculators"], ["fix", "🔧 Quick fixes"], ["cost", "💵 Costs"], ["sponsors", "🤝 Sponsors"], ["sell", "🏷️ Sell"], ["off", "🧊 Off-season"]], toolView, v => toolView = v);
+  ({ calc: renderCalc, fix: renderFix, cost: renderCosts, sponsors: renderSponsors, sell: renderSell, off: renderOffSeason })[toolView](); }
 
 /* ---------- SETUPS ---------- */
 function setupCard(s) {
@@ -1757,12 +1757,17 @@ function renderCosts() {
   const max = byCat.length ? byCat[0][1] : 1;
   const byKart = db.karts.map(k => [kartName(k), tot(spent.filter(x => x.kartId === k.id))]).filter(x => x[1] > 0);
   const nights = new Set(db.setups.filter(s => (s.date || "").startsWith(costYear)).map(s => s.date)).size;
+  const bud = (db.budgets || {})[costYear];
   m.innerHTML = `<button class="btn full" id="co-add">＋ Add a cost</button>
     <div class="row" style="margin-top:8px"><button class="btn sm ghost" id="co-win">🏆 Add winnings / prize money</button></div>
     ${years.length > 1 ? `<div class="chips" style="margin-top:10px">${years.map(y => `<button data-y="${y}" class="${y === costYear ? "on" : ""}">${y}</button>`).join("")}</div>` : ""}
     <div class="calc-out" style="margin-top:10px">${costYear} spent so far: <b>${money(tot(spent))}</b>
       ${won.length ? `<div style="margin-top:4px">Winnings: <b>${money(tot(won))}</b> · Real cost: <b>${money(tot(spent) - tot(won))}</b></div>` : ""}
       ${nights && spent.length ? `<div class="hint" style="color:#d8cabb">About ${money(tot(spent) / nights)} per race night (${nights} night${nights === 1 ? "" : "s"} with a saved setup)</div>` : ""}</div>
+    ${bud ? `<div class="calc-out" style="margin-top:8px">${costYear} budget: <b>${money(bud)}</b> · ${tot(spent) > bud ? `<b style="color:#ff9a8a">${money(tot(spent) - bud)} over</b>` : `<b>${money(bud - tot(spent))}</b> left`}
+      <div class="bar" style="width:${Math.min(100, tot(spent) / bud * 100)}%"></div>
+      <button class="btn sm ghost" id="co-bud" style="margin-top:8px">✎ Change budget</button></div>`
+      : `<div class="row" style="margin-top:8px"><button class="btn sm ghost" id="co-bud">＋ Set a ${costYear} budget</button></div>`}
     ${byCat.length ? `<h3>Where it went</h3>${byCat.map(([c, v]) => `<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(c)}</span><b>${money(v)}</b></div><div class="bar" style="width:${Math.max(3, v / max * 100)}%"></div></div>`).join("")}` : ""}
     ${byKart.length > 1 ? `<h3>By kart</h3>${byKart.map(([n, v]) => `<div class="mrow"><span>${esc(n)}</span><b>${money(v)}</b></div>`).join("")}` : ""}
     <h3>Every entry</h3>
@@ -1772,8 +1777,21 @@ function renderCosts() {
       : `<div class="empty" style="padding:14px">Nothing logged for ${costYear} yet.</div>`}
     <p class="hint">Only on this phone, just for you.</p>`;
   $("#co-add").onclick = () => costForm(null, "cost"); $("#co-win").onclick = () => costForm(null, "win");
+  if ($("#co-bud")) $("#co-bud").onclick = budgetForm;
   m.querySelectorAll("[data-y]").forEach(b => b.onclick = () => { costYear = b.dataset.y; renderCosts(); });
   m.querySelectorAll("[data-co]").forEach(r => r.onclick = () => costForm(r.dataset.co));
+}
+function budgetForm() {
+  const cur = (db.budgets || {})[costYear];
+  sheet(`<h2>${costYear} budget <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">Your plan for the whole season: entry fees, tires, parts, fuel and travel.</p>
+    <label>Budget ($)</label><input id="bud-amt" inputmode="decimal" value="${cur != null ? esc(cur) : ""}" placeholder="e.g. 2500">
+    <div class="row" style="margin-top:14px"><button class="btn full" id="bud-save">Save budget</button></div>
+    ${cur != null ? `<div class="row" style="margin-top:8px"><button class="btn danger" id="bud-del">Remove budget</button></div>` : ""}`, () => {
+    $("#bud-save").onclick = () => { const a = num(($("#bud-amt").value || "").replace(/[$,]/g, "")); if (a == null || a < 0) return toast("Type the budget amount");
+      db.budgets = db.budgets || {}; db.budgets[costYear] = a; save(); closeSheet(); render(); toast("Saved ✓"); };
+    if ($("#bud-del")) $("#bud-del").onclick = () => { delete db.budgets[costYear]; save(); closeSheet(); render(); };
+  });
 }
 function costForm(id, type) {
   const c = id ? db.costs.find(x => x.id === id) : { date: today(), amount: "", cat: COST_CATS[0], kartId: db.karts.length === 1 ? db.karts[0].id : "", note: "", type };
@@ -2718,7 +2736,7 @@ function renderSponsors() {
       ${s.gave ? `<div class="sub">${esc(s.gave)}${num(s.value) ? ` · <b>${money(+s.value)}</b>` : ""}</div>` : num(s.value) ? `<div class="sub"><b>${money(+s.value)}</b></div>` : ""}
       ${s.decal ? `<div class="sub muted">Logo: ${esc(s.decal)}</div>` : ""}${s.promised ? `<div class="sub muted">You promised: ${esc(s.promised)}</div>` : ""}</div>
       ${thanksDue(s) ? `<span class="pill soon-p">Thank-you due</span>` : ""}</div>
-      ${s.status !== "past" ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-thx="${s.id}">📣 Thank-you post</button></div>` : ""}</div>`;
+      ${s.status !== "past" ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-thx="${s.id}">📣 Thank-you post</button><button class="btn sm ghost" data-scard="${s.id}">🖼️ Season card</button></div>` : ""}</div>`;
   m.innerHTML = `<button class="btn full" id="sp-add">＋ Add sponsor</button>
     ${val ? `<div class="calc-out" style="margin-top:10px">Sponsor support: <b>${money(val)}</b> from ${act.length} sponsor${act.length === 1 ? "" : "s"}</div>` : ""}
     ${act.length ? act.map(card).join("") : `<div class="empty"><div class="big">🤝</div>Keep track of who backs you: what they gave, where their logo goes and what you promised.<br>Stagger reminds you to post a thank-you after race nights.</div>`}
@@ -2727,6 +2745,7 @@ function renderSponsors() {
   $("#sp-add").onclick = () => sponsorForm();
   m.querySelectorAll("[data-sp]").forEach(c => c.onclick = () => sponsorForm(c.dataset.sp));
   m.querySelectorAll("[data-thx]").forEach(b => b.onclick = e => { e.stopPropagation(); thanksPost(b.dataset.thx); });
+  m.querySelectorAll("[data-scard]").forEach(b => b.onclick = e => { e.stopPropagation(); seasonCardSheet(b.dataset.scard); });
 }
 function lastNightLine() {
   const d = db.setups.map(s => s.date).filter(x => x && x <= today()).sort().pop(); if (!d) return "";
@@ -2777,6 +2796,180 @@ function sponsorForm(id) {
       if (!id) db.sponsors.push(o); save(); closeSheet(); render(); toast("Saved ✓"); cleanPhotos(); };
     if ($("#sp-thx")) $("#sp-thx").onclick = () => thanksPost(id);
     if (id) $("#sp-del").onclick = () => { if (confirm(`Delete ${s.name}?`)) { db.sponsors = db.sponsors.filter(x => x.id !== id); save(); closeSheet(); render(); cleanPhotos(); } };
+  });
+}
+
+/* ---------- OFF-SEASON: winter jobs, spring tests, goals, season card ---------- */
+const OFF_LISTS = [
+  ["winter", "🔧 Winter teardown", ["Pull the engine and clean it", "Check the clutch: springs, shoes and drum", "Check the chain and sprockets. Replace if worn", "Check the bearings and axle hubs for play", "Check the brakes: pads, rotors, lines and pedal", "Check the frame and welds for cracks", "Check the bumpers, nerf bars and seat mounts", "Check the steering and tie-rod ends", "Check the throttle, return spring and kill switch", "Check the header and pipe for cracks", "Re-torque every bolt and safety-wire the new ones"]],
+  ["wrap", "🧊 Winterize & store", ["Drain the fuel or add stabilizer", "Pull the spark plug and add a little oil to the cylinder before a long storage", "Take the battery out and keep it on a charger", "Store the tires out of the sun and off the floor", "Clean the kart and cover it", "Bag and label the small parts, lead and weights", "Check the trailer: lights, tires and wheel bearings", "Take photos of the kart before it goes away"]],
+  ["spring", "🏁 Spring ready", ["New oil and fresh fuel", "Air filter clean or new", "Spark plug new or checked", "Valve lash checked", "Tire pressures set", "Chain tension and lube", "Brakes and steering checked", "Bolts torqued and safety-wired", "Helmet, neck brace and gear checked", "Battery charged"]]
+];
+let offEdit = false;
+const offLists = () => { if (!db.offLists) db.offLists = {}; for (const [k, , items] of OFF_LISTS) if (!db.offLists[k]) db.offLists[k] = items.map(t => ({ id: uid(), t, done: false })); return db.offLists; };
+function offListsHTML() { const L = offLists();
+  return OFF_LISTS.map(([k, name]) => { const n = L[k].filter(i => i.done).length, all = L[k].length;
+    return `<div class="card"><div class="top"><div class="title">${name}</div><span class="pill ${n === all && all ? "good" : ""}">${n}/${all}</span></div>
+      ${L[k].map(i => `<div class="ck ${i.done ? "done" : ""}" data-off="${k}|${i.id}"><span class="bx">${i.done ? "✓" : ""}</span><span class="tx">${esc(i.t)}</span>${offEdit ? `<button class="del" data-offdel="${k}|${i.id}">✕</button>` : ""}</div>`).join("")}
+      ${offEdit ? `<div class="row" style="margin-top:8px"><input id="off-add-${k}" placeholder="Add a job" style="flex:1;width:auto"><button class="btn sm" data-offadd="${k}">Add</button></div>` : ""}
+      <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-offreset="${k}">↺ Start over</button></div></div>`; }).join(""); }
+function renderOffSeason() {
+  const m = $("#sub"), L = offLists(), sy = seasonYear(), goals = goalsAll(), now = goals.filter(g => String(g.year) === String(sy)), past = goals.filter(g => String(g.year) !== String(sy));
+  m.innerHTML = `<p class="muted" style="margin-top:0">Your off-season in one place: winter jobs, the tests from your notes, and goals for ${sy}.</p>
+    <h3>🔧 Winter jobs</h3>
+    <p class="hint">These work for every kart. Checks stay put until you tap <b>Start over</b>.</p>
+    ${offListsHTML()}
+    <div class="row"><button class="btn ghost" id="off-edit">${offEdit ? "✓ Done editing" : "✎ Edit my jobs"}</button></div>
+    <h3>🧪 Spring test list</h3>
+    <p class="hint">Every "Next time, go back to" note you wrote. Tick it once you've tried it${springOpenN() ? ` (${springOpenN()} to try)` : ""}.</p>
+    ${springHTML()}
+    <h3>🏁 ${sy} goals</h3>
+    <p class="hint">Goals fill in from the Heat and Feature finishes and lap times you save on setups.</p>
+    <button class="btn full" id="gl-add">＋ Add a goal</button>
+    ${now.length ? now.map(goalCard).join("") : `<div class="empty" style="padding:14px">No goals for ${sy} yet. Try "Log 10 race nights" or "Win 2 features".</div>`}
+    ${past.length ? `<details style="margin-top:12px"><summary>Other seasons' goals (${past.length})</summary>${past.map(goalCard).join("")}</details>` : ""}`;
+  $("#off-edit").onclick = () => { offEdit = !offEdit; renderOffSeason(); };
+  m.querySelectorAll("[data-off]").forEach(r => r.onclick = e => { if (e.target.closest(".del")) return;
+    const [k, id] = r.dataset.off.split("|"), it = L[k].find(i => i.id === id); if (it) { it.done = !it.done; save(); renderOffSeason(); } });
+  m.querySelectorAll("[data-offdel]").forEach(b => b.onclick = () => { const [k, id] = b.dataset.offdel.split("|"); L[k] = L[k].filter(i => i.id !== id); save(); renderOffSeason(); });
+  m.querySelectorAll("[data-offadd]").forEach(b => b.onclick = () => { const k = b.dataset.offadd, v = $("#off-add-" + k).value.trim(); if (!v) return; L[k].push({ id: uid(), t: v, done: false }); save(); renderOffSeason(); $("#off-add-" + k).focus(); });
+  m.querySelectorAll("[data-offreset]").forEach(b => b.onclick = () => { L[b.dataset.offreset].forEach(i => i.done = false); save(); renderOffSeason(); });
+  m.querySelectorAll("[data-spbox]").forEach(b => b.onclick = () => { const s = db.setups.find(x => x.id === b.dataset.spbox); if (!s) return; s.nextDone = s.nextDone ? "" : today(); save(); renderOffSeason(); });
+  m.querySelectorAll("[data-spopen]").forEach(b => b.onclick = () => setupDetail(b.dataset.spopen));
+  $("#gl-add").onclick = () => goalForm(null, sy);
+  m.querySelectorAll("[data-goal]").forEach(b => b.onclick = () => goalForm(b.dataset.goal));
+  m.querySelectorAll("[data-gdone]").forEach(b => b.onclick = e => { e.stopPropagation(); const g = goalsAll().find(x => x.id === b.dataset.gdone); if (g) { g.done = !g.done; save(); renderOffSeason(); } });
+}
+
+// Spring test list: every "Next time, go back to" note, until you tick it as tried.
+const springAll = () => db.setups.filter(s => (s.nextTime || "").trim()).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0));
+const springOpenN = () => springAll().filter(s => !s.nextDone).length;
+function springHTML() {
+  const all = springAll();
+  if (!all.length) return `<div class="empty" style="padding:14px">No notes yet. When you save a setup, fill in <b>Next time, go back to</b> and it shows up here.</div>`;
+  const open = all.filter(s => !s.nextDone), tried = all.filter(s => s.nextDone), groups = new Map();
+  for (const s of open) { const key = (s.kartId || "") + "|" + (s.trackId || ""); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(s); }
+  const row = s => `<div class="ck ${s.nextDone ? "done" : ""}"><span class="bx" data-spbox="${s.id}">${s.nextDone ? "✓" : ""}</span><span class="tx" data-spopen="${s.id}"><b>${esc(s.nextTime.trim())}</b><br><small class="muted">${esc(fmtDate(s.date))}${s.session ? " · " + esc(s.session) : ""}</small></span></div>`;
+  const openHTML = groups.size ? [...groups.values()].map(list => { const k = kartById(list[0].kartId), t = trackById(list[0].trackId);
+      return `<div class="card"><div class="title" style="margin-bottom:4px">${esc([k ? kartName(k) : "No kart", t ? t.name : "No track"].join(" · "))}</div>${list.map(row).join("")}</div>`; }).join("")
+    : `<div class="empty" style="padding:14px">Every note is tried. Nice work.</div>`;
+  return openHTML + (tried.length ? `<details class="card" style="margin-top:10px"><summary>Tried (${tried.length})</summary>${tried.slice(0, 30).map(row).join("")}</details>` : "");
+}
+
+// Goals: progress comes from the races and lap times you save on setups.
+const GOAL_KINDS = [["nights", "🗓️ Race nights logged"], ["top5", "🏁 Feature top 5 finishes"], ["wins", "🏆 Feature wins"], ["lap", "⏱️ Best lap at a track"], ["custom", "✏️ My own goal"]];
+const goalsAll = () => db.goals || [];
+// Season numbers for one kart (or all karts if kartId is "") in one year. Features count first; heats only if there are no features.
+function seasonNums(kartId, year) {
+  const yr = db.setups.filter(s => (!kartId || s.kartId === kartId) && (s.date || "").startsWith(String(year)));
+  const race = yr.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0);
+  const fe = race.filter(s => s.session === "Feature").map(s => parseInt(s.finish)), he = race.filter(s => s.session === "Heat").map(s => parseInt(s.finish));
+  const pool = fe.length ? fe : he;
+  return { nights: new Set(yr.map(s => s.date)).size, fStarts: fe.length, fWins: fe.filter(n => n === 1).length, fTop5: fe.filter(n => n <= 5).length, best: pool.length ? Math.min(...pool) : null };
+}
+// Fastest saved lap at a track in one year, in ms, or null.
+function bestLapAt(trackId, year, kartId) {
+  const laps = db.setups.filter(s => s.trackId === trackId && (s.date || "").startsWith(String(year)) && (!kartId || s.kartId === kartId)).map(s => lapMs(s.bestLap)).filter(x => x != null);
+  return laps.length ? Math.min(...laps) : null;
+}
+function goalText(g) {
+  if (g.kind === "nights") return `Log ${g.target} race night${g.target == 1 ? "" : "s"}`;
+  if (g.kind === "top5") return `Get ${g.target} feature top-5 finish${g.target == 1 ? "" : "es"}`;
+  if (g.kind === "wins") return `Win ${g.target} feature${g.target == 1 ? "" : "s"}`;
+  if (g.kind === "lap") { const t = trackById(g.trackId); return `Best lap under ${g.target} at ${t ? t.name : "your track"}`; }
+  return g.text || "My goal";
+}
+function goalProgress(g) {
+  const yr = String(g.year);
+  if (g.kind === "lap") { const best = bestLapAt(g.trackId, yr, g.kartId), goal = lapMs(g.target);
+    return { done: best != null && goal != null && best <= goal, pct: 0, label: best != null ? `Best ${fmtLap(best)}` : "No laps yet" }; }
+  if (g.kind === "custom") return { done: !!g.done, pct: g.done ? 100 : 0, label: g.done ? "Done" : "Not yet" };
+  const n = seasonNums(g.kartId, yr), have = g.kind === "nights" ? n.nights : g.kind === "top5" ? n.fTop5 : n.fWins, target = +g.target || 1;
+  return { done: have >= target, pct: Math.min(100, have / target * 100), label: `${have} of ${target}` };
+}
+function goalCard(g) { const p = goalProgress(g), k = kartById(g.kartId);
+  return `<div class="card" style="${p.done ? "border-color:var(--good)" : ""}"><div class="top" data-goal="${g.id}" style="cursor:pointer"><div><div class="title">${p.done ? "✓ " : ""}${esc(goalText(g))}</div><div class="sub">${esc(k ? kartName(k) : "All karts")}</div></div><span class="pill ${p.done ? "good" : ""}">${esc(p.label)}</span></div>
+    ${g.kind !== "lap" ? `<div class="bar" style="width:${Math.max(3, p.pct)}%"></div>` : ""}
+    ${g.kind === "custom" ? `<div class="row" style="margin-top:8px"><button class="btn sm ${p.done ? "ghost" : ""}" data-gdone="${g.id}">${p.done ? "↺ Not done" : "✓ Mark done"}</button></div>` : ""}</div>`; }
+function goalForm(id, year) {
+  const g = id ? goalsAll().find(x => x.id === id) : { kind: "nights", target: "", kartId: "", trackId: "", text: "", year: year || seasonYear() };
+  if (!g) return;
+  sheet(`<h2>${id ? "Goal" : "Add a goal"} <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">For the ${esc(g.year)} season.</p>
+    <label>Goal</label><select id="gl-kind">${GOAL_KINDS.map(([v, l]) => `<option value="${v}" ${v === g.kind ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <div id="gl-num"><label>How many?</label><input id="gl-target" inputmode="numeric" value="${["nights", "top5", "wins"].includes(g.kind) ? esc(g.target) : ""}" placeholder="e.g. 10"></div>
+    <div id="gl-lap"><label>Track</label><select id="gl-track">${db.tracks.length ? db.tracks.map(t => `<option value="${t.id}" ${t.id === g.trackId ? "selected" : ""}>${esc(t.name)}</option>`).join("") : `<option value="">Add a track first</option>`}</select>
+      <label>Lap time to beat</label><input id="gl-lapt" value="${g.kind === "lap" ? esc(g.target) : ""}" placeholder="e.g. 14.20"></div>
+    <div id="gl-text"><label>Your goal</label><input id="gl-custom" value="${g.kind === "custom" ? esc(g.text) : ""}" placeholder="e.g. Run every night without a DNF"></div>
+    <label>Kart</label><select id="gl-kart"><option value="">All karts</option>${db.karts.map(k => `<option value="${k.id}" ${k.id === g.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("")}</select>
+    <div class="row" style="margin-top:14px"><button class="btn full" id="gl-save">Save goal</button></div>
+    ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger" id="gl-del">Delete goal</button></div>` : ""}`, () => {
+    const show = () => { const k = $("#gl-kind").value; $("#gl-num").hidden = !["nights", "top5", "wins"].includes(k); $("#gl-lap").hidden = k !== "lap"; $("#gl-text").hidden = k !== "custom"; };
+    $("#gl-kind").onchange = show; show();
+    $("#gl-save").onclick = () => { const kind = $("#gl-kind").value; let target = "", text = "", trackId = "";
+      if (kind === "lap") { target = $("#gl-lapt").value.trim(); trackId = $("#gl-track").value; if (lapMs(target) == null) return toast("Type the lap time, like 14.20"); if (!trackId) return toast("Add a track first"); }
+      else if (kind === "custom") { text = $("#gl-custom").value.trim(); if (!text) return toast("Type your goal"); }
+      else { const n = Math.round(num($("#gl-target").value) || 0); if (n < 1) return toast("Type a number, 1 or more"); target = n; }
+      const o = id ? g : { id: uid(), year: g.year, created: Date.now(), done: false };
+      Object.assign(o, { kind, target, text, trackId, kartId: $("#gl-kart").value });
+      if (!id) { db.goals = db.goals || []; db.goals.push(o); }
+      save(); closeSheet(); renderOffSeason(); toast("Saved ✓"); };
+    if (id) $("#gl-del").onclick = () => { if (confirm("Delete this goal?")) { db.goals = goalsAll().filter(x => x.id !== id); save(); closeSheet(); renderOffSeason(); } };
+  });
+}
+
+/* Season card: a picture of a kart's season with a thank-you for a sponsor, to share or save. */
+const seasonYears = () => [...new Set(db.setups.filter(s => s.date && ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0).map(s => s.date.slice(0, 4)))].sort().reverse();
+function loadPhoto(pid) {
+  return photoGet(pid).then(b => b ? new Promise(ok => { const u = URL.createObjectURL(b), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => { URL.revokeObjectURL(u); ok(null); }; im.src = u; }) : null).catch(() => null);
+}
+async function drawSeasonCard(kartId, year, s) {
+  const k = kartById(kartId), n = seasonNums(kartId, year), c = teamPal((k && k.color) || look().color || "clay"), W = 1080, H = 1350;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+  const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, c[1]); grd.addColorStop(1, c[2]); g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  const font = (size, weight) => `${weight} ${size}px Arial, Helvetica, sans-serif`;
+  const put = (t, x, y, size, color, max = 900, weight = "bold") => { let f = size; g.font = font(f, weight);
+    while (g.measureText(t).width > max && f > 24) { f -= 4; g.font = font(f, weight); }
+    g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, x, y); };
+  const box = (x, y, w, h, r, fill) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fillStyle = fill; g.fill(); };
+  const on = c[6];
+  put(`${year} SEASON`, W / 2, 170, 120, on);
+  if (k && k.driver) put(k.driver, W / 2, 275, 64, on);
+  put(k ? kartName(k) : "Our karts", W / 2, k && k.driver ? 345 : 285, 44, on, 900, "normal");
+  const tiles = [[n.nights, "Race nights"], [n.fWins, "Feature wins"], [n.fTop5, "Top 5 finishes"], [n.best ? ordinal(n.best) : "–", "Best finish"]];
+  tiles.forEach(([v, label], i) => { const x = 70 + (i % 2) * 490, y = 420 + Math.floor(i / 2) * 330;
+    box(x, y, 450, 300, 36, "rgba(255,255,255,.16)"); put(String(v), x + 225, y + 130, 150, on, 420); put(label, x + 225, y + 245, 40, on, 420, "normal"); });
+  box(70, 1100, 940, 190, 36, "#ffffff");
+  const logo = s.logo ? await loadPhoto(s.logo) : null;
+  if (logo) { const bw = 240, bh = 140, sc = Math.min(bw / logo.width, bh / logo.height), w = logo.width * sc, h = logo.height * sc; g.drawImage(logo, 100 + (bw - w) / 2, 1125 + (bh - h) / 2, w, h); }
+  const cx = logo ? 740 : W / 2, mx = logo ? 520 : 860;
+  put(`Thank you, ${s.name}!`, cx, 1180, 60, "#1d1a17", mx);
+  put("Your support keeps us on the track.", cx, 1240, 34, "#4a4037", mx, "normal");
+  if (s.web) put(s.web, W / 2, 1320, 32, on, 960, "normal");
+  return new Promise(ok => cv.toBlob(ok, "image/png"));
+}
+function seasonCardSheet(id) {
+  const s = db.sponsors.find(x => x.id === id); if (!s) return;
+  if (!db.karts.length) return toast("Add a kart first");
+  const years = seasonYears();
+  if (!years.length) return sheet(`<h2>Season card <button class="x" data-close>×</button></h2><div class="empty"><div class="big">🏁</div>No races logged yet. Save a setup with a Heat or Feature finish, and the card fills in.</div>`);
+  const y0 = years.includes(today().slice(0, 4)) ? today().slice(0, 4) : years[0];
+  sheet(`<h2>Season card for ${esc(s.name)} <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">A picture of the season with a thank-you for ${esc(s.name)}. Share it, or save it and post it yourself.</p>
+    ${db.karts.length > 1 ? `<label>Kart</label><select id="sc-kart">${db.karts.map(k => `<option value="${k.id}">${esc(kartName(k))}</option>`).join("")}</select>` : ""}
+    <label>Season</label><select id="sc-year">${years.map(y => `<option ${y === y0 ? "selected" : ""}>${y}</option>`).join("")}</select>
+    <div class="card" style="padding:8px;margin-top:10px"><img id="sc-img" alt="Season card" style="width:100%;border-radius:12px;display:block"></div>
+    <div class="row" style="margin-top:12px"><button class="btn full" id="sc-share">📤 Share the picture</button></div>
+    <div class="row" style="margin-top:8px"><a class="btn ghost full" id="sc-save">💾 Save the picture</a></div>`, () => {
+    let blob = null, url = null;
+    const make = async () => { const kid = $("#sc-kart") ? $("#sc-kart").value : db.karts[0].id, yr = $("#sc-year").value;
+      blob = await drawSeasonCard(kid, yr, s); if (!blob) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob);
+      $("#sc-img").src = url; $("#sc-save").href = url; $("#sc-save").download = `season-card-${s.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.png`; };
+    if ($("#sc-kart")) $("#sc-kart").onchange = make;
+    $("#sc-year").onchange = make;
+    $("#sc-share").onclick = async () => { if (!blob) return; const file = new File([blob], $("#sc-save").download, { type: "image/png" });
+      await shareText(`Thank you, ${s.name}, for supporting our racing team! 🙏`, [file]); };
+    make();
   });
 }
 
@@ -3009,6 +3202,7 @@ function homeAttention() {
   const need = db.parts.filter(p => p.list === "need" && !p.got);
   if (need.length) out.push(["soon", `🛒 ${need.length} part${need.length === 1 ? "" : "s"} to buy: ${need.slice(0, 3).map(p => p.name).join(", ")}${need.length > 3 ? "…" : ""}`, "parts"]);
   db.sponsors.filter(thanksDue).slice(0, 3).forEach(s => out.push(["soon", `🤝 Thank ${s.name} for your last race`, "sponsors"]));
+  const springN = springOpenN(); if (springN) out.push(["soon", `🧪 ${springN} spring test${springN === 1 ? "" : "s"} from your notes to try`, "off"]);
   db.drivers.forEach(d => { const w = lastWt(d), age = w ? -daysTo(w.date) : null;
     if (w && age > 30) out.push(["soon", `⚖️ Weigh ${d.name} again. Last time was ${age} days ago`, "drv:" + d.id]); });
   if (db.setups.length >= 3) { const last = db.backedUp ? Date.parse(db.backedUp) : 0;
@@ -3118,7 +3312,7 @@ function homeGo(a) {
   if (w === "drv") return driverDetail(x);
   if (w === "backup") return saveBackup(true).then(ok => ok && renderHome());
   if (w === "timer" || w === "check" || w === "cal") { raceView = w; return go("race"); }
-  if (w === "calc" || w === "sponsors") { toolView = w; return go("tools"); }
+  if (w === "calc" || w === "sponsors" || w === "off") { toolView = w; return go("tools"); }
   if (w === "parts") { kartView = "parts"; return go("karts"); }
   if (w === "rules") return go("rules");
 }
@@ -3126,6 +3320,12 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 101, when: "December 2026", items: [
+    ["🧊", "Off-season page", "Tools → Off-season has your winter teardown, winterize & store and spring-ready lists, plus your spring test list from the Next time notes.", "off"],
+    ["🏁", "Goals for next season", "Set goals like Log 10 race nights, Win 2 features or a best lap under 14.20. They fill in as you save races.", "off"],
+    ["💵", "Season budget", "On Costs, set a budget for the year. See what's left, or what's over, and what each race night costs.", "cost"],
+    ["🖼️", "Season card for sponsors", "On Sponsors, make a picture of your season with a thank-you for each sponsor. Share it or save it.", "sponsors"]
+  ] },
   { v: 100, when: "December 2026", items: [
     ["🔁", "What changed counts more", "Hot pressures, durometer, the engine and the clutch springs and weights now show in What changed and Compare. What changed also compares with the first setup of the night.", ""],
     ["📝", "Next time, go back to", "Each setup has a box for the changes you want to start from next time. It shows at the top of Start from last time, and on the setup.", ""]
@@ -3223,7 +3423,7 @@ function newsGo(w) {
     if (w === "home") return go("home");
     if (w === "look") return lookForm();
     if (w === "drivers") { kartView = "drivers"; return go("karts"); }
-    if (w === "sponsors" || w === "sell") { toolView = w; return go("tools"); }
+    if (w === "sponsors" || w === "sell" || w === "off" || w === "cost") { toolView = w; return go("tools"); }
   }, 50);
 }
 function whatsNew(all, since) {
