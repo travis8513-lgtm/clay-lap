@@ -256,7 +256,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 94; // keep in step with VERSION in sw.js
+const APP_VER = 95; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2932,6 +2932,9 @@ function homeAttention() {
   db.karts.forEach(k => { const it = maintDue(k), due = it.filter(x => x.state === "due"), soon = it.filter(x => x.state === "soon");
     if (due.length) out.push(["due", `🔧 ${kartName(k)}: ${due.map(x => x.name).slice(0, 3).join(", ")}${due.length > 3 ? " +" + (due.length - 3) + " more" : ""} ${due.length === 1 ? "is" : "are"} due`, "kart:" + k.id]);
     else if (soon.length) out.push(["soon", `🔧 ${kartName(k)}: ${soon.map(x => x.name).slice(0, 3).join(", ")} due next race night`, "kart:" + k.id]); });
+  db.engines.forEach(e => { const it = engMaintDue(e), due = it.filter(x => x.state === "due"), soon = it.filter(x => x.state === "soon");
+    if (due.length) out.push(["due", `🔧 ${e.name}: ${due.map(x => x.name).slice(0, 3).join(", ")} ${due.length === 1 ? "is" : "are"} due`, "engine:" + e.id]);
+    else if (soon.length) out.push(["soon", `🔧 ${e.name}: ${soon.map(x => x.name).slice(0, 3).join(", ")} due next race night`, "engine:" + e.id]); });
   const need = db.parts.filter(p => p.list === "need" && !p.got);
   if (need.length) out.push(["soon", `🛒 ${need.length} part${need.length === 1 ? "" : "s"} to buy: ${need.slice(0, 3).map(p => p.name).join(", ")}${need.length > 3 ? "…" : ""}`, "parts"]);
   db.sponsors.filter(thanksDue).slice(0, 3).forEach(s => out.push(["soon", `🤝 Thank ${s.name} for your last race`, "sponsors"]));
@@ -3040,6 +3043,7 @@ function homeGo(a) {
   if (w === "setupd") return setupDetail(x);
   if (w === "season") return seasonSheet(x);
   if (w === "kart") return kartDetail(x);
+  if (w === "engine") return engineDetail(x);
   if (w === "drv") return driverDetail(x);
   if (w === "backup") return saveBackup(true).then(ok => ok && renderHome());
   if (w === "timer" || w === "check" || w === "cal") { raceView = w; return go("race"); }
@@ -3051,6 +3055,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 95, when: "December 2026", items: [
+    ["🔧", "Engine jobs on Home", "Needs attention on Home now lists engine jobs that are due, like Spark plug or Valve lash check. Tap one to open that engine.", ""]
+  ] },
   { v: 94, when: "December 2026", items: [
     ["🔧", "Next due on every job", "Tap Done ✓ on a kart, chain or engine item and it logs today, then shows when it's next due. Engines get their own maintenance list (valve lash and spark plug to start), and those jobs show up in the engine log.", ""]
   ] },
