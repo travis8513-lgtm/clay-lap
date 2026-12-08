@@ -244,7 +244,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 90; // keep in step with VERSION in sw.js
+const APP_VER = 91; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2173,18 +2173,18 @@ const FIRST_NIGHT = ["<b>Before you go:</b> check the helmet sticker (Rules → 
 // schedule: [{ date: "YYYY-MM-DD", note }]  ·  time: "6:00 PM"  ·  nights: plain-words schedule
 const TRACK_DIR = [
   { key: "camden", name: "Camden Kart Racing", place: "Camden, TN", lat: 36.059, lon: -88.097, locName: "Camden, TN", rules: "Track rules",
-    fb: "https://www.facebook.com/profile.php?id=100057294405630", schedule: [] },
+    nights: "No 2027 dates yet. Check their Facebook.", fb: "https://www.facebook.com/profile.php?id=100057294405630", schedule: [] },
   { key: "41a", name: "41A Speedway", place: "Pleasant View, TN", lat: 36.394, lon: -87.037, locName: "Pleasant View, TN", size: "1/8 mile", rules: "Track rules", rulesNote: "41A Speedway's local class rules are in the Rules tab, marked with the track's name.",
-    notes: "1/8-mile dirt kart track at 6002 Highway 41A, Pleasant View, TN.", nights: "Saturdays, about twice a month from May to October. Race dates are posted on their Facebook page.",
+    notes: "1/8-mile dirt kart track at 6002 Highway 41A, Pleasant View, TN.", nights: "Saturdays, about twice a month from May to October. No 2027 dates yet. Check their Facebook.",
     fb: "https://www.facebook.com/41ASpeedway", schedule: [] },
   { key: "jkc", name: "Jonesboro Karting Complex", place: "Bono, AR", lat: 35.909, lon: -90.803, locName: "Bono, AR", size: "1/8 mile", rules: "Other", time: "7:00 PM",
     notes: "1/8-mile banked clay oval just north of I-555. Runs the MARS (Mid American Racing Syndicate) point series.",
-    nights: "MARS point races on Friday nights: gates open 4:30 PM, drivers' meeting 6:45 PM, racing at 7 PM. Check their Facebook for changes.",
+    nights: "MARS point races on Friday nights: gates open 4:30 PM, drivers' meeting 6:45 PM, racing at 7 PM. No 2027 dates yet. Check their Facebook for changes.",
     rulesUrl: "https://nebula.wsimg.com/41d4719278d658a2a0ab86fb0e7998cf?AccessKeyId=4AD94CB280F2FCF7F3F7&disposition=0&alloworigin=1", rulesLabel: "MARS rules (PDF)", rulesNote: "The 2026 MARS class rules and Jonesboro's own track rules are in the Rules tab, in plain words.",
     fb: "https://www.facebook.com/GrowingRacers", schedule: [] },
   { key: "91st", name: "91 Short Track", place: "Hanceville, AL", lat: 34.061, lon: -86.768, locName: "Hanceville, AL", rules: "Track rules",
     notes: "Private backyard track, grassroots flat kart racing. 23451 AL Hwy 91, Hanceville, AL.",
-    nights: "2nd Annual James & Gail May Memorial Race: Saturday December 12, 2026. Tru Stock Appearing money race, $250 to win ($100 2nd, $50 3rd, 6-kart minimum). Driver fee $35, gate $10. Gate times are posted the week of the race on their Facebook page.",
+    nights: "2nd Annual James & Gail May Memorial Race: Saturday December 12, 2026. Tru Stock Appearing money race, $250 to win ($100 2nd, $50 3rd, 6-kart minimum). Driver fee $35, gate $10. Gate times are posted the week of the race on their Facebook page. No 2027 dates yet. Check their Facebook.",
     fb: "https://www.facebook.com/profile.php?id=61553657497206", schedule: [{ date: "2026-12-12", note: "91 Short Track: James & Gail May Memorial (Tru Stock Appearing, $250 to win)" }] },
   { key: "russindoors", name: "Russellville Indoors", place: "Russellville, KY", lat: 36.845, lon: -86.887, locName: "Russellville, KY", rules: "Track rules",
     notes: "Indoor kart race put on by Goddard Race Promotions and Burris Racing. Warm-up for the Jackie Finnell Tribute Race. Classes (weight): Jr 1 Red 250, Jr 2 Green 275, Jr 3 Purple 295, Jr 3 Pro Purple 310, Ducar 350 and 375 (open tire), Clone 325, 350, 375 and 410, Stock Appearing 365 (open tire), SBO 14.5 390 (open tire), RWYB (open tire). $25 gate, kids 6 and under $10 if not racing, $5 transponder fee.",
@@ -2193,7 +2193,7 @@ const TRACK_DIR = [
     schedule: [{ date: "2027-01-29", time: "5:00 PM", note: "Russellville Indoors: Friday night Ducar 375 race (gates 5 PM)" }, { date: "2027-01-30", time: "10:00 AM", note: "Russellville Indoors: Jackie Finnell Tribute warm-up (gates 10 AM, practice 1 PM)" }] },
   { key: "triplet", name: "Triple T Raceway", place: "Saint Pauls, NC", lat: 34.807, lon: -78.971, locName: "Saint Pauls, NC", rules: "Track rules",
     notes: "Dirt oval kart track at 11 Raceway Drive, Saint Pauls, NC. Runs the winter Frostbite Series with Florence Kartway and other tracks: open tire on all clone classes, Reaper on all Ducars.",
-    nights: "Frostbite Series (winter): race #1 is Dec 19, 2026. More dates, classes and parking on their Facebook page.",
+    nights: "Frostbite Series (winter): race #1 is Dec 19, 2026. No 2027 dates yet. Check their Facebook for more dates, classes and parking.",
     fb: "https://www.facebook.com/tripletkartracing", schedule: [{ date: "2026-12-19", note: "Frostbite Series race #1 at Triple T Raceway" }] },
   { key: "burg", name: "Burg Raceway", place: "Greensburg, KY", lat: 37.261, lon: -85.499, locName: "Greensburg, KY", rules: "Track rules",
     notes: "Kart track at 456 Thompson Rd, Greensburg, KY.", nights: "The 2027 season dates aren't posted yet. Watch their Facebook page.",
@@ -2204,7 +2204,7 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/LibertyIndoors",
     schedule: [{ date: "2027-01-01", note: "Liberty Indoors" }, { date: "2027-01-02", note: "Liberty Indoors" }, { date: "2027-01-16", note: "Liberty Indoors" }, { date: "2027-02-13", note: "Liberty Indoors" }] },
   { key: "benton", name: "Benton Speedway", place: "Benton, MO", lat: 37.098, lon: -89.563, locName: "Benton, MO", size: "1/8 mile", rules: "Track rules",
-    notes: "1/8-mile go-kart track at 817 County Road 505, Benton, MO, next to a 3/8-mile dirt car track.", nights: "Kart race dates are posted on their Facebook page.",
+    notes: "1/8-mile go-kart track at 817 County Road 505, Benton, MO, next to a 3/8-mile dirt car track.", nights: "No 2027 dates yet. Check their Facebook.",
     fb: "https://www.facebook.com/BentonSpeedway", schedule: [] },
   { key: "corbin", name: "Corbin Kart Track", place: "Corbin, KY", lat: 36.949, lon: -84.097, locName: "Corbin, KY", rules: "Track rules",
     notes: "Kart track in the infield of the old Corbin Speedway, 6194 Cumberland Falls Hwy, Corbin, KY. Backyard-style racing: no tire additives, and the leader runs the top. Classes: Light Predator, Heavy Predator, Modified Clone, Rookie.",
@@ -2218,22 +2218,22 @@ const TRACK_DIR = [
     notes: "Go-kart track at 2697 Outlaw Rd, Woodlawn, TN (near Clarksville). Part of the Triple Crown Kart Series with Sleepy Hollow and Adjoining Hearts (Facebook group: Triple Crown Kart Series).", nights: "The 2027 dates aren't posted yet. Watch their Facebook page.",
     fb: "https://www.facebook.com/profile.php?id=61585965303922", schedule: [] },
   { key: "adjhearts", name: "Adjoining Hearts Raceway", place: "Woodlawn, TN", lat: 36.544, lon: -87.511, locName: "Woodlawn, TN", rules: "Track rules",
-    notes: "Go-kart track at 2635 Liverpool Rd, Woodlawn, TN (near Clarksville). Part of the Triple Crown Kart Series with Sleepy Hollow and Butler Banks (Facebook group: Triple Crown Kart Series).", nights: "Race dates are posted on their Facebook page.",
+    notes: "Go-kart track at 2635 Liverpool Rd, Woodlawn, TN (near Clarksville). Part of the Triple Crown Kart Series with Sleepy Hollow and Butler Banks (Facebook group: Triple Crown Kart Series).", nights: "No 2027 dates yet. Check their Facebook.",
     fb: "https://www.facebook.com/profile.php?id=61586954367061", schedule: [] },
   { key: "sleepyhollow", name: "Sleepy Hollow Speedway", place: "Indian Mound, TN", lat: 36.501, lon: -87.694, locName: "Indian Mound, TN", rules: "Track rules",
-    notes: "Dirt oval kart track at 537 Gillum Hollow Rd, Indian Mound, TN. Hosts the yearly Trick or Traction race in October. Part of the Triple Crown Kart Series with Adjoining Hearts and Butler Banks (Facebook group: Triple Crown Kart Series).", nights: "Race dates are posted on their Facebook page.",
+    notes: "Dirt oval kart track at 537 Gillum Hollow Rd, Indian Mound, TN. Hosts the yearly Trick or Traction race in October. Part of the Triple Crown Kart Series with Adjoining Hearts and Butler Banks (Facebook group: Triple Crown Kart Series).", nights: "No 2027 dates yet. Check their Facebook.",
     fb: "https://www.facebook.com/profile.php?id=61575321410720", schedule: [] },
   { key: "triplefive", name: "Jamee's Triple Five Raceway", place: "Benton, KY", lat: 36.857, lon: -88.350, locName: "Benton, KY", size: "1/8 mile", rules: "Track rules",
-    notes: "High-banked, high-speed 1/8-mile dirt track with more than one racing line. Benton, KY.", nights: "Race dates are posted on their Facebook page.",
+    notes: "High-banked, high-speed 1/8-mile dirt track with more than one racing line. Benton, KY.", nights: "No 2027 dates yet. Check their Facebook.",
     fb: "https://www.facebook.com/profile.php?id=100074087922598", schedule: [] },
   { key: "atoka", name: "Atoka Raceway Park", place: "Brighton, TN", lat: 35.481, lon: -89.725, locName: "Brighton, TN", size: "1/8 mile", rules: "Track rules",
-    notes: "High-banked, fast 1/8-mile dirt kart track. 1939 Sadler School Rd, Brighton, TN. Fuel: Fast Times station across Hwy 14.", nights: "Saturdays. Race dates and times are posted on their Facebook page.",
+    notes: "High-banked, fast 1/8-mile dirt kart track. 1939 Sadler School Rd, Brighton, TN. Fuel: Fast Times station across Hwy 14.", nights: "Saturdays. No 2027 dates yet. Check their Facebook for dates and times.",
     fb: "https://www.facebook.com/AtokaRaceway", schedule: [] },
   { key: "spoonriver", name: "Spoon River Speedway", place: "Lewistown, IL", lat: 40.393, lon: -90.155, locName: "Lewistown, IL", rules: "Track rules",
-    notes: "Dirt kart track at 16736 N Speedway Road, Lewistown, IL.", nights: "Their 2027 pit-area rules are posted on their Facebook page. Race dates are posted there too.",
+    notes: "Dirt kart track at 16736 N Speedway Road, Lewistown, IL.", nights: "Their 2027 pit-area rules are posted on their Facebook page. Race dates are posted there too. No 2027 dates yet. Check their Facebook.",
     fb: "https://www.facebook.com/spoonriverspeedwaykarting", schedule: [] },
   { key: "pandg", name: "P and G Speedway", place: "Cullman, AL", lat: 34.175, lon: -86.844, locName: "Cullman, AL", rules: "Track rules",
-    notes: "Family-friendly flat kart dirt track at 1521 County Road 1579, Cullman, AL.", nights: "Race dates are posted on their Facebook page.",
+    notes: "Family-friendly flat kart dirt track at 1521 County Road 1579, Cullman, AL.", nights: "No 2027 dates yet. Check their Facebook.",
     fb: "https://www.facebook.com/profile.php?id=61580480713021", schedule: [] },
   { key: "morrison", name: "Morrison Speedway", place: "Morrison, TN", lat: 35.603, lon: -85.920, locName: "Morrison, TN", rules: "AKRA",
     notes: "2138 Smoot Rd, Morrison, TN. Clone classes run AKRA or NKA engine rules, Burris tires in most classes, AKTPA insurance. Classes (2025): kid plate classes Beginner Red 235, Red 250, Green 275, Purple 285, Blue 300, JR Clone 325 · Clone Lite 325, Medium 350, Heavy 375, Super Heavy 425, Sumo 450 · Tru Box Medium 350, Heavy 375, Super Heavy 425 · JR Predator 325 · DUCAR 375 · Stock Flathead 365 · Super Box 365 · 14.5 Small Block Open 365 · RWYB. Kids 15 and up may run adult classes. Leader starts inside the starting box; 1 restart allowed; 2 cautions or 2 laps down = black flag.",
@@ -2249,7 +2249,7 @@ const TRACK_DIR = [
       { date: "2027-02-12", note: "HRW Indoor weekend, day 1" }, { date: "2027-02-13", note: "HRW Indoor weekend, day 2" },
       { date: "2027-03-05", note: "HRW Indoor weekend, day 1" }, { date: "2027-03-06", note: "HRW Indoor weekend, day 2" }] },
   { key: "bellerive", name: "Belle Rive Speedway", place: "Belle Rive, IL", lat: 38.233, lon: -88.741, locName: "Belle Rive, IL", rules: "Track rules",
-    notes: "Dirt kart track at 9398 N Markham Lane, Belle Rive, IL.", nights: "Every Friday night, from the last Friday in April to the first weekend in October.",
+    notes: "Dirt kart track at 9398 N Markham Lane, Belle Rive, IL.", nights: "Every Friday night, from the last Friday in April to the first weekend in October. No 2027 dates yet. Check their Facebook.",
     fb: "https://www.facebook.com/BelleRiveSpeedway", schedule: [] },
   { key: "buffalocreek", name: "Buffalo Creek Raceway", place: "Pioneer, TN", lat: 36.418, lon: -84.314, locName: "Pioneer, TN", size: "1/8 mile", rules: "AKRA",
     notes: "1/8-mile dirt oval at 2961 Jeffers Rd, Pioneer, TN. Turn 4 has added banking. AKRA engine rules. Tires: Burris SS33A slick; treaded classes Hoosier D20/D30 or Burris M33 (no prep, sipping or grooving; dirty tire rule, no washing after practice). Classes (2026): Clone Rookie Red 230, JR1 Green 265, JR2 Purple 290, JR3 Blue 320, Light 325, Medium 350, Heavy 375, Super Heavy 410 (200 lb driver) · Hoosier 350, 400, 425 · Predator 360 (5000 RPM), JR Predator 300, Rookie Predator 260 · Pro Predator (SS33A, 5500 RPM, $200 claim) · JR unrestricted tread 325 · Champ: Beginner 275, JR2 Sportsman 300, Junior 350, Senior Clone 425.",
@@ -2257,7 +2257,7 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/profile.php?id=61555141525297", schedule: [] },
   { key: "tripled", name: "Triple D Speedway", place: "Russellville, KY", lat: 36.845, lon: -86.887, locName: "Russellville, KY", rules: "Track rules",
     notes: "Dirt kart track at 2394 Newtown Rd, Russellville, KY. Entry is usually $20 a class. Classes: Juice Box, Jr 1 Red, Jr 2 Green, Jr 3 Purple, Jr 4 Blue, Pro Purple, Clone Light, Medium, Heavy, Super Heavy, DUCAR Heavy, Super Stock, SBO 14.5, Outlaw.",
-    nights: "Race dates and payouts are posted on their Facebook page.",
+    nights: "No 2027 dates yet. Check their Facebook for dates and payouts.",
     fb: "https://www.facebook.com/profile.php?id=100036759767255", schedule: [] },
   { key: "221speedway", name: "221 Speedway", place: "Wrens, GA", lat: 33.208, lon: -82.392, locName: "Wrens, GA", rules: "Track rules",
     notes: "Dirt kart track in Wrens, GA (Jefferson County), reopened in 2026 under new owner Josh Antley. Classes from age 5 to adults. Part of the Georgia Tread Challenge Series (GTCS), a new 7-race treaded kart series in 2027. Race director: Tony Pennington. Series page: facebook.com/profile.php?id=61592618551444.",
@@ -2273,7 +2273,7 @@ const TRACK_DIR = [
     schedule: [{ date: "2027-03-06", note: "GTCS Round 3: Shamrock Showdown" }] },
   { key: "bir", name: "B.I.R. Speedway", place: "Boaz, AL", lat: 34.201, lon: -86.166, locName: "Boaz, AL", rules: "Track rules",
     notes: "Dirt kart track in Boaz, AL. NKA clone rules (section 40.4) for the plate and beginner classes. Classes they've run: Beginner, Beginner A, Beginner K, Super Stock, Box Stock, B.I.R. Bellas (ladies), Red Plate, Blue Plate, Clone, RWYB, Southern Unlimited. Big race: the Rusty Nance Memorial.",
-    nights: "Race dates and events are posted in their Facebook group (b.i.r speedway).",
+    nights: "No 2027 dates yet. Check their Facebook group (b.i.r speedway) for dates and events.",
     fb: "https://www.facebook.com/groups/512969239598066", schedule: [] },
   { key: "dawgwood", name: "Dawgwood Speedway", place: "Chatsworth, GA", lat: 34.766, lon: -84.770, locName: "Chatsworth, GA", rules: "AKRA",
     notes: "\"North Georgia's Action Track.\" Dirt kart track at 5186 Highway 225 S, Chatsworth, GA. Burris track (33A tires), AKRA or NKA engine rules. Phone (678) 910-1989 (Mon–Fri, 4–9 PM). Classes include kid plate classes (Red, Green, Purple, Blue), Rookie and Jr Predator, Clone Lite/Medium/Heavy/Super Heavy, Pro Clone, Predator and Ducar.",
@@ -2289,7 +2289,7 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/K3Karting", schedule: [] },
   { key: "dirtona", name: "Dirtona Kart Track", place: "Marbury, AL", lat: 32.701, lon: -86.471, locName: "Marbury, AL", rules: "Track rules",
     notes: "Private dirt bullring kart track on County Road 57, Marbury, AL. \"It's for the kids.\" Mostly practice days and get-togethers. Message them on Facebook before you go.",
-    nights: "No set race nights. Practice days and get-togethers are posted on their Facebook page.",
+    nights: "No set race nights. No 2027 dates yet. Check their Facebook for practice days and get-togethers.",
     fb: "https://www.facebook.com/profile.php?id=61583715012413", schedule: [] },
   { key: "onikc", name: "National Indoor Kart Championship (ONIKC)", place: "Batesville, MS", lat: 34.311, lon: -89.944, locName: "Batesville, MS", size: "Indoor", rules: "Track rules",
     notes: "The biggest indoor kart race there is: 40+ classes at the Batesville Civic Center, Batesville, MS, with slot-machine trophies for the winners. Held every Thanksgiving weekend (2026 was the 36th). Livestreamed on PitRow.tv. Info: onikc.com, (901) 368-5278. They've moved to a new Facebook page called National Indoor Kart Championship.",
@@ -2297,11 +2297,11 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/KartingONIKC", schedule: [] },
   { key: "springwater", name: "Spring Water Kartway", place: "Monticello, KY", lat: 36.830, lon: -84.849, locName: "Monticello, KY", size: "1/5 mile", rules: "Track rules",
     notes: "1/5-mile mildly banked red clay kart track at 1040 Wright Hollow Rd, Monticello, KY. Rules for all classes are pinned at the top of their Facebook page. Phone (606) 278-5360.",
-    nights: "Saturdays: gates open 2 PM, hot laps 6:30 PM. Race dates and rain-outs are posted on their Facebook page.",
+    nights: "Saturdays: gates open 2 PM, hot laps 6:30 PM. No 2027 dates yet. Check their Facebook for race dates and rain-outs.",
     fb: "https://www.facebook.com/SpringWaterKartway", schedule: [] },
   { key: "skinnypedal", name: "Skinny Pedal Speedway", place: "Shelby, AL", lat: 33.112, lon: -86.585, locName: "Shelby, AL", rules: "Track rules",
     notes: "\"The original Yard Kart race track.\" High-banked dirt oval at 1366 Hwy 99, Shelby, AL. Classes they've run include Limited/RES Predator and Blue Plate. Big race: the Blue Collar 40 in September ($500 to win Limited/RES Predator).",
-    nights: "Friday nights: gates open 5:30 PM, racing at 7 PM. Race dates are posted on their Facebook page.",
+    nights: "Friday nights: gates open 5:30 PM, racing at 7 PM. No 2027 dates yet. Check their Facebook.",
     fb: "https://www.facebook.com/profile.php?id=61559036676832", schedule: [] },
   { key: "ashway", name: "Ashway Speedway", place: "East Tennessee (Knoxville area)", lat: 35.961, lon: -83.921, locName: "Knoxville, TN", size: "1/4 mile", rules: "Track rules",
     notes: "1/4-mile clay dirt oval kart track in East Tennessee, home of the East Tennessee Championship Series. Runs HBM Reaper tires (switched from Burris a couple of years ago). Classes include Clone 375, Ducar 385, 100cc and RWYB. Contact Sarah: ashwayspeedway2022@gmail.com or (865) 388-4030.",
@@ -2351,7 +2351,7 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/profile.php?id=100063560171796", schedule: [] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
-    nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
+    nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. No 2027 dates yet. Check their Facebook for dates, which are subject to rain-outs.",
     fb: "https://www.facebook.com/593Club", schedule: [{ date: "2026-12-12", note: "593 Winter Points Series, night 17" }] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
@@ -2956,6 +2956,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 91, when: "December 2026", items: [
+    ["📅", "2027 track dates", "Track info cards now say when a track has no 2027 dates yet, with a link to check its Facebook page.", ""]
+  ] },
   { v: 90, when: "December 2026", items: [
     ["🏁", "Camden Facebook link", "Camden Kart Racing in the track list now links to the track's Facebook page.", ""]
   ] },
