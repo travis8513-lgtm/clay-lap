@@ -256,7 +256,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 95; // keep in step with VERSION in sw.js
+const APP_VER = 96; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -443,11 +443,17 @@ function lastSetup(kartId, trackId) {
 const SETUP_FIELDS = ["rStag", "fStag", "pLF", "pRF", "pLR", "pRR", "hLF", "hRF", "hLR", "hRR", "clutch", "axle",
   "wLF", "wRF", "wLR", "wRR", "seat", "caster", "camber", "toe", "rearWidth", "axleHubs", "tireCompound", "prep", "finish", "bestLap", "notes",
   "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps",
-  "dLF", "dRF", "dLR", "dRR", "casLF", "casRF", "camLF", "camRF", "hubLF", "hubRF", "hubLR", "hubRR", "sTot", "sLeft", "sNose", "sCross", "tprep", "tprepNote", "condP", "condH", "condF"];
+  "dLF", "dRF", "dLR", "dRR", "casLF", "casRF", "camLF", "camRF", "hubLF", "hubRF", "hubLR", "hubRR", "sTot", "sLeft", "sNose", "sCross", "tprep", "tprepNote", "condP", "condH", "condF", "cSpring", "cSprings", "cWeight", "cWeights", "cGrab"];
 const NO_COPY = ["finish", "bestLap", "notes", "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps", "dLF", "dRF", "dLR", "dRR", "tprep", "tprepNote", "condP", "condH", "condF"];
 function tripNote(trackId) { const t = tripsFor(trackId)[0]; if (!t) return "";
   return `<div class="note">📝 <b>Last trip here (${fmtDate(t.date)}):</b> ${esc(tripLine(t)) || "no conditions logged"}${t.notes ? `<br>${esc(t.notes)}` : ""}</div>`; }
 const engineOpts = sel => `<option value="">—</option>` + db.engines.map(e => `<option value="${e.id}" ${e.id === sel ? "selected" : ""}>${esc(e.name)}</option>`).join("");
+// One line for the clutch, e.g. "2 × Purple springs · 2 × 12 g weights · grabs at 3400 RPM"
+function clutchText(s) {
+  const sp = s.cSprings ? `${s.cSprings}${s.cSpring ? " × " + s.cSpring : ""} springs` : (s.cSpring ? s.cSpring + " springs" : "");
+  const wt = s.cWeights ? `${s.cWeights}${s.cWeight ? " × " + s.cWeight + " g" : ""} weights` : (s.cWeight ? s.cWeight + " g weights" : "");
+  return [sp, wt, s.cGrab && "grabs at " + s.cGrab + " RPM"].filter(Boolean).join(" · ");
+}
 function setupForm(id, preset = {}) {
   if (!db.karts.length) { toast("Add a kart first"); return kartForm(); }
   if (!db.tracks.length) { toast("Add a track first"); return trackForm(); }
@@ -484,6 +490,10 @@ function setupForm(id, preset = {}) {
       <div class="hint">${db.engines.length ? "Counts toward this engine's laps and oil change." : "Add your engines on the Karts tab → Engines to track laps and oil."}</div></fieldset>
     <fieldset><legend>Gear</legend><div class="g2">${f("clutch", "Clutch teeth", "e.g. 10", "text", "numeric")}${f("axle", "Axle teeth", "e.g. 68", "text", "numeric")}</div>
       <div class="hint" id="gear-out"></div></fieldset>
+    <fieldset><legend>Clutch</legend><div class="g2">${f("cSpring", "Spring (color or part #)", "e.g. Purple", "text", "text")}${f("cSprings", "How many springs", "e.g. 2", "text", "numeric")}</div>
+      <div class="g2">${f("cWeight", "Weight size (grams)", "e.g. 12", "text", "decimal")}${f("cWeights", "How many weights", "e.g. 2", "text", "numeric")}</div>
+      ${f("cGrab", "RPM where it grabs", "e.g. 3400", "text", "numeric")}
+      <div class="hint">Optional. Write down the springs and weights you ran, so you can match them next time.</div></fieldset>
     <fieldset><legend>Scales (with driver)</legend><label style="margin-top:4px">Corner weights (lbs)</label><div class="g4">${f("wLF", "LF")}${f("wRF", "RF")}${f("wLR", "LR")}${f("wRR", "RR")}</div>
       <label>Scale numbers</label><div class="g4">${f("sTot", "Total lbs")}${f("sLeft", "Left %")}${f("sNose", "Nose %")}${f("sCross", "Cross %")}</div>
       <div class="hint" id="scale-out">Type the four corners and these fill in by themselves. Only have the percentages off the scale screen? Type those instead.</div></fieldset>
@@ -594,7 +604,7 @@ function setupDetail(id) {
     ["Cold psi LF/RF", (s.pLF || s.pRF) && `${s.pLF || "–"} / ${s.pRF || "–"}`], ["Cold psi LR/RR", (s.pLR || s.pRR) && `${s.pLR || "–"} / ${s.pRR || "–"}`],
     ["Hot psi LF/RF", (s.hLF || s.hRF) && `${s.hLF || "–"} / ${s.hRF || "–"}`], ["Hot psi LR/RR", (s.hLR || s.hRR) && `${s.hLR || "–"} / ${s.hRR || "–"}`],
     ["Engine", (engineById(s.engineId) || {}).name && `${engineById(s.engineId).name}${s.engineLaps ? " · " + s.engineLaps + " laps" : ""}`], ["Tire set", tireName(s.tireSet)], ["Tire", s.tireCompound], ["Prep", s.prep],
-    ["Duro LF/RF", (s.dLF || s.dRF) && `${s.dLF || "–"} / ${s.dRF || "–"}`], ["Duro LR/RR", (s.dLR || s.dRR) && `${s.dLR || "–"} / ${s.dRR || "–"}`], ["Gear", r && `${s.clutch}/${s.axle} = ${r}`],
+    ["Duro LF/RF", (s.dLF || s.dRF) && `${s.dLF || "–"} / ${s.dRF || "–"}`], ["Duro LR/RR", (s.dLR || s.dRR) && `${s.dLR || "–"} / ${s.dRR || "–"}`], ["Gear", r && `${s.clutch}/${s.axle} = ${r}`], ["Clutch", clutchText(s)],
     ["Total weight", pct(s, "T") && pct(s, "T") + " lbs"], ["Left", pct(s, "L") && pct(s, "L") + "%"], ["Nose", pct(s, "N") && pct(s, "N") + "%"], ["Cross", pct(s, "X") && pct(s, "X") + "%"],
     ["Seat", s.seat], ["Rear width", s.rearWidth], ["Caster LF/RF", (s.casLF || s.casRF) && `${s.casLF || "–"} / ${s.casRF || "–"}`], ["Camber LF/RF", (s.camLF || s.camRF) && `${s.camLF || "–"} / ${s.camRF || "–"}`],
     ["Caster", s.caster], ["Camber", s.camber], ["Hubs LF/RF", (s.hubLF || s.hubRF) && `${s.hubLF || "–"} / ${s.hubRF || "–"}`], ["Hubs LR/RR", (s.hubLR || s.hubRR) && `${s.hubLR || "–"} / ${s.hubRR || "–"}`],
@@ -1449,7 +1459,7 @@ function setupText(s) {
   if (s.hLF || s.hRF || s.hLR || s.hRR) L.push(`Hot psi: LF ${s.hLF || "-"} RF ${s.hRF || "-"} LR ${s.hLR || "-"} RR ${s.hRR || "-"}`);
   add("Tires", [tireName(s.tireSet), s.tireCompound, s.prep].filter(Boolean).join(", "));
   if (s.dLF || s.dRF || s.dLR || s.dRR) L.push(`Duro: LF ${s.dLF || "-"} RF ${s.dRF || "-"} LR ${s.dLR || "-"} RR ${s.dRR || "-"}`);
-  add("Gear", r && `${s.clutch}/${s.axle} = ${r}`);
+  add("Gear", r && `${s.clutch}/${s.axle} = ${r}`); add("Clutch", clutchText(s));
   const sc = [pct(s, "T") && pct(s, "T") + " lbs", pct(s, "L") && "left " + pct(s, "L") + "%", pct(s, "N") && "nose " + pct(s, "N") + "%", pct(s, "X") && "cross " + pct(s, "X") + "%"].filter(Boolean);
   if (sc.length) L.push("Scales: " + sc.join(", "));
   add("Seat", s.seat);
@@ -3055,6 +3065,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 96, when: "December 2026", items: [
+    ["🔩", "Clutch setup", "Setups have a Clutch section now: the spring (color or part number), how many springs, the weight size and how many weights, and the RPM where it grabs. It shows on the setup, the printout, the blank sheet and what you send your crew.", ""]
+  ] },
   { v: 95, when: "December 2026", items: [
     ["🔧", "Engine jobs on Home", "Needs attention on Home now lists engine jobs that are due, like Spark plug or Valve lash check. Tap one to open that engine.", ""]
   ] },
@@ -3187,7 +3200,7 @@ function printBlankSetup() {
 <table class="blank">${["Kart / driver", "Track", "Date & session", "Track condition (practice → heats → feature)", "What the track crew did", "Weather: air °F / humidity / track °F"].map(line).join("")}</table>
 <h2>Tires</h2><table class="blank">${corners("Cold psi")}${corners("Hot psi")}${corners("Durometer")}${line("Stagger: rear / front")}${line("Tire set & compound")}${line("Prep: what & how long")}</table>
 <h2>Scales</h2><table class="blank">${corners("Corner weights")}${line("Total / left % / nose % / cross %")}</table>
-<h2>Chassis & gear</h2><table class="blank">${line("Gear: clutch / axle")}${line("Seat position")}${line("Rear track width")}${line("Caster: LF / RF")}${line("Camber: LF / RF")}${corners("Hubs in / out")}${line("Toe")}${line("Axle / rear hub length")}${line("Engine & laps on it")}</table>
+<h2>Chassis & gear</h2><table class="blank">${line("Gear: clutch / axle")}${line("Clutch: springs, weights, RPM")}${line("Seat position")}${line("Rear track width")}${line("Caster: LF / RF")}${line("Camber: LF / RF")}${corners("Hubs in / out")}${line("Toe")}${line("Axle / rear hub length")}${line("Engine & laps on it")}</table>
 <h2>How it went</h2><table class="blank">${line("Handling (good / tight / loose)")}${line("Finish (place of how many)")}${line("Best lap")}</table>
 <h2>Notes</h2><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>`, "stagger-blank-setup-sheet");
 }
