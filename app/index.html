@@ -256,7 +256,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 96; // keep in step with VERSION in sw.js
+const APP_VER = 97; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1787,9 +1787,29 @@ function costForm(id, type) {
 }
 
 /* ---------- MAINTENANCE (per kart, counted in race nights) ---------- */
-// Starting points only; every racer sets their own.
-const DEFAULT_MAINT = [["Oil change", 1], ["Air filter clean", 1], ["Chain clean & lube", 1], ["Clutch clean & check", 3], ["Valve lash check", 3], ["Spark plug", 5]];
+// Starting points only; every racer sets their own. Valve lash and spark plug live on the engine, not here.
+const DEFAULT_MAINT = [["Oil change", 1], ["Air filter clean", 1], ["Chain clean & lube", 1], ["Clutch clean & check", 3]];
 const WEAR_MAINT = [["Replace chain", 0, "laps"], ["Clutch springs & shoes", 0, "laps"]];
+// App 97: valve lash and spark plug move from the kart lists to the engine.
+// A kart gives up its copies the first time it has an engine picked; a newer Done date carries over to the engine.
+// A kart with no engine yet keeps its copies. The kart's History keeps every logged entry. New karts never get them.
+const ENGINE_JOBS = ["Valve lash check", "Spark plug"];
+function moveEngineJobs() {
+  let changed = false;
+  db.karts.forEach(k => {
+    const eng = Array.isArray(k.maint) && engineById(k.engineId);
+    if (!eng || k.engJobsMoved) return;
+    ensureEngMaint(eng);
+    k.maint = k.maint.filter(x => {
+      const t = ENGINE_JOBS.includes(x.name) && eng.maint.find(y => y.name === x.name);
+      if (!t) return true;
+      if (x.last && (!t.last || x.last > t.last)) t.last = x.last;
+      return false;
+    });
+    k.engJobsMoved = 1; changed = true;
+  });
+  if (changed) save();
+}
 // laps this kart ran after a date: laps typed on setups, "Ran tonight" and MyChron imports
 function kartLaps(k, after) {
   const e = [...db.setups.filter(s => s.kartId === k.id).map(s => ({ date: s.date, laps: num(s.engineLaps) || 0 })),
@@ -1804,7 +1824,7 @@ function maintSub(it) {
   return `Done ${fmtDate(it.last)} · ${left > 0 ? (laps ? `next at ${every} laps (${left} to go)` : `next in ${left} more ${u(left)}`) : "due now"}`;
 }
 function ensureMaint(k) {
-  if (!Array.isArray(k.maint)) k.maint = DEFAULT_MAINT.map(([name, every]) => ({ id: uid(), name, every, last: "" }));
+  if (!Array.isArray(k.maint)) { k.maint = DEFAULT_MAINT.map(([name, every]) => ({ id: uid(), name, every, last: "" })); k.engJobsMoved = 1; }
   if (!k.wear) { WEAR_MAINT.forEach(([name, every, unit]) => { if (!k.maint.some(x => x.name === name)) k.maint.push({ id: uid(), name, every, unit, last: "" }); }); k.wear = 1; }
   if (!Array.isArray(k.nights)) k.nights = [];
   if (!Array.isArray(k.log)) k.log = [];
@@ -3065,6 +3085,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 97, when: "December 2026", items: [
+    ["🔧", "Valve lash and spark plug live on the engine", "Those two jobs come off the kart lists and live on the engine, so Done ✓ is logged in one place. Anything logged on a kart stays in its History. A kart with no engine picked yet keeps them until you pick one.", ""]
+  ] },
   { v: 96, when: "December 2026", items: [
     ["🔩", "Clutch setup", "Setups have a Clutch section now: the spring (color or part number), how many springs, the weight size and how many weights, and the RPM where it grabs. It shows on the setup, the printout, the blank sheet and what you send your crew.", ""]
   ] },
@@ -3965,6 +3988,7 @@ function renderMore() {
   };
 }
 
+try { moveEngineJobs(); } catch (e) { console.warn("Engine job move skipped", e); }
 applyLook();
 setInterval(() => { if (look().theme === "auto") applyLook(); }, 60000);
 if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (look().theme === "auto") applyLook(); });
