@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 75; // keep in step with VERSION in sw.js
+const APP_VER = 76; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1135,6 +1135,10 @@ const SHOPS = [
     sells: "Built racing engines · engine work",
     blurb: "Local engine builder Gary Love Jr. builds race engines under the Ready to Rumble name. Gary races at Camden and is the tech man at 41A Speedway, so he knows what passes tech. Call or text to talk about a build.",
     where: "Find Gary at Camden Kart Racing and 41A Speedway" },
+  { key: "mammaws", name: "Mammaw's Speed Shop", short: "Mammaw's Speed Shop", place: "Whitesville, KY", phone: "270-313-3522", logo: "shops/mammaws.jpg",
+    fb: "https://www.facebook.com/profile.php?id=61572228668267",
+    sells: "Clone & SBO race engines · engine work",
+    blurb: "Small engine shop run by two longtime racers who care about reliability and keeping it affordable. Builds clone and SBO (small block open) engines and races its own karts at tracks like Triple D and Miller Raceway. Email c.norris0010@gmail.com." },
   { key: "cage", name: "Cage Graphix", short: "Cage Graphix", place: "Acworth, GA", phone: "678-391-3923", web: "https://cagegraphix.com",
     fb: "https://www.facebook.com/CageGraphix",
     sells: "Kart side wraps · number panels · trailer graphics · pit mats",
@@ -1192,7 +1196,7 @@ function shopWire(root, items) {
     }); });
 }
 function shopsHTML(items) {
-  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]],
+  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r", "mammaws"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]],
     ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn", "kvtv", "hpm"]]];
   const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
   return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
@@ -2909,7 +2913,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 75, when: "December 2026", items: [
+  { v: 76, when: "December 2026", items: [
+    ["🔧", "Mammaw’s Speed Shop", "Clone and SBO engine builder in Whitesville, KY, now under Engines & carbs in Parts & shops.", ""],
     ["🎨", "Waymaker logo", "Waymaker by Bailey Fabworks now shows its logo in Parts & shops.", ""],
     ["🗺️", "Champion Speedway Kartway", "The dirt kart track in Nichols, NY is in the track list, with its classes and contact info. Tracks → Add a track.", ""],
     ["🔧", "Ready to Rumble Racing Engines", "Gary Love Jr.’s engine shop is now under Engines & carbs in Parts & shops. Gary races at Camden and is the tech man at 41A.", ""],
