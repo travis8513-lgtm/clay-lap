@@ -244,7 +244,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 83; // keep in step with VERSION in sw.js
+const APP_VER = 84; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -266,11 +266,13 @@ const CLASS_GROUPS = [
     ["Green Plate Junior", 265, ".425″ (green)"], ["Purple Plate Junior", 290, ".500″ (purple)"], ["Blue Plate Junior", 320, ".550″ (blue)"],
     ["Beginner plate class (stock 212)", null]]],
   ["Clone classes (AKRA calls these Box Stock)", [["Clone Light", 330], ["Clone Medium", 350], ["Clone Heavy", 375], ["Clone Super Heavy", 425],
-    ["Clone Senior (35+) / Over 50", 375], ["Clone Amateur (15-17)", 375, ".550″"], ["Pro Clone", null]]],
+    ["Clone Senior (35+)", 375], ["Clone Amateur (15-17)", 375, ".550″"], ["Pro Clone Light", 330], ["Pro Clone Medium", 350], ["Pro Clone Heavy", 375], ["Pro Clone Super Heavy", 400]]],
   ["Predator 212 box stock", [["Tru Box Stock (Predator 212)", null], ["Modified Box Stock (Predator 212)", null], ["Gulf Coast Predator", null],
     ["Ghost (Predator 212 Ghost)", null], ["Other Predator / 212 class", null]]],
   ["Champ karts (caged)", [["Red Plate Champ", 275, ".375″ (red)"], ["Green Plate Junior 1 Champ", 300, ".425″ (green)"], ["Purple Plate Junior 2 Champ", 325, ".500″ (purple)"],
     ["Blue Plate Junior 3 Champ", 350, ".550″ (blue)"], ["Senior Champ", 400], ["Amateur Champ (15-17)", 400]]],
+  ["Briggs champ karts (methanol)", [["Briggs Junior Sportsman Champ Kart", 315, ".500″ intake"], ["Briggs Junior Champ Kart, Animal", 360, ".505″ intake"],
+    ["Briggs Junior Champ Kart, Raptor", 340], ["Briggs Senior Champ Kart, Animal", 425], ["Briggs Senior Champ Kart, Raptor", 375]]],
   ["Stock Appearing, Super Stock & open", [["Stock Appearing", null], ["Builders Prepared / Limited Modified", null], ["Super Stock", null], ["SBO (Small Block Open)", null],
     ["Briggs (Animal / Raptor / 206)", null], ["Outlaw / RWYB", null], ["Other", null]]],
   ["MARS series (Jonesboro & other MARS tracks)", [["MARS Juicebox", null], ["MARS Rookie Cage", 260, ".375″ (red)"], ["MARS JR1 Cage", 290, ".425″ (green)"], ["MARS JR1 Flat", 275, ".425″ (green)"],
@@ -286,12 +288,15 @@ const OLD_CLASS = { "Kid Kart (Comer 50cc)": "Kid Kart / Juice Box (Comer 50cc)"
   "Rookie Red (Jr Amateur)": "Red Plate Junior / Rookie", "Junior 1 Green": "Green Plate Junior", "Junior 2 Purple": "Purple Plate Junior", "Junior 3 Blue": "Blue Plate Junior",
   "Stock Appearing (methanol)": ["Stock Appearing", 375],
   "Box Stock Lite": "Clone Light", "Box Stock Medium": "Clone Medium", "Box Stock Heavy": "Clone Heavy", "Box Stock Super Heavy": "Clone Super Heavy",
-  "Box Stock Senior (35+)": "Clone Senior (35+) / Over 50", "Box Stock Amateur (15-17)": "Clone Amateur (15-17)",
-  "Pro Box Stock Lite": ["Pro Clone", 330], "Pro Box Stock Medium": ["Pro Clone", 350], "Pro Box Stock Heavy": ["Pro Clone", 375], "Pro Box Stock Super Heavy": ["Pro Clone", 400],
+  "Box Stock Senior (35+)": "Clone Senior (35+)", "Clone Senior (35+) / Over 50": "Clone Senior (35+)", "Box Stock Amateur (15-17)": "Clone Amateur (15-17)",
+  "Pro Box Stock Lite": ["Pro Clone Light", 330], "Pro Box Stock Medium": ["Pro Clone Medium", 350], "Pro Box Stock Heavy": ["Pro Clone Heavy", 375], "Pro Box Stock Super Heavy": ["Pro Clone Super Heavy", 400],
   "Box Stock Sr Champ": "Senior Champ", "Amateur Non-Pro Champ": "Amateur Champ (15-17)", "Stock Appearing 6.5 Heavy (methanol)": ["Stock Appearing", 375],
   "Predator / 212 (track rules)": "Other Predator / 212 class" };
+// older "Pro Clone" karts (no weight) take the class that matches the minimum weight the kart was typed with
+const PRO_BY_MIN = { 330: "Pro Clone Light", 350: "Pro Clone Medium", 375: "Pro Clone Heavy", 400: "Pro Clone Super Heavy" };
 function fixClasses() { let n = 0;
-  db.karts.forEach(k => { const o = OLD_CLASS[k.cls]; if (!o) return; n++;
+  db.karts.forEach(k => { if (k.cls === "Pro Clone" && PRO_BY_MIN[num(k.minW)]) { k.cls = PRO_BY_MIN[num(k.minW)]; n++; return; }
+    const o = OLD_CLASS[k.cls]; if (!o) return; n++;
     if (Array.isArray(o)) { k.cls = o[0]; if (!k.minW) k.minW = String(o[1]); } else k.cls = o; });
   if (n) save(); }
 fixClasses();
@@ -2935,7 +2940,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 83, when: "December 2026", items: [
+  { v: 84, when: "December 2026", items: [
+    ["⚖️", "Class list fixes", "Clone Senior is now 35+ with no Over 50 label. Pro Clone has its four weights. Briggs champ karts are added: Junior Sportsman, Junior Champ and Senior Champ.", ""],
     ["📖", "Easier to read", "Bigger tab labels and small text. The Your data screen now says exactly what leaves your phone.", ""],
     ["💬", "Feedback button", "The feedback button now sends to a new email address, so your ideas and bug reports reach the right inbox.", ""],
     ["🔗", "Link previews", "Share a Stagger link and it now shows a picture and a short description, so people know what they're opening.", ""],
@@ -3425,7 +3431,7 @@ const RULE_CLASSES = [
       ["Local weights can differ", "Example, 41A Speedway's 2026 rules (AKRA engine, teched, no claim): Lite <b>325</b> · Heavy <b>375</b> · Super Heavy <b>400 lbs</b> after the race, driver 200 lbs min with no gear on. Type your track's weight on your kart"],
       ["Engine tech numbers", "See <b>Clone engine tech (in depth)</b> below"]] },
   { name: "Champ Karts (caged)", sub: "Sr Champ · Amateur Champ · plate Champ classes", blurb: "Caged karts, from the plated junior Champ classes to Senior Champ.",
-    match: /sr champ|non-pro champ|senior champ|amateur champ/i,
+    match: /^(?!.*briggs).*(sr champ|non-pro champ|senior champ|amateur champ)/i,
     rules: [["Box Stock Sr Champ", "Ages 15 & up · <b>400 lbs</b>"], ["Amateur Non-Pro Champ", "Ages 15–17 · <b>400 lbs</b> · unrestricted"],
       ["Junior Champ plates", "Red 275 · Green 300 · Purple 325 · Blue 350 lbs (see Rookie and Junior)"],
       ["Engine & fuel", "6.5 Clone OHV · 87 octane gas only · AKRA exhaust · drum or disc clutch"],
@@ -3475,6 +3481,7 @@ const RULE_CLASSES = [
     rules: [["Heads up", "AKRA says most tracks have swapped the Briggs classes for Clone classes. Check if yours still runs them"],
       ["Stock (Briggs 5 hp)", "Lite <b>330</b> · Medium <b>350</b> · Heavy <b>375</b> · Senior (35+) <b>375 lbs</b>"],
       ["Super Heavy / Animal Heavy", "Animal <b>400</b> / Raptor 375 (Super Heavy) · Animal Heavy <b>375 lbs</b>"],
+      ["Briggs champ karts (caged)", "Junior Sportsman (8–12): <b>315 lbs</b>, stock 5 hp, .500″ intake restrictor · Junior Champ (12–15): <b>360 lbs</b> Animal with .505″ restrictor, or <b>340 lbs</b> Raptor · Senior Champ Kart (15+): <b>425 lbs</b> Animal or <b>375 lbs</b> Raptor"],
       ["Fuel", "Methanol only · AKRA exhaust"], ["Briggs 206", "Has its own engine rules. See the 206 section of the rulebook"]] },
   { sec: "MARS series (Mid American Racing Syndicate)", secNote: "From the 2026 MARS rulebook, run at Jonesboro Karting Complex (Bono, AR) and other MARS tracks. Weights are after the race, driver in the seat. Each track picks which MARS classes it runs.",
     mars: 1, name: "MARS: race-day & safety rules", sub: "Every MARS class", blurb: "The rules that apply to everybody at a MARS race, in plain words.",
