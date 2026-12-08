@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 73; // keep in step with VERSION in sw.js
+const APP_VER = 74; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2298,6 +2298,10 @@ const TRACK_DIR = [
     nights: "2027: M2W Promotions' 3rd Annual Haystack Hustle on Saturday May 22. The Doodle Tribute is in October. Other dates are posted on their Facebook page.",
     fb: "https://www.facebook.com/profile.php?id=100089965664766",
     schedule: [{ date: "2027-05-22", note: "M2W Haystack Hustle at The Farm Track" }] },
+  { key: "champion", name: "Champion Speedway Kartway", place: "Nichols, NY", lat: 42.021, lon: -76.367, locName: "Nichols, NY", rules: "Track rules",
+    notes: "Dirt kart track at 227 Old Narrows Road, Nichols, NY 13812. Phone (585) 739-9612, eastcoastspeedway@hotmail.com, championkartway.com. Classes (2025 rules): DXMP Jr. 1, 2 and 3 (box stock Predator 212 with restrictor plates), Peewee and Jr Ghost, AKRA/NKA Clone (375 lb), Xtreme Budget Treadators, Ghost 360/410 and Hobby stock. Box stock Predator classes are claimer classes ($160 claim). Helmet, neck brace, jacket and gloves required; junior karts need a labeled remote kill switch.",
+    nights: "The 2027 schedule isn't posted yet. Watch their Facebook page.",
+    fb: "https://www.facebook.com/profile.php?id=100063560171796", schedule: [] },
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. Dates are posted on their Facebook page (subject to rain-outs).",
@@ -2905,7 +2909,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 73, when: "December 2026", items: [
+  { v: 74, when: "December 2026", items: [
+    ["🗺️", "Champion Speedway Kartway", "The dirt kart track in Nichols, NY is in the track list, with its classes and contact info. Tracks → Add a track.", ""],
     ["🔧", "Ready to Rumble Racing Engines", "Gary Love Jr.’s engine shop is now under Engines & carbs in Parts & shops. Gary races at Camden and is the tech man at 41A.", ""],
     ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL, with its 2027 dates, Paradise Raceway in Sellers, SC, and the WKA Dirt Series with Daytona KartWeek (Dec 26–29). Tracks → Add a track.", ""],
     ["🛞", "Tire makers", "Burris Racing, Vega Tires USA and HBM Reaper Racing Tires are now in Parts & shops.", ""],
