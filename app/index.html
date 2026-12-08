@@ -244,7 +244,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 85; // keep in step with VERSION in sw.js
+const APP_VER = 86; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -280,6 +280,8 @@ const CLASS_GROUPS = [
     ["Briggs Limited Modified, Animal", 375], ["Briggs Limited Modified, Raptor", 350]]],
   ["Stock Appearing, Super Stock & open", [["Stock Appearing", 375], ["Builders Prepared / Limited Modified", null], ["Super Stock", null], ["SBO (Small Block Open)", null],
     ["Briggs (Animal / Raptor / 206)", null], ["Outlaw / RWYB", null], ["Unlimited All Stars, 100cc", 315], ["Unlimited All Stars, 135cc", 345], ["Unlimited All Stars, up to 150cc", 360], ["Other", null]]],
+  ["Track classes (weight set by your track)", [["Pro Purple (purple plate)", null], ["Jr 4 Blue (blue plate)", null], ["SBO 14.5", null],
+    ["B.I.R. Bellas (ladies)", null], ["Southern Unlimited", null]]],
   ["MARS series (Jonesboro & other MARS tracks)", [["MARS Juicebox", null], ["MARS Rookie Cage", 260, ".375″ (red)"], ["MARS JR1 Cage", 290, ".425″ (green)"], ["MARS JR1 Flat", 275, ".425″ (green)"],
     ["MARS JR2 Cage", 320, ".550″ (blue)"], ["MARS JR Prostock (flat)", 320], ["MARS Junior Factory Stock", 300], ["MARS Factory Stock", 375],
     ["MARS Prostock Medium (flat)", 350], ["MARS Prostock Heavy (flat)", 375], ["MARS Prostock Super Heavy (flat)", 400], ["MARS Prostock Cage Heavy", 375], ["MARS Prostock Cage Super Heavy", 400],
@@ -2945,6 +2947,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 86, when: "December 2026", items: [
+    ["🏁", "Track classes and UAS rules", "Pro Purple, Jr 4 Blue, SBO 14.5, B.I.R. Bellas and Southern Unlimited are in the class list, with weights set by your track. Unlimited All Stars has its own rules card, with a link to the 2026 UAS rules.", ""]
+  ] },
   { v: 85, when: "December 2026", items: [
     ["🏁", "More classes in the picker", "Added the AKRA Briggs junior and stock classes, Unlimited All Stars and the Ducar 212 track option. Stock Appearing now shows its 375 lb AKRA weight.", ""]
   ] },
@@ -3458,14 +3463,20 @@ const RULE_CLASSES = [
       ["Predator classes", "Run under <b>your track's rules</b>, not a national AKRA class. Get your track's rule sheet"],
       ["Weight", "Set by your track"]] },
   { name: "Stock Appearing, Super Stock & Outlaw", sub: "Built engines · methanol or gas, by track", blurb: "The classes with more engine work. These change the most from track to track.",
-    match: /methanol|builders|stock appearing|super stock|outlaw|rwyb|sbo|small block|all stars|\buas\b/i,
+    match: /methanol|builders|stock appearing|super stock|outlaw|rwyb|sbo|small block/i,
     rules: [["Super Stock (41A Speedway 2026)", "<b>350 lbs</b> · ages 15 & up · 196 or 212 (Hemi or Non-Hemi bottom end) · Hemi heads OK but must look like a stock clone build · <b>single springs only</b> · stock or Champion rockers · carb <b>.650″ max</b> (no-go) · billet flywheel OK · pull start · open clutch · no alcohol"],
       ["Stock Appearing (41A Speedway 2026)", "<b>350 lbs</b> · ages 15 & up · must look stock outside at tech, no welding or bracing showing · bump start OK · open pipes and clutches · no alcohol"],
       ["Stock Appearing (Triple Crown 2026)", "<b>365 lbs</b> · electric start and aluminum valve covers OK · open clutch · <b>alcohol allowed</b> · slicks only"],
       ["Outlaw", "Any engine · alcohol allowed · slicks only · no sprint wings · 15 & up · the only class not teched (41A Speedway 2026)"],
       ["Stock Appearing 6.5 OHV, Heavy (AKRA)", "Ages 15 & up · <b>375 lbs</b> · methanol only · built to AKRA Super Box spec"],
-      ["Unlimited All Stars (AKRA)", "Ages 16 & up · open fuel · <b>100cc 315 lbs</b> · <b>135cc 345 lbs</b> · <b>up to 150cc 360 lbs</b> · normally aspirated single-cylinder 2-cycle, 4-cycle Open Modified or F2000 engine without gearbox · AKRA exhaust"],
       ["Builders Prepared / Limited Modified", "Ages 15 & up · methanol only · built to AKRA BP spec"], ["Exhaust", "AKRA approved, per the engine spec"]] },
+  { name: "Unlimited All Stars (UAS)", sub: "Open fuel · UAS has its own rulebook", blurb: "AKRA's book lists three UAS weights and sends racers to the UAS rules. Those rules are for 2026, so check for 2027 changes.",
+    match: /all stars|\buas\b/i,
+    rules: [["Official UAS rules (2026 PDF)", "<a href='https://www.unlimitedallstars.org/2026uasrules.pdf' target='_blank' rel='noopener'>Open the 2026 UAS rules</a> · check them for your event"],
+      ["AKRA book weights", "<b>100cc 315 lbs</b> · <b>135cc 345 lbs</b> · <b>up to 150cc 360 lbs</b> · AKRA engines: any normally aspirated single-cylinder 2-cycle, 4-cycle Open Modified or F2000 without gearbox · AKRA exhaust"],
+      ["UAS rulebook weights", "Set by engine type and size, with formulas. Example: single-cylinder reed or rotary 2-strokes up to 199cc are <b>200 lbs plus 1 lb per cc</b>. The AKRA numbers above may not match, so check the UAS sheet for your engine"],
+      ["Age", "UAS rulebook: Senior UAS drivers <b>18 and up</b>. Jr UAS drivers <b>13 to 17</b>. The AKRA book says 16 and up"],
+      ["Points and dues", "Only UAS members earn National Ranking points. For 2026, dues are $40 plus a $35 American Muscle Kart subscription, $75 total"]] },
   { name: "Clone engine tech (in depth)", sub: "AKRA 6.5 OHV 196cc · the numbers tech checks", blurb: "The AKRA Clone engine specs as 41A Speedway posted them. AKRA can change numbers each year, so check the current manual before you build.",
     match: /(?!)/,
     rules: [["CC check", "Combustion chamber <b>26.5 cc minimum</b>, piston at TDC. The liquid cc check is the official one: fail it and the engine is illegal"],
