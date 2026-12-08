@@ -244,7 +244,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 84; // keep in step with VERSION in sw.js
+const APP_VER = 85; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -268,13 +268,18 @@ const CLASS_GROUPS = [
   ["Clone classes (AKRA calls these Box Stock)", [["Clone Light", 330], ["Clone Medium", 350], ["Clone Heavy", 375], ["Clone Super Heavy", 425],
     ["Clone Senior (35+)", 375], ["Clone Amateur (15-17)", 375, ".550″"], ["Pro Clone Light", 330], ["Pro Clone Medium", 350], ["Pro Clone Heavy", 375], ["Pro Clone Super Heavy", 400]]],
   ["Predator 212 box stock", [["Tru Box Stock (Predator 212)", null], ["Modified Box Stock (Predator 212)", null], ["Gulf Coast Predator", null],
-    ["Ghost (Predator 212 Ghost)", null], ["Other Predator / 212 class", null]]],
+    ["Ghost (Predator 212 Ghost)", null], ["Ducar DCD212 (AKRA track option)", null], ["Other Predator / 212 class", null]]],
   ["Champ karts (caged)", [["Red Plate Champ", 275, ".375″ (red)"], ["Green Plate Junior 1 Champ", 300, ".425″ (green)"], ["Purple Plate Junior 2 Champ", 325, ".500″ (purple)"],
     ["Blue Plate Junior 3 Champ", 350, ".550″ (blue)"], ["Senior Champ", 400], ["Amateur Champ (15-17)", 400]]],
   ["Briggs champ karts (methanol)", [["Briggs Junior Sportsman Champ Kart", 315, ".500″ intake"], ["Briggs Junior Champ Kart, Animal", 360, ".505″ intake"],
     ["Briggs Junior Champ Kart, Raptor", 340], ["Briggs Senior Champ Kart, Animal", 425], ["Briggs Senior Champ Kart, Raptor", 375]]],
-  ["Stock Appearing, Super Stock & open", [["Stock Appearing", null], ["Builders Prepared / Limited Modified", null], ["Super Stock", null], ["SBO (Small Block Open)", null],
-    ["Briggs (Animal / Raptor / 206)", null], ["Outlaw / RWYB", null], ["Other", null]]],
+  ["Briggs juniors (methanol)", [["Briggs Junior I (8–10)", 265, ".425″ intake"], ["Briggs Junior II (10–12)", 290, ".500″ intake"],
+    ["Briggs Junior III (12–15), Animal", 320, ".505″ intake"], ["Briggs Junior III (12–15), Raptor", 290, ".575″ intake"]]],
+  ["Briggs stock (methanol)", [["Briggs Stock Lite", 330], ["Briggs Stock Medium", 350], ["Briggs Stock Heavy", 375], ["Briggs Senior Stock (35+)", 375],
+    ["Briggs Stock Super Heavy, Animal", 400], ["Briggs Stock Super Heavy, Raptor", 375], ["Briggs Animal Heavy", 375],
+    ["Briggs Limited Modified, Animal", 375], ["Briggs Limited Modified, Raptor", 350]]],
+  ["Stock Appearing, Super Stock & open", [["Stock Appearing", 375], ["Builders Prepared / Limited Modified", null], ["Super Stock", null], ["SBO (Small Block Open)", null],
+    ["Briggs (Animal / Raptor / 206)", null], ["Outlaw / RWYB", null], ["Unlimited All Stars, 100cc", 315], ["Unlimited All Stars, 135cc", 345], ["Unlimited All Stars, up to 150cc", 360], ["Other", null]]],
   ["MARS series (Jonesboro & other MARS tracks)", [["MARS Juicebox", null], ["MARS Rookie Cage", 260, ".375″ (red)"], ["MARS JR1 Cage", 290, ".425″ (green)"], ["MARS JR1 Flat", 275, ".425″ (green)"],
     ["MARS JR2 Cage", 320, ".550″ (blue)"], ["MARS JR Prostock (flat)", 320], ["MARS Junior Factory Stock", 300], ["MARS Factory Stock", 375],
     ["MARS Prostock Medium (flat)", 350], ["MARS Prostock Heavy (flat)", 375], ["MARS Prostock Super Heavy (flat)", 400], ["MARS Prostock Cage Heavy", 375], ["MARS Prostock Cage Super Heavy", 400],
@@ -2940,6 +2945,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 85, when: "December 2026", items: [
+    ["🏁", "More classes in the picker", "Added the AKRA Briggs junior and stock classes, Unlimited All Stars and the Ducar 212 track option. Stock Appearing now shows its 375 lb AKRA weight.", ""]
+  ] },
   { v: 84, when: "December 2026", items: [
     ["⚖️", "Class list fixes", "Clone Senior is now 35+ with no Over 50 label. Pro Clone has its four weights. Briggs champ karts are added: Junior Sportsman, Junior Champ and Senior Champ.", ""],
     ["📖", "Easier to read", "Bigger tab labels and small text. The Your data screen now says exactly what leaves your phone.", ""],
@@ -3450,12 +3458,13 @@ const RULE_CLASSES = [
       ["Predator classes", "Run under <b>your track's rules</b>, not a national AKRA class. Get your track's rule sheet"],
       ["Weight", "Set by your track"]] },
   { name: "Stock Appearing, Super Stock & Outlaw", sub: "Built engines · methanol or gas, by track", blurb: "The classes with more engine work. These change the most from track to track.",
-    match: /methanol|builders|stock appearing|super stock|outlaw|rwyb|sbo|small block/i,
+    match: /methanol|builders|stock appearing|super stock|outlaw|rwyb|sbo|small block|all stars|\buas\b/i,
     rules: [["Super Stock (41A Speedway 2026)", "<b>350 lbs</b> · ages 15 & up · 196 or 212 (Hemi or Non-Hemi bottom end) · Hemi heads OK but must look like a stock clone build · <b>single springs only</b> · stock or Champion rockers · carb <b>.650″ max</b> (no-go) · billet flywheel OK · pull start · open clutch · no alcohol"],
       ["Stock Appearing (41A Speedway 2026)", "<b>350 lbs</b> · ages 15 & up · must look stock outside at tech, no welding or bracing showing · bump start OK · open pipes and clutches · no alcohol"],
       ["Stock Appearing (Triple Crown 2026)", "<b>365 lbs</b> · electric start and aluminum valve covers OK · open clutch · <b>alcohol allowed</b> · slicks only"],
       ["Outlaw", "Any engine · alcohol allowed · slicks only · no sprint wings · 15 & up · the only class not teched (41A Speedway 2026)"],
       ["Stock Appearing 6.5 OHV, Heavy (AKRA)", "Ages 15 & up · <b>375 lbs</b> · methanol only · built to AKRA Super Box spec"],
+      ["Unlimited All Stars (AKRA)", "Ages 16 & up · open fuel · <b>100cc 315 lbs</b> · <b>135cc 345 lbs</b> · <b>up to 150cc 360 lbs</b> · normally aspirated single-cylinder 2-cycle, 4-cycle Open Modified or F2000 engine without gearbox · AKRA exhaust"],
       ["Builders Prepared / Limited Modified", "Ages 15 & up · methanol only · built to AKRA BP spec"], ["Exhaust", "AKRA approved, per the engine spec"]] },
   { name: "Clone engine tech (in depth)", sub: "AKRA 6.5 OHV 196cc · the numbers tech checks", blurb: "The AKRA Clone engine specs as 41A Speedway posted them. AKRA can change numbers each year, so check the current manual before you build.",
     match: /(?!)/,
@@ -3481,6 +3490,8 @@ const RULE_CLASSES = [
     rules: [["Heads up", "AKRA says most tracks have swapped the Briggs classes for Clone classes. Check if yours still runs them"],
       ["Stock (Briggs 5 hp)", "Lite <b>330</b> · Medium <b>350</b> · Heavy <b>375</b> · Senior (35+) <b>375 lbs</b>"],
       ["Super Heavy / Animal Heavy", "Animal <b>400</b> / Raptor 375 (Super Heavy) · Animal Heavy <b>375 lbs</b>"],
+      ["Briggs Limited Modified", "Animal <b>375 lbs</b> / Raptor <b>350 lbs</b> · 5 hp Limited Modified or Animal Modified with a Tillotson HL-series carb (.850″ min, .900″ max venturi) · methanol · AKRA exhaust · auxiliary vacuum fuel pump allowed"],
+      ["Briggs juniors", "Junior I (ages 8–10) <b>265 lbs</b>, .425″ intake · Junior II (10–12) <b>290 lbs</b>, .500″ intake · Junior III (12–15) <b>320 lbs</b> Animal with .505″ intake, or <b>290 lbs</b> Raptor with .575″ intake · stock 5 hp, methanol · Junior I and II: no steering fairing, 14″ max nose"],
       ["Briggs champ karts (caged)", "Junior Sportsman (8–12): <b>315 lbs</b>, stock 5 hp, .500″ intake restrictor · Junior Champ (12–15): <b>360 lbs</b> Animal with .505″ restrictor, or <b>340 lbs</b> Raptor · Senior Champ Kart (15+): <b>425 lbs</b> Animal or <b>375 lbs</b> Raptor"],
       ["Fuel", "Methanol only · AKRA exhaust"], ["Briggs 206", "Has its own engine rules. See the 206 section of the rulebook"]] },
   { sec: "MARS series (Mid American Racing Syndicate)", secNote: "From the 2026 MARS rulebook, run at Jonesboro Karting Complex (Bono, AR) and other MARS tracks. Weights are after the race, driver in the seat. Each track picks which MARS classes it runs.",
