@@ -244,7 +244,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 87; // keep in step with VERSION in sw.js
+const APP_VER = 88; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1423,6 +1423,14 @@ function seasonSheet(kartId, year) {
 }
 
 /* ---------- TECH CARD ---------- */
+/* The hint under the tech card says where the minimum weight comes from */
+function weightHint(k) {
+  const c = CLASSES.find(x => x[0] === k.cls);
+  if (num(k.minW) != null) return "Minimum weight is the one you typed for your track.";
+  if (!c || c[1] == null) return "No set weight for this class. Type your track's minimum in the kart's “Minimum weight at your track” box." + (classGroup(k.cls) >= 0 ? " Class rules are on the Rules page." : "");
+  if (/^Jr UAS/.test(k.cls)) return "From the 2026 UAS rulebook. Your track's rules come first.";
+  return "From the 2027 AKRA 4-Cycle rules. Your track's rules come first.";
+}
 function techCard(k) {
   const c = CLASSES.find(x => x[0] === k.cls), min = classMin(k), plate = c && c[2];
   const last = db.setups.filter(s => s.kartId === k.id && pct(s, "T")).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
@@ -1438,7 +1446,7 @@ function techCard(k) {
       ${last ? `<div><span>Last on scales</span><b>${pct(last, "T")} ${vs(+pct(last, "T"))}</b></div>` : ""}
     </div>
     ${k.tech ? `<p style="white-space:pre-wrap;margin:8px 0 0">${esc(k.tech)}</p>` : ""}
-    <p class="hint">${num(k.minW) != null ? "Minimum weight is the one you typed for your track." : "From the 2027 AKRA 4-Cycle rules. Your track's rules come first."} Weigh in after the race with fuel burned off.</p></div>`;
+    <p class="hint">${weightHint(k)} Weigh in after the race with fuel burned off.</p></div>`;
 }
 
 
@@ -2947,6 +2955,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 88, when: "December 2026", items: [
+    ["🏁", "Tech card weight hint", "Classes with no set weight now tell you to type your track's minimum, and Jr UAS shows its UAS rulebook source.", ""]
+  ] },
   { v: 87, when: "December 2026", items: [
     ["🏁", "Jr UAS class", "Junior UAS (ages 13 to 17) is in the class list, with the 2026 UAS rulebook's Jr engine weights. The Unlimited All Stars rules card now covers Jr engines, body heights, the rear bumper rule and dues.", ""]
   ] },
