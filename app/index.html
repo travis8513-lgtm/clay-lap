@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 79; // keep in step with VERSION in sw.js
+const APP_VER = 80; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1147,6 +1147,10 @@ const SHOPS = [
     fb: "https://www.facebook.com/mandmperformance",
     sells: "Kart bodies · champ side panels · bolt kits",
     blurb: "Kart bodywork since 2000. Their Super Tuff bodies are made to take a hard lick and are easy to fix and get back on track. Also champ side panels, bolt kits and custom plastics, backed by a satisfaction guarantee. Order online, or call Monday to Friday. Email david@mandmperformance.com." },
+  { key: "velocita", name: "Velocita-USA", short: "Velocita", place: "Lexington, NC", phone: "336-764-8502", noText: true, logo: "shops/velocita.jpg", web: "https://velocita-usa.com",
+    fb: "https://www.facebook.com/Velocitausa",
+    sells: "Karting jackets & suits · helmets · gloves · shoes · neck restraints",
+    blurb: "Motorsports safety gear and apparel. Karting jackets and suits (custom suits too), helmets, gloves, racing shoes and head and neck restraints, in adult and youth sizes, plus crew shirts and hats. Order online at velocita-usa.com." },
   { key: "cage", name: "Cage Graphix", short: "Cage Graphix", place: "Acworth, GA", phone: "678-391-3923", web: "https://cagegraphix.com",
     fb: "https://www.facebook.com/CageGraphix",
     sells: "Kart side wraps · number panels · trailer graphics · pit mats",
@@ -1204,7 +1208,7 @@ function shopWire(root, items) {
     }); });
 }
 function shopsHTML(items) {
-  const groups = [["🏎️ Chassis & bodies", ["phantom", "mm"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r", "mammaws"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]], ["⛽ Fuel & oil", ["renegade"]],
+  const groups = [["🏎️ Chassis & bodies", ["phantom", "mm"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r", "mammaws"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]], ["⛽ Fuel & oil", ["renegade"]], ["🪖 Safety gear & suits", ["velocita"]],
     ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn", "kvtv", "hpm"]]];
   const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
   return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
@@ -2921,7 +2925,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 79, when: "December 2026", items: [
+  { v: 80, when: "December 2026", items: [
+    ["🪖", "Velocita-USA safety gear", "New Safety gear & suits section in Parts & shops: Velocita-USA karting jackets, suits, helmets, gloves, shoes and neck restraints, adult and youth.", ""],
     ["🏎️", "M&M Performance kart bodies", "M&M Performance (Goshen, IN) and their Super Tuff kart bodies are now under Chassis & bodies in Parts & shops.", ""],
     ["⛽", "Renegade Race Fuels & Lubricants", "New Fuel & oil section in Parts & shops, starting with Renegade (blended in Kentucky): dealer finder and their Renegade Rewards contingency.", ""],
     ["🔧", "Mammaw’s Speed Shop", "Clone and SBO engine builder in Whitesville, KY, now under Engines & carbs in Parts & shops.", ""],
