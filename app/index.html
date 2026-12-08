@@ -256,7 +256,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 92; // keep in step with VERSION in sw.js
+const APP_VER = 93; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -822,6 +822,10 @@ function kartForm(id) {
     <div class="g2"><div><label>Number</label><input id="k-number" value="${esc(k.number || "")}" placeholder="e.g. 10X"></div>
     <div><label>Name *</label><input id="k-name" value="${esc(k.name || "")}" placeholder="e.g. Box Stock kart"></div></div>
     <label>Driver</label><input id="k-driver" value="${esc(k.driver || "")}" placeholder="Who drives it">
+    <label>Team color for this kart</label>
+    <div class="swatches" id="k-colors"><button type="button" data-kc="" class="${!k.color ? "on" : ""}" style="background:${teamPal(look().color)[1]}" aria-label="App color"><span>App color</span></button>${Object.entries(TEAM_COLORS).map(([key, c]) => `<button type="button" data-kc="${key}" class="${k.color === key ? "on" : ""}" style="background:${c[1]}" aria-label="${esc(c[0])}"><span>${esc(c[0])}</span></button>`).join("")}</div>
+    <label class="anycol ${hexRGB(k.color) ? "on" : ""}" id="k-any" style="${hexRGB(k.color) ? "background:" + teamPal(k.color)[1] : ""}">🎨 Pick any color<input type="color" id="k-pick" value="${hexRGB(k.color) ? esc(k.color) : "#e85d04"}"></label>
+    <div class="hint">When this kart is picked on Home, the app uses this color. On App color, it uses the color from 🎨 Change the look.</div>
     <div class="g2"><div><label>Class</label>${classPicker("k-cls", k.cls)}</div>
     <div><label>Minimum weight at your track</label><input id="k-minw" inputmode="decimal" value="${esc(k.minW || "")}" placeholder="lbs"></div></div>
     <div class="hint" id="k-minw-hint">The number in ( ) is the AKRA minimum. If your track's is different, type it in.</div>
@@ -834,20 +838,25 @@ function kartForm(id) {
     <label>Notes</label><textarea id="k-notes" placeholder="Baseline numbers from your chassis builder, parts, etc.">${esc(k.notes || "")}</textarea>
     <div class="row" style="margin-top:14px"><button class="btn full" id="k-save">Save kart</button></div>
     ${id ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="k-del">Delete kart</button></div>` : ""}`, () => {
+    let kc = k.color || "";
+    const kcSet = v => { kc = v; $("#k-colors").querySelectorAll("[data-kc]").forEach(x => x.classList.toggle("on", x.dataset.kc === v));
+      const a = $("#k-any"); a.classList.toggle("on", !!hexRGB(v)); a.style.background = hexRGB(v) ? teamPal(v)[1] : ""; };
+    $("#k-colors").querySelectorAll("[data-kc]").forEach(b => b.onclick = () => kcSet(b.dataset.kc));
+    $("#k-pick").oninput = e => kcSet(e.target.value);
     $("#k-save").onclick = () => {
       const name = $("#k-name").value.trim() || ($("#k-number").value.trim() ? "Kart" : "");
       if (!name) return toast("Give the kart a name or number");
       const o = id ? k : { id: uid() };
-      Object.assign(o, { driver: $("#k-driver").value.trim(), name, number: $("#k-number").value.trim().replace(/^#/, ""), cls: $("#k-cls").value, chassis: $("#k-chassis").value.trim(),
+      Object.assign(o, { driver: $("#k-driver").value.trim(), color: kc, name, number: $("#k-number").value.trim().replace(/^#/, ""), cls: $("#k-cls").value, chassis: $("#k-chassis").value.trim(),
         engine: $("#k-engine").value.trim(), tires: $("#k-tires").value.trim(), kartWeight: $("#k-kw").value.trim(), minW: $("#k-minw").value.trim(), driverWeight: $("#k-dw").value.trim(), tech: $("#k-tech").value.trim(), notes: $("#k-notes").value.trim() });
-      if (!id) db.karts.push(o); save(); closeSheet(); toast("Kart saved ✓"); render();
+      if (!id) db.karts.push(o); save(); applyLook(); closeSheet(); toast("Kart saved ✓"); render();
     };
     if (id) $("#k-del").onclick = () => {
       const n = db.setups.filter(s => s.kartId === id).length;
       if (confirm(`Delete ${kartName(k)}${n ? ` and its ${n} saved setup${n === 1 ? "" : "s"}` : ""}? This can't be undone.`)) {
         db.karts = db.karts.filter(x => x.id !== id); db.setups = db.setups.filter(s => s.kartId !== id); db.runs = db.runs.filter(r => r.kartId !== id); db.tires = db.tires.filter(t => t.kartId !== id);
         db.parts.forEach(p => { if (p.kartId === id) p.kartId = ""; }); db.elog.forEach(l => { if (l.kartId === id) l.kartId = ""; });
-        if (filt.kart === id) filt.kart = ""; db.costs.forEach(c => { if (c.kartId === id) c.kartId = ""; }); save(); closeSheet(); render(); toast("Deleted"); cleanPhotos();
+        if (filt.kart === id) filt.kart = ""; db.costs.forEach(c => { if (c.kartId === id) c.kartId = ""; }); save(); applyLook(); closeSheet(); render(); toast("Deleted"); cleanPhotos();
       }
     };
   });
@@ -2760,10 +2769,10 @@ const LOOK_PLATES = [["white", "White"], ["black", "Black"], ["team", "Team colo
 const autoNight = () => { const h = new Date().getHours(); return (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) || h >= 19 || h < 6; };
 const look = () => (db.look && typeof db.look === "object") ? db.look : (db.look = { theme: "classic", color: "clay", plate: "", driver: "", textSize: "normal", plateStyle: "white" });
 function applyLook() {
-  const L = look(), r = document.documentElement, c = teamPal(L.color), mode = L.theme === "auto" ? (autoNight() ? "night" : "classic") : (L.theme || "classic"), night = mode === "night";
+  const L = look(), r = document.documentElement, hk = homeKart(), colorKey = (hk && hk.color) || L.color || "clay", c = teamPal(colorKey), mode = L.theme === "auto" ? (autoNight() ? "night" : "classic") : (L.theme || "classic"), night = mode === "night";
   r.classList.toggle("th-night", night); r.classList.toggle("th-sun", mode === "sun");
   r.classList.toggle("ts-large", L.textSize === "large"); r.classList.toggle("ts-xl", L.textSize === "xl");
-  r.style.setProperty("--clay", night && L.color === "black" ? "#8a8a8a" : c[1]); r.style.setProperty("--clay-dark", night ? c[3] : c[2]);
+  r.style.setProperty("--clay", night && colorKey === "black" ? "#8a8a8a" : c[1]); r.style.setProperty("--clay-dark", night ? c[3] : c[2]);
   r.style.setProperty("--clay-light", c[3]); r.style.setProperty("--clay-pale", night ? c[5] : c[4]);
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = night ? "#0c0a09" : "#1d1a17";
   plateUpdate();
@@ -2779,7 +2788,7 @@ function plateUpdate() {
   el.hidden = false; el.textContent = k.number; el.title = kartName(k);
 }
 function lookForm() {
-  const L = look(), before = { ...L };
+  const L = look(), before = { ...L }, hk = homeKart();
   sheet(`<h2>🎨 Change the look <button class="x" data-close>×</button></h2>
     <label>Screen</label>${segHTML("lk-theme", LOOK_THEMES, L.theme || "classic")}
     <p class="hint">🌙 <b>Night</b> is easy on the eyes under the lights and saves battery. 🔆 <b>Sunlight</b> is extra-dark text and bigger letters for bright days in the pits.</p>
@@ -2789,6 +2798,7 @@ function lookForm() {
     <div class="swatches">${Object.entries(TEAM_COLORS).map(([key, c]) => `<button type="button" data-col="${key}" class="${(L.color || "clay") === key ? "on" : ""}" style="background:${c[1]}" aria-label="${esc(c[0])}"><span>${esc(c[0])}</span></button>`).join("")}</div>
     <label class="anycol ${hexRGB(L.color) ? "on" : ""}" id="lk-any" style="${hexRGB(L.color) ? "background:" + teamPal(L.color)[1] : ""}">🎨 Pick any color<input type="color" id="lk-pick" value="${hexRGB(L.color) ? esc(L.color) : "#e85d04"}"></label>
     <p class="hint">Tap <b>Pick any color</b> to match your kart, your wrap or your sponsor's logo exactly.</p>
+    ${hk && hk.color ? `<p class="hint">The kart on Home, <b>${esc(kartName(hk))}</b>, has its own color, so the app shows that. Change it in that kart's details. The color above is used for karts without their own color.</p>` : `<p class="hint">Each kart can have its own color, set in its details. Karts without one use the color above.</p>`}
     <label for="lk-plate">Number plate at the top</label>
     <select id="lk-plate"><option value="">The kart picked on Home</option><option value="off" ${L.plate === "off" ? "selected" : ""}>Don't show it</option>
       ${db.karts.map(k => `<option value="${k.id}" ${L.plate === k.id ? "selected" : ""}>${esc(kartName(k))}${k.number ? "" : " (add a number to this kart)"}</option>`).join("")}</select>
@@ -2957,7 +2967,7 @@ function renderHome() {
   // wiring
   if (newbie) { $("#hm-s1").onclick = () => kartForm(); $("#hm-s2").onclick = () => trackForm(); $("#hm-s3").onclick = () => setupForm(null, {}); }
   m.querySelectorAll("[data-hgo]").forEach(b => b.onclick = () => homeGo(b.dataset.hgo));
-  m.querySelectorAll("[data-hk]").forEach(b => b.onclick = () => { look().homeKart = b.dataset.hk; save(); plateUpdate(); renderHome(); });
+  m.querySelectorAll("[data-hk]").forEach(b => b.onclick = () => { look().homeKart = b.dataset.hk; save(); applyLook(); renderHome(); });
   m.querySelectorAll("[data-addev]").forEach(b => b.onclick = () => { const [tid, date] = b.dataset.addev.split("|"), t = trackById(tid), d = dirFor(t), x = d && d.schedule.find(y => y.date === date);
     if (!db.events.some(e => e.trackId === tid && e.date === date)) db.events.push({ id: uid(), date, trackId: tid, time: (x && x.time) || (d && d.time) || "", note: (x && x.note) || "" });
     save(); toast("Added to your calendar ✓"); renderHome(); });
@@ -2984,6 +2994,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 93, when: "December 2026", items: [
+    ["🏁", "Team color for each kart", "Each kart can have its own team color. Set it in the kart's details. The app uses the color of the kart you pick on Home. A kart with no color of its own uses the color from Change the look.", ""]
+  ] },
   { v: 92, when: "December 2026", items: [
     ["🎨", "More look options", "Change the look now has a Text size setting (Normal, Large, Extra large), an Auto screen mode, the driver name at the top, and a plate style (White, Black, or Team color).", ""]
   ] },
