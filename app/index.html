@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 76; // keep in step with VERSION in sw.js
+const APP_VER = 77; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1139,6 +1139,10 @@ const SHOPS = [
     fb: "https://www.facebook.com/profile.php?id=61572228668267",
     sells: "Clone & SBO race engines · engine work",
     blurb: "Small engine shop run by two longtime racers who care about reliability and keeping it affordable. Builds clone and SBO (small block open) engines and races its own karts at tracks like Triple D and Miller Raceway. Email c.norris0010@gmail.com." },
+  { key: "renegade", name: "Renegade Race Fuels & Lubricants", short: "Renegade", place: "Kentucky", phone: "800-733-3381", noText: true, web: "https://www.renegaderacefuel.com",
+    fb: "https://www.facebook.com/RaceFuelLubricants",
+    sells: "Race fuel · oils & lubricants · local dealers",
+    blurb: "Race fuels and lubricants blended in Kentucky, run by racers in everything from karts to sprint cars. Use Find a Dealer on their website to buy near you, and sign up for Renegade Rewards contingency: win a race anywhere and get rewards. Check your class rules first, since many clone classes require pump gas. Email service@renegaderacefuel.com." },
   { key: "cage", name: "Cage Graphix", short: "Cage Graphix", place: "Acworth, GA", phone: "678-391-3923", web: "https://cagegraphix.com",
     fb: "https://www.facebook.com/CageGraphix",
     sells: "Kart side wraps · number panels · trailer graphics · pit mats",
@@ -1177,8 +1181,8 @@ function shopCard(s, items) {
   return `<div class="card" style="border-left:5px solid var(--clay);padding:12px 14px"><div class="title" style="display:flex;align-items:center;gap:10px">${s.logo ? `<img src="${esc(s.logo)}" alt="" width="${s.logoWide ? 104 : 52}" height="52" style="border-radius:${s.logoWide ? "10px" : "50%"};flex:none;object-fit:cover">` : "🛒"} ${esc(s.name)}</div>
     <div class="sub"><b>${esc(s.sells)}</b></div><div class="sub muted">${esc(s.blurb)}</div>${s.where ? `<div class="sub">📍 ${esc(s.where)}</div>` : ""}
     <div class="sub muted">${esc([s.place, s.owner, s.phone].filter(Boolean).join(" · "))}</div>
-    <div class="row" style="margin-top:8px">${items && items.length && s.phone && s.kind !== "media" ? `<button class="btn sm" data-order="${s.key}">📲 Text my list to ${esc(s.short || s.name)}</button>` : ""}
-      ${s.phone ? `<a class="btn sm ghost" href="tel:${telOf(s)}">📞 Call</a><a class="btn sm ghost" href="sms:${telOf(s)}">💬 Text</a>` : ""}
+    <div class="row" style="margin-top:8px">${items && items.length && s.phone && !s.noText && s.kind !== "media" ? `<button class="btn sm" data-order="${s.key}">📲 Text my list to ${esc(s.short || s.name)}</button>` : ""}
+      ${s.phone ? `<a class="btn sm ghost" href="tel:${telOf(s)}">📞 Call</a>${s.noText ? "" : `<a class="btn sm ghost" href="sms:${telOf(s)}">💬 Text</a>`}` : ""}
       ${s.web ? `<a class="btn sm ghost" href="${esc(s.web)}" target="_blank" rel="noopener">🌐 Website</a>` : ""}
       ${s.fb ? `<a class="btn sm ghost" href="${esc(s.fb)}" target="_blank" rel="noopener">Facebook</a>` : ""}</div></div>`;
 }
@@ -1196,7 +1200,7 @@ function shopWire(root, items) {
     }); });
 }
 function shopsHTML(items) {
-  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r", "mammaws"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]],
+  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r", "mammaws"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]], ["⛽ Fuel & oil", ["renegade"]],
     ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn", "kvtv", "hpm"]]];
   const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
   return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
@@ -2913,7 +2917,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 76, when: "December 2026", items: [
+  { v: 77, when: "December 2026", items: [
+    ["⛽", "Renegade Race Fuels & Lubricants", "New Fuel & oil section in Parts & shops, starting with Renegade (blended in Kentucky): dealer finder and their Renegade Rewards contingency.", ""],
     ["🔧", "Mammaw’s Speed Shop", "Clone and SBO engine builder in Whitesville, KY, now under Engines & carbs in Parts & shops.", ""],
     ["🎨", "Waymaker logo", "Waymaker by Bailey Fabworks now shows its logo in Parts & shops.", ""],
     ["🗺️", "Champion Speedway Kartway", "The dirt kart track in Nichols, NY is in the track list, with its classes and contact info. Tracks → Add a track.", ""],
