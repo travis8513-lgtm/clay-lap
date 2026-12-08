@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 74; // keep in step with VERSION in sw.js
+const APP_VER = 75; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1072,7 +1072,7 @@ function renderKarts() { $("#hdr-sub").textContent = "Karts"; subNav([["karts", 
   ({ karts: renderKartList, drivers: renderDrivers, engines: renderEngines, tires: renderTires, parts: renderParts })[kartView](); }
 /* ---------- PARTS & SHOPS (parts sellers racers can call or text their list to) ---------- */
 const SHOPS = [
-  { key: "waymaker", name: "Waymaker by Bailey Fabworks", short: "Waymaker", owner: "Jeramy Bailey", place: "Bruceton, TN", phone: "731-418-2707",
+  { key: "waymaker", name: "Waymaker by Bailey Fabworks", short: "Waymaker", owner: "Jeramy Bailey", place: "Bruceton, TN", phone: "731-418-2707", logo: "shops/waymaker.jpg", logoWide: true,
     email: "baileyfabworks@gmail.com", fb: "https://www.facebook.com/profile.php?id=61565465713431",
     sells: "Kart parts · Cobra Racing Tires · custom fab work",
     tracks: ["camden", "adjhearts", "butlerbanks", "sleepyhollow"],
@@ -1170,7 +1170,7 @@ function orderText(items, s) {
     + (!(s.tracks || []).length ? "\nWhat would the total be, and how can I get it?" : nr ? `\nCan I pick it up from you at the track? I'll be at ${nr}.` : "\nCan I pick it up from you at the track?") + "\n(sent from Stagger)";
 }
 function shopCard(s, items) {
-  return `<div class="card" style="border-left:5px solid var(--clay);padding:12px 14px"><div class="title" style="display:flex;align-items:center;gap:10px">${s.logo ? `<img src="${esc(s.logo)}" alt="" width="52" height="52" style="border-radius:50%;flex:none">` : "🛒"} ${esc(s.name)}</div>
+  return `<div class="card" style="border-left:5px solid var(--clay);padding:12px 14px"><div class="title" style="display:flex;align-items:center;gap:10px">${s.logo ? `<img src="${esc(s.logo)}" alt="" width="${s.logoWide ? 104 : 52}" height="52" style="border-radius:${s.logoWide ? "10px" : "50%"};flex:none;object-fit:cover">` : "🛒"} ${esc(s.name)}</div>
     <div class="sub"><b>${esc(s.sells)}</b></div><div class="sub muted">${esc(s.blurb)}</div>${s.where ? `<div class="sub">📍 ${esc(s.where)}</div>` : ""}
     <div class="sub muted">${esc([s.place, s.owner, s.phone].filter(Boolean).join(" · "))}</div>
     <div class="row" style="margin-top:8px">${items && items.length && s.phone && s.kind !== "media" ? `<button class="btn sm" data-order="${s.key}">📲 Text my list to ${esc(s.short || s.name)}</button>` : ""}
@@ -2909,7 +2909,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 74, when: "December 2026", items: [
+  { v: 75, when: "December 2026", items: [
+    ["🎨", "Waymaker logo", "Waymaker by Bailey Fabworks now shows its logo in Parts & shops.", ""],
     ["🗺️", "Champion Speedway Kartway", "The dirt kart track in Nichols, NY is in the track list, with its classes and contact info. Tracks → Add a track.", ""],
     ["🔧", "Ready to Rumble Racing Engines", "Gary Love Jr.’s engine shop is now under Engines & carbs in Parts & shops. Gary races at Camden and is the tech man at 41A.", ""],
     ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL, with its 2027 dates, Paradise Raceway in Sellers, SC, and the WKA Dirt Series with Daytona KartWeek (Dec 26–29). Tracks → Add a track.", ""],
