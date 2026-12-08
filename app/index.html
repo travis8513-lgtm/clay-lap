@@ -244,7 +244,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 89; // keep in step with VERSION in sw.js
+const APP_VER = 90; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2172,7 +2172,8 @@ const FIRST_NIGHT = ["<b>Before you go:</b> check the helmet sticker (Rules → 
 // Tracks racers can pick instead of typing everything in. Add more as tracks come on board.
 // schedule: [{ date: "YYYY-MM-DD", note }]  ·  time: "6:00 PM"  ·  nights: plain-words schedule
 const TRACK_DIR = [
-  { key: "camden", name: "Camden Kart Racing", place: "Camden, TN", lat: 36.059, lon: -88.097, locName: "Camden, TN", rules: "Track rules", schedule: [] },
+  { key: "camden", name: "Camden Kart Racing", place: "Camden, TN", lat: 36.059, lon: -88.097, locName: "Camden, TN", rules: "Track rules",
+    fb: "https://www.facebook.com/profile.php?id=100057294405630", schedule: [] },
   { key: "41a", name: "41A Speedway", place: "Pleasant View, TN", lat: 36.394, lon: -87.037, locName: "Pleasant View, TN", size: "1/8 mile", rules: "Track rules", rulesNote: "41A Speedway's local class rules are in the Rules tab, marked with the track's name.",
     notes: "1/8-mile dirt kart track at 6002 Highway 41A, Pleasant View, TN.", nights: "Saturdays, about twice a month from May to October. Race dates are posted on their Facebook page.",
     fb: "https://www.facebook.com/41ASpeedway", schedule: [] },
@@ -2955,6 +2956,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 90, when: "December 2026", items: [
+    ["🏁", "Camden Facebook link", "Camden Kart Racing in the track list now links to the track's Facebook page.", ""]
+  ] },
   { v: 89, when: "December 2026", items: [
     ["🏁", "Outlaw and RWYB classes", "Outlaw and RWYB are each in the class picker now. RWYB also has a row on the Stock Appearing, Super Stock & Outlaw rules card.", ""]
   ] },
