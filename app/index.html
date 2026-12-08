@@ -220,6 +220,18 @@
   html.th-sun .card,html.th-sun .tiles button,html.th-sun input,html.th-sun select,html.th-sun textarea{border-width:2px}
   html.th-sun .sub,html.th-sun .muted,html.th-sun .hint{font-weight:600}
   html.th-sun nav.tabs button{color:#fff;font-size:.75rem}
+  html.ts-large{font-size:112.5%} html.ts-large body{font-size:18px}
+  html.ts-xl{font-size:125%} html.ts-xl body{font-size:20px}
+  .hdr-driver{color:#fff;font-weight:700;font-size:.85rem;line-height:1;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.ts-large header h1,html.ts-xl header h1{font-size:19.2px}
+  html.ts-large #hdr-more,html.ts-xl #hdr-more{font-size:24px}
+  html.ts-large .plate,html.ts-xl .plate{font-size:18.4px}
+  html.ts-large .hdr-driver,html.ts-xl .hdr-driver{font-size:13.6px}
+  html.ts-large .hdr-driver,html.ts-xl .hdr-driver{max-width:96px}
+  html.ts-large nav.tabs button,html.ts-xl nav.tabs button{font-size:12px}
+  html.ts-large nav.tabs button .ic,html.ts-xl nav.tabs button .ic{font-size:20px}
+  .plate.plate-black{background:#111;color:#fff}
+  .plate.plate-team{background:var(--clay);color:#fff}
 </style>
 <script data-goatcounter="https://staggerkarts.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -227,7 +239,7 @@
 <header>
   <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2b2622"/><ellipse cx="32" cy="32" rx="22" ry="14" fill="none" stroke="#c8632b" stroke-width="7"/><circle cx="50" cy="26" r="4" fill="#f7efe4"/></svg>
   <h1>Stagger<small id="hdr-sub">Pit Notebook</small></h1>
-  <div class="hdr-r"><span id="hdr-plate" class="plate" hidden></span><button id="hdr-more" aria-label="Your data and settings">⚙️</button></div>
+  <div class="hdr-r"><span id="hdr-driver" class="hdr-driver" hidden></span><span id="hdr-plate" class="plate" hidden></span><button id="hdr-more" aria-label="Your data and settings">⚙️</button></div>
 </header>
 <main id="main"></main>
 <nav class="tabs" id="tabs">
@@ -244,7 +256,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 91; // keep in step with VERSION in sw.js
+const APP_VER = 92; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2741,11 +2753,16 @@ function teamPal(key) {
   let m = c; for (let i = 0; i < 12 && lumC(m) > 0.5; i++) m = mixC(m, [0, 0, 0], 0.12);
   return ["Your color", rgbHex(m), rgbHex(mixC(m, [0, 0, 0], 0.32)), rgbHex(mixC(c, [255, 255, 255], 0.45)), rgbHex(mixC(c, [255, 255, 255], 0.86)), rgbHex(mixC(m, [0, 0, 0], 0.72))];
 }
-const LOOK_THEMES = [["classic", "☀️ Classic"], ["night", "🌙 Night"], ["sun", "🔆 Sunlight"]];
-const look = () => (db.look && typeof db.look === "object") ? db.look : (db.look = { theme: "classic", color: "clay", plate: "", driver: "" });
+const LOOK_THEMES = [["classic", "☀️ Classic"], ["night", "🌙 Night"], ["sun", "🔆 Sunlight"], ["auto", "🔄 Auto"]];
+const LOOK_SIZES = [["normal", "Normal"], ["large", "Large"], ["xl", "Extra large"]];
+const LOOK_PLATES = [["white", "White"], ["black", "Black"], ["team", "Team color"]];
+// Auto uses Night when the phone is in dark mode, or after dark (7 PM to 6 AM).
+const autoNight = () => { const h = new Date().getHours(); return (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) || h >= 19 || h < 6; };
+const look = () => (db.look && typeof db.look === "object") ? db.look : (db.look = { theme: "classic", color: "clay", plate: "", driver: "", textSize: "normal", plateStyle: "white" });
 function applyLook() {
-  const L = look(), r = document.documentElement, c = teamPal(L.color), night = L.theme === "night";
-  r.classList.toggle("th-night", night); r.classList.toggle("th-sun", L.theme === "sun");
+  const L = look(), r = document.documentElement, c = teamPal(L.color), mode = L.theme === "auto" ? (autoNight() ? "night" : "classic") : (L.theme || "classic"), night = mode === "night";
+  r.classList.toggle("th-night", night); r.classList.toggle("th-sun", mode === "sun");
+  r.classList.toggle("ts-large", L.textSize === "large"); r.classList.toggle("ts-xl", L.textSize === "xl");
   r.style.setProperty("--clay", night && L.color === "black" ? "#8a8a8a" : c[1]); r.style.setProperty("--clay-dark", night ? c[3] : c[2]);
   r.style.setProperty("--clay-light", c[3]); r.style.setProperty("--clay-pale", night ? c[5] : c[4]);
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = night ? "#0c0a09" : "#1d1a17";
@@ -2754,8 +2771,11 @@ function applyLook() {
 const homeKart = () => kartById(look().homeKart) || db.karts[0] || null;
 function plateKart() { const L = look(); if (L.plate === "off") return null; const h = homeKart(); return kartById(L.plate) || (h && h.number ? h : null) || db.karts.find(k => k.number) || null; }
 function plateUpdate() {
-  const el = $("#hdr-plate"); if (!el) return; const k = plateKart();
+  const el = $("#hdr-plate"), dn = $("#hdr-driver"), L = look(), k = plateKart();
+  if (dn) { dn.hidden = !k || !k.driver || L.driver === "off"; dn.textContent = k && k.driver ? k.driver : ""; }
+  if (!el) return;
   if (!k || !k.number) { el.hidden = true; return; }
+  el.className = "plate" + (L.plateStyle && L.plateStyle !== "white" ? " plate-" + L.plateStyle : "");
   el.hidden = false; el.textContent = k.number; el.title = kartName(k);
 }
 function lookForm() {
@@ -2763,6 +2783,8 @@ function lookForm() {
   sheet(`<h2>🎨 Change the look <button class="x" data-close>×</button></h2>
     <label>Screen</label>${segHTML("lk-theme", LOOK_THEMES, L.theme || "classic")}
     <p class="hint">🌙 <b>Night</b> is easy on the eyes under the lights and saves battery. 🔆 <b>Sunlight</b> is extra-dark text and bigger letters for bright days in the pits.</p>
+    <p class="hint">🔄 <b>Auto</b> uses Night when your phone is in dark mode, or after dark.</p>
+    <label>Text size</label>${segHTML("lk-size", LOOK_SIZES, L.textSize || "normal")}
     <label>Team color</label>
     <div class="swatches">${Object.entries(TEAM_COLORS).map(([key, c]) => `<button type="button" data-col="${key}" class="${(L.color || "clay") === key ? "on" : ""}" style="background:${c[1]}" aria-label="${esc(c[0])}"><span>${esc(c[0])}</span></button>`).join("")}</div>
     <label class="anycol ${hexRGB(L.color) ? "on" : ""}" id="lk-any" style="${hexRGB(L.color) ? "background:" + teamPal(L.color)[1] : ""}">🎨 Pick any color<input type="color" id="lk-pick" value="${hexRGB(L.color) ? esc(L.color) : "#e85d04"}"></label>
@@ -2770,20 +2792,26 @@ function lookForm() {
     <label for="lk-plate">Number plate at the top</label>
     <select id="lk-plate"><option value="">The kart picked on Home</option><option value="off" ${L.plate === "off" ? "selected" : ""}>Don't show it</option>
       ${db.karts.map(k => `<option value="${k.id}" ${L.plate === k.id ? "selected" : ""}>${esc(kartName(k))}${k.number ? "" : " (add a number to this kart)"}</option>`).join("")}</select>
+    <label>Plate style</label>${segHTML("lk-pstyle", LOOK_PLATES, L.plateStyle || "white")}
+    <label for="lk-driver">Driver name at the top</label>
+    <select id="lk-driver"><option value="">Show the driver of the plate kart</option><option value="off" ${L.driver === "off" ? "selected" : ""}>Don't show it</option></select>
     <div class="row" style="margin-top:14px"><button class="btn full" id="lk-save">Save</button></div>
     <button class="btn ghost full" id="lk-reset" style="margin-top:8px">Back to the original look</button>`, root => {
     segInit(root);
     const live = () => { L.theme = root.querySelector('[data-name="lk-theme"]').dataset.val || "classic"; L.plate = $("#lk-plate").value;
+      L.textSize = root.querySelector('[data-name="lk-size"]').dataset.val || "normal"; L.plateStyle = root.querySelector('[data-name="lk-pstyle"]').dataset.val || "white"; L.driver = $("#lk-driver").value;
       applyLook(); };
     root.querySelectorAll('[data-name="lk-theme"] button').forEach(b => b.addEventListener("click", () => setTimeout(live, 0)));
+    root.querySelectorAll('[data-name="lk-size"] button, [data-name="lk-pstyle"] button').forEach(b => b.addEventListener("click", () => setTimeout(live, 0)));
     $("#lk-plate").onchange = live;
+    $("#lk-driver").onchange = live;
     root.querySelectorAll("[data-col]").forEach(b => b.onclick = () => { L.color = b.dataset.col;
       root.querySelectorAll("[data-col]").forEach(x => x.classList.toggle("on", x === b)); const a = $("#lk-any"); a.classList.remove("on"); a.style.background = ""; applyLook(); });
     $("#lk-pick").oninput = e => { L.color = e.target.value; root.querySelectorAll("[data-col]").forEach(x => x.classList.remove("on"));
       const a = $("#lk-any"); a.classList.add("on"); a.style.background = teamPal(L.color)[1]; applyLook(); };
     let saved = false;
     $("#lk-save").onclick = () => { live(); saved = true; save(); track("look-" + L.theme + "-" + L.color); closeSheet(); render(); toast("Looking good ✓"); };
-    $("#lk-reset").onclick = () => { Object.assign(L, { theme: "classic", color: "clay", plate: "", driver: "" }); saved = true; save(); applyLook(); closeSheet(); render(); toast("Original look ✓"); };
+    $("#lk-reset").onclick = () => { Object.assign(L, { theme: "classic", color: "clay", plate: "", driver: "", textSize: "normal", plateStyle: "white" }); saved = true; save(); applyLook(); closeSheet(); render(); toast("Original look ✓"); };
     // closed without saving → put it back the way it was
     const obs = new MutationObserver(() => { if (!document.body.contains(root)) { obs.disconnect(); if (!saved) { Object.assign(L, before); applyLook(); } } });
     obs.observe(document.body, { childList: true });
@@ -2956,6 +2984,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 92, when: "December 2026", items: [
+    ["🎨", "More look options", "Change the look now has a Text size setting (Normal, Large, Extra large), an Auto screen mode, the driver name at the top, and a plate style (White, Black, or Team color).", ""]
+  ] },
   { v: 91, when: "December 2026", items: [
     ["📅", "2027 track dates", "Track info cards now say when a track has no 2027 dates yet, with a link to check its Facebook page.", ""]
   ] },
@@ -3842,6 +3873,8 @@ function renderMore() {
 }
 
 applyLook();
+setInterval(() => { if (look().theme === "auto") applyLook(); }, 60000);
+if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (look().theme === "auto") applyLook(); });
 $("#hdr-plate").onclick = () => { const k = plateKart(); if (k) kartDetail(k.id); };
 go("home");
 checkImport();
