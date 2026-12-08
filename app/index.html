@@ -244,7 +244,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 81; // keep in step with VERSION in sw.js
+const APP_VER = 82; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2935,7 +2935,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 81, when: "December 2026", items: [
+  { v: 82, when: "December 2026", items: [
+    ["💬", "Feedback button", "The feedback button now sends to a new email address, so your ideas and bug reports reach the right inbox.", ""],
     ["🔗", "Link previews", "Share a Stagger link and it now shows a picture and a short description, so people know what they're opening.", ""],
     ["🪖", "Velocita-USA safety gear", "New Safety gear & suits section in Parts & shops: Velocita-USA karting jackets, suits, helmets, gloves, shoes and neck restraints, adult and youth.", ""],
     ["🏎️", "M&M Performance kart bodies", "M&M Performance (Goshen, IN) and their Super Tuff kart bodies are now under Chassis & bodies in Parts & shops.", ""],
@@ -3697,7 +3698,7 @@ function renderCalc() {
 
 /* ---------- MORE ---------- */
 /* ---------- FEEDBACK (opens the racer's own email app) ---------- */
-const FEEDBACK_TO = "travis8513@gmail.com";
+const FEEDBACK_TO = "travisrainey1220@gmail.com";
 function feedbackCard() {
   return `<div class="card" style="margin-top:14px"><div class="title">💬 Tell us what to add</div>
     <div class="sub" style="margin:4px 0 10px">Something missing, confusing or broken? Ideas from real racers are how this app gets better.</div>
