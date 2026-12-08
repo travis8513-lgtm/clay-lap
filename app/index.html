@@ -256,7 +256,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 93; // keep in step with VERSION in sw.js
+const APP_VER = 94; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -737,6 +737,7 @@ function trackDetail(id) {
 function kartAttn(k, withSoon) {
   const out = [], e = engineById(k.engineId);
   if (e) { const o = engineOil(e); if (o.state === "due") out.push(`🛢️ Oil due on ${e.name}`); else if (withSoon && o.state === "soon") out.push(`🛢️ Oil change soon on ${e.name}`); }
+  if (e) engMaintDue(e).filter(x => x.state === "due" || (withSoon && x.state === "soon")).forEach(x => out.push(`🔧 ${x.name} on ${e.name}${x.state === "soon" ? " (due after next race)" : ""}`));
   maintDue(k).filter(x => x.state === "due" || (withSoon && x.state === "soon")).forEach(x => { if (!(e && /^oil change$/i.test(x.name))) out.push(`🔧 ${x.name}${x.state === "soon" ? (x.unit === "laps" ? " (coming due)" : " (due after next race)") : ""}`); });
   const need = db.parts.filter(p => p.kartId === k.id && p.list === "need" && !p.got).length;
   if (need) out.push(`🛒 ${need} part${need === 1 ? "" : "s"} needed`);
@@ -974,6 +975,44 @@ function oilPill(o) {
   const txt = o.lastOil ? `${amt} since oil` : o.used ? `${amt}, no oil change logged yet` : "No oil change logged yet";
   return `<span class="pill ${o.state === "due" ? "due" : o.state === "soon" ? "soon-p" : o.lastOil ? "good" : ""}">${o.state === "due" ? "🛢️ Oil due · " : ""}${txt}</span>`;
 }
+// Engine maintenance: the same Done ✓ flow as the kart list. The oil keeps its own card.
+const ENGINE_MAINT = [["Valve lash check", 3], ["Spark plug", 5]];
+function ensureEngMaint(e) {
+  if (!Array.isArray(e.maint)) e.maint = ENGINE_MAINT.map(([name, every]) => ({ id: uid(), name, every, unit: "nights", last: "" }));
+  return e;
+}
+function engMaintDue(e) {
+  const runs = engineRuns(e);
+  return ensureEngMaint(e).maint.map(it => {
+    const seen = runs.filter(r => !it.last || r.date > it.last), every = +it.every || 0;
+    if (it.unit === "laps") { const laps = seen.reduce((a, r) => a + r.laps, 0);
+      return { ...it, since: laps, state: !every ? "ok" : laps >= every ? "due" : laps >= every * 0.8 ? "soon" : "ok" }; }
+    const nights = new Set(seen.map(r => r.date)).size;
+    return { ...it, since: nights, state: !every ? "ok" : nights >= every ? "due" : (every > 1 && nights === every - 1) ? "soon" : "ok" };
+  });
+}
+const maintPill = it => it.state === "due" ? `<span class="pill due">Due</span>` : it.state === "soon" ? `<span class="pill soon-p">Due next night</span>`
+  : !+it.every ? `<span class="pill">${it.unit === "laps" ? it.since + " laps" : "—"}</span>` : `<span class="pill good">OK</span>`;
+function engMaintForm(engineId, itemId) {
+  const e = engineById(engineId), it = itemId ? e.maint.find(x => x.id === itemId) : { name: "", every: 3, unit: "nights", last: "" };
+  sheet(`<h2>${itemId ? "Edit item" : "Add item"} <button class="x" id="emi-x">×</button></h2>
+    <label>What needs doing</label><input id="emi-name" value="${esc(it.name)}" placeholder="e.g. Check the crank bearing">
+    <div class="g2"><div><label>Count it by</label><select id="emi-unit"><option value="nights">Race nights</option><option value="laps" ${it.unit === "laps" ? "selected" : ""}>Laps</option></select></div>
+    <div><label>Every how many?</label><input id="emi-every" inputmode="numeric" value="${esc(it.every)}"></div></div>
+    <div class="hint">0 = no warning, just keep count.</div>
+    <label>Last done</label><input id="emi-last" type="date" value="${esc(it.last)}">
+    <div class="row" style="margin-top:14px"><button class="btn full" id="emi-save">Save</button></div>
+    ${itemId ? `<div class="row" style="margin-top:8px"><button class="btn danger full" id="emi-del">Remove item</button></div>` : ""}`, () => {
+    $("#emi-x").onclick = () => engineDetail(engineId);
+    $("#emi-save").onclick = () => {
+      const name = $("#emi-name").value.trim(); if (!name) return toast("Give it a name");
+      const data = { name, every: Math.max(0, parseInt($("#emi-every").value) || 0), unit: $("#emi-unit").value, last: $("#emi-last").value };
+      if (itemId) Object.assign(it, data); else e.maint.push({ id: uid(), ...data });
+      save(); engineDetail(engineId);
+    };
+    if (itemId) $("#emi-del").onclick = () => { if (confirm(`Remove ${it.name}?`)) { e.maint = e.maint.filter(x => x.id !== itemId); save(); engineDetail(engineId); } };
+  });
+}
 function renderEngines() {
   const m = $("#sub");
   const list = db.engines.slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -1019,7 +1058,8 @@ function engineForm(id) {
 }
 function engineDetail(id) {
   const e = engineById(id); if (!e) return;
-  const o = engineOil(e);
+  ensureEngMaint(e); save();
+  const o = engineOil(e), em = engMaintDue(e);
   const work = db.elog.filter(l => l.engineId === id && l.type !== "run").map(l => ({ ...l, kind: l.type }));
   const hist = [...o.runs.map(r => ({ ...r, kind: "run" })), ...work].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0)).slice(0, 40);
   const tracksRun = [...new Set(o.runs.map(r => r.trackId))].map(t => (trackById(t) || {}).name).filter(Boolean);
@@ -1032,6 +1072,13 @@ function engineDetail(id) {
       <div class="top"><div class="title">🛢️ Oil</div>${oilPill(o)}</div>
       <p class="muted" style="margin:6px 0">${o.every ? `Change every ${o.every} ${o.unit === "laps" ? "laps" : "race night" + (o.every == 1 ? "" : "s")}. You're at ${o.used}.` : "Set how often you change it under Edit engine to get a heads-up when it's due."}</p>
       <button class="btn full" id="ed-oil">✓ I changed the oil</button></div>
+    <div class="card" style="margin-top:10px">
+      <div class="top"><div class="title">🔧 Maintenance</div></div>
+      ${em.map(it => `<div class="mrow"><div class="tap" data-emaint="${it.id}" style="cursor:pointer"><div class="nm">${esc(it.name)} ✎</div>
+        <div class="sub muted">${maintSub(it)}</div></div>
+        <div style="text-align:right">${maintPill(it)}<div style="margin-top:5px"><button class="btn sm" data-edone="${it.id}">Done ✓</button></div></div></div>`).join("")}
+      <div style="padding:10px 0"><button class="btn sm ghost" id="ed-maint-add">＋ Add item</button></div>
+    </div>
     <div class="row"><button class="btn ghost" id="ed-run">＋ Log a run</button><button class="btn ghost" id="ed-work">＋ Other work</button><button class="btn ghost" id="ed-edit">Edit engine</button></div>
     ${tracksRun.length ? `<p class="muted">Has run at: ${esc(tracksRun.join(", "))}</p>` : ""}
     ${e.notes ? `<p style="white-space:pre-wrap">${esc(e.notes)}</p>` : ""}
@@ -1045,6 +1092,13 @@ function engineDetail(id) {
       : `<p class="muted">Nothing yet. Pick this engine when you save a setup, or tap Log a run.</p>`}`, root => {
     $("#ed-oil").onclick = () => elogForm(id, "oil"); $("#ed-run").onclick = () => elogForm(id, "run");
     $("#ed-work").onclick = () => elogForm(id, "work"); $("#ed-edit").onclick = () => engineForm(id);
+    root.querySelectorAll("[data-edone]").forEach(b => b.onclick = () => {
+      const it = e.maint.find(x => x.id === b.dataset.edone); it.last = today();
+      db.elog.push({ id: uid(), engineId: e.id, type: "work", date: today(), note: it.name, created: Date.now() });
+      save(); engineDetail(e.id); toast(it.name + " ✓");
+    });
+    root.querySelectorAll("[data-emaint]").forEach(b => b.onclick = () => engMaintForm(e.id, b.dataset.emaint));
+    $("#ed-maint-add").onclick = () => engMaintForm(e.id, null);
     root.querySelectorAll("[data-hl]").forEach(r => r.onclick = () => elogForm(id, null, r.dataset.hl));
     root.querySelectorAll("[data-hs]").forEach(r => r.onclick = () => setupDetail(r.dataset.hs));
   });
@@ -1733,8 +1787,11 @@ function kartLaps(k, after) {
   return e.filter(x => !after || (x.date || "") > after).reduce((a, x) => a + x.laps, 0);
 }
 function maintSub(it) {
-  if (it.unit === "laps") return `${+it.every ? "Every " + it.every + " laps" : "Tap to set how many laps"} · ${it.last ? `done ${fmtDate(it.last)}, ${it.since} laps since` : `${it.since} laps logged so far`}`;
-  return `Every ${+it.every || "?"} night${+it.every === 1 ? "" : "s"} · ${it.last ? `done ${fmtDate(it.last)}, ${it.since} since` : "not logged yet"}`;
+  const every = +it.every || 0, laps = it.unit === "laps", since = it.since || 0, left = every - since;
+  const u = n => laps ? "laps" : n === 1 ? "night" : "nights";
+  if (!every) return it.last ? `Done ${fmtDate(it.last)} · ${laps ? since + " laps since" : "no warning set"}` : laps ? `Tap to set how many laps · ${since} logged so far` : "Just counting, no warning set";
+  if (!it.last) return `Every ${every} ${u(every)} · not logged yet`;
+  return `Done ${fmtDate(it.last)} · ${left > 0 ? (laps ? `next at ${every} laps (${left} to go)` : `next in ${left} more ${u(left)}`) : "due now"}`;
 }
 function ensureMaint(k) {
   if (!Array.isArray(k.maint)) k.maint = DEFAULT_MAINT.map(([name, every]) => ({ id: uid(), name, every, last: "" }));
@@ -2994,6 +3051,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 94, when: "December 2026", items: [
+    ["🔧", "Next due on every job", "Tap Done ✓ on a kart, chain or engine item and it logs today, then shows when it's next due. Engines get their own maintenance list (valve lash and spark plug to start), and those jobs show up in the engine log.", ""]
+  ] },
   { v: 93, when: "December 2026", items: [
     ["🏁", "Team color for each kart", "Each kart can have its own team color. Set it in the kart's details. The app uses the color of the kart you pick on Home. A kart with no color of its own uses the color from Change the look.", ""]
   ] },
