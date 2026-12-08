@@ -234,7 +234,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 72; // keep in step with VERSION in sw.js
+const APP_VER = 73; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -1130,6 +1130,11 @@ const SHOPS = [
     fb: "https://www.facebook.com/profile.php?id=61554048521709",
     sells: "Clone & Predator performance parts · heads · cranks · stroker kits",
     blurb: "Tennessee maker of big and small block clone performance parts: Shredder heads and carb kits, stroker cranks, rotating assemblies and intake adapters. Mostly for open and outlaw builds, so check your class rules first. Order online. Email sales@bigblockclones.com." },
+  { key: "r2r", name: "Ready to Rumble Racing Engines", short: "Ready to Rumble", owner: "Gary Love Jr.", phone: "931-701-5953", logo: "shops/r2r.jpg",
+    fb: "https://www.facebook.com/gary.j.love.3",
+    sells: "Built racing engines · engine work",
+    blurb: "Local engine builder Gary Love Jr. builds race engines under the Ready to Rumble name. Gary races at Camden and is the tech man at 41A Speedway, so he knows what passes tech. Call or text to talk about a build.",
+    where: "Find Gary at Camden Kart Racing and 41A Speedway" },
   { key: "cage", name: "Cage Graphix", short: "Cage Graphix", place: "Acworth, GA", phone: "678-391-3923", web: "https://cagegraphix.com",
     fb: "https://www.facebook.com/CageGraphix",
     sells: "Kart side wraps · number panels · trailer graphics · pit mats",
@@ -1165,7 +1170,7 @@ function orderText(items, s) {
     + (!(s.tracks || []).length ? "\nWhat would the total be, and how can I get it?" : nr ? `\nCan I pick it up from you at the track? I'll be at ${nr}.` : "\nCan I pick it up from you at the track?") + "\n(sent from Stagger)";
 }
 function shopCard(s, items) {
-  return `<div class="card" style="border-left:5px solid var(--clay);padding:12px 14px"><div class="title">🛒 ${esc(s.name)}</div>
+  return `<div class="card" style="border-left:5px solid var(--clay);padding:12px 14px"><div class="title" style="display:flex;align-items:center;gap:10px">${s.logo ? `<img src="${esc(s.logo)}" alt="" width="52" height="52" style="border-radius:50%;flex:none">` : "🛒"} ${esc(s.name)}</div>
     <div class="sub"><b>${esc(s.sells)}</b></div><div class="sub muted">${esc(s.blurb)}</div>${s.where ? `<div class="sub">📍 ${esc(s.where)}</div>` : ""}
     <div class="sub muted">${esc([s.place, s.owner, s.phone].filter(Boolean).join(" · "))}</div>
     <div class="row" style="margin-top:8px">${items && items.length && s.phone && s.kind !== "media" ? `<button class="btn sm" data-order="${s.key}">📲 Text my list to ${esc(s.short || s.name)}</button>` : ""}
@@ -1187,7 +1192,7 @@ function shopWire(root, items) {
     }); });
 }
 function shopsHTML(items) {
-  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]],
+  const groups = [["🏎️ Chassis", ["phantom"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]],
     ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn", "kvtv", "hpm"]]];
   const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
   return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
@@ -2900,7 +2905,8 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
-  { v: 72, when: "December 2026", items: [
+  { v: 73, when: "December 2026", items: [
+    ["🔧", "Ready to Rumble Racing Engines", "Gary Love Jr.’s engine shop is now under Engines & carbs in Parts & shops. Gary races at Camden and is the tech man at 41A.", ""],
     ["🗺️", "Ashway Speedway, Florida Karting Series & Burbank Speedway", "Ashway's East Tennessee Championship Series and the Florida Karting Series (including the JK79) come with their full 2027 schedules. Also added Burbank Speedway in Fort McCoy, FL, with its 2027 dates, Paradise Raceway in Sellers, SC, and the WKA Dirt Series with Daytona KartWeek (Dec 26–29). Tracks → Add a track.", ""],
     ["🛞", "Tire makers", "Burris Racing, Vega Tires USA and HBM Reaper Racing Tires are now in Parts & shops.", ""],
     ["📸", "HPM race photos", "Hagan Photography Motorsports (Jackson, TN) is now under Data, photos & video in Parts & shops.", ""],
