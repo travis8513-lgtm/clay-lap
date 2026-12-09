@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b2b2b">
+<meta name="robots" content="noindex">
+<title>Parts Stock · Stagger</title>
+<!-- Stagger parts stock. Copyright (c) 2026 Stagger. All rights reserved. Saves only on this phone; sends nothing anywhere. -->
+<style>
+:root{--clay:#c8632b;--ink:#2b2b2b;--cream:#fbf6ee;--card:#fff;--line:#e4dccd;--muted:#6f675d;--red:#a4261b;--red-bg:#fde7e4;--red-line:#efb7b0;--amber:#7a5200;--amber-bg:#fff0c7;--amber-line:#ecd28c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:24px;margin:6px 0 2px}
+.sub{color:var(--muted);margin:0 0 10px;font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+button,input,select{font:inherit}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
+.btn.primary{background:var(--clay);border-color:var(--clay);color:#fff;font-weight:700}
+.btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.danger{color:var(--red);border-color:var(--red-line)}
+input[type=text],input[type=number],input[type=search],select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.summary{font-size:14px;color:var(--muted);margin:10px 0 4px}
+.sect{font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 12px;margin:0 0 8px}
+.row.out{background:var(--red-bg);border-color:var(--red-line)}
+.row.low{background:var(--amber-bg);border-color:var(--amber-line)}
+.info{flex:1;min-width:0;cursor:pointer}
+.name{font-weight:700;overflow-wrap:anywhere}
+.flag{font-size:12px;font-weight:800;margin-left:6px;white-space:nowrap}
+.out .flag{color:var(--red)}
+.low .flag{color:var(--amber)}
+.meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.qty{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.qty button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:22px;font-weight:700;line-height:1;cursor:pointer}
+.qty .n{min-width:48px;height:44px;border:0;background:none;color:var(--ink);font-size:20px;font-weight:800;cursor:pointer}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--muted);text-align:center}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.overlay.open{display:flex}
+.card{background:#fff;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:92vh;overflow:auto}
+.card h2{margin:0 0 2px;font-size:20px}
+.two{display:flex;gap:10px}
+.two>div{flex:1;min-width:0}
+.err{color:var(--red);font-size:14px;margin:8px 0 0;min-height:1em}
+#printSheet{display:none}
+@media print{
+  @page{margin:12mm}
+  html,body{background:#fff}
+  .wrap,.overlay{display:none!important}
+  #printSheet{display:block!important}
+  #printSheet table{width:100%;border-collapse:collapse;font-size:12pt}
+  #printSheet th,#printSheet td{border-bottom:1px solid #999;padding:6px;text-align:left;vertical-align:top}
+  #printSheet th{border-bottom:2px solid #000}
+  #printSheet tr.cat td{background:#eee;font-weight:700}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Parts Stock</h1>
+  <p class="sub">Every part on your shelf. Tap + or − when parts come in or go out. Saved on this phone only.</p>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search name, part number or location" aria-label="Search parts">
+  </div>
+  <div class="bar">
+    <button class="btn primary" id="addBtn" type="button">+ Add a part</button>
+    <button class="btn" id="lowBtn" type="button">Show only low &amp; out</button>
+  </div>
+  <div class="summary" id="summary"></div>
+  <div id="list"></div>
+
+  <div style="margin-top:22px">
+    <label for="shopName">Shop name (shows at the top of the printed sheet)</label>
+    <input type="text" id="shopName" placeholder="e.g. Waymaker by Bailey Fabworks">
+  </div>
+  <div class="bar" style="margin-top:12px">
+    <button class="btn" id="printBtn" type="button">🖨️ Print stock sheet</button>
+    <button class="btn" id="csvBtn" type="button">📊 Download spreadsheet</button>
+    <button class="btn" id="saveBtn" type="button">💾 Save backup file</button>
+    <button class="btn" id="restoreBtn" type="button">📂 Restore from backup</button>
+  </div>
+  <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+  <p class="hint">Save a backup now and then, and before you change phones. The backup file is how the list moves to a new phone.</p>
+</div>
+
+<div id="printSheet"></div>
+
+<div class="overlay" id="ov">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="ftitle">
+    <h2 id="ftitle">Add a part</h2>
+    <form id="pf" autocomplete="off" novalidate>
+      <label for="f-name">Part name *</label>
+      <input type="text" id="f-name" placeholder="e.g. 10T clutch sprocket">
+      <label for="f-num">Part number or brand</label>
+      <input type="text" id="f-num" placeholder="e.g. Comer 10T">
+      <label for="f-cat">Category</label>
+      <select id="f-cat"></select>
+      <label for="f-loc">Where it sits</label>
+      <input type="text" id="f-loc" placeholder="e.g. Shelf B3, bin 4">
+      <div class="two">
+        <div><label for="f-qty">On hand *</label><input type="number" id="f-qty" min="0" step="1" inputmode="numeric" value="0"></div>
+        <div><label for="f-low">Reorder when at or below</label><input type="number" id="f-low" min="0" step="1" inputmode="numeric" placeholder="blank = none"></div>
+      </div>
+      <p class="hint">Low = on hand is at or below the reorder number. Out = none on hand.</p>
+      <p class="err" id="ferr"></p>
+      <div class="bar" style="justify-content:flex-end;margin-top:8px">
+        <button type="button" class="btn danger" id="f-del" hidden>Delete part</button>
+        <button type="button" class="btn" id="f-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="f-save">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const KEY = "stagger_stock_v1";
+const CATS = ["Tires & wheels", "Engine parts", "Carbs & fuel", "Clutch, chain & sprockets", "Axles & bearings", "Hardware & bolts", "Chassis & fab", "Safety gear", "Other"];
+const $ = id => document.getElementById(id);
+let editId = null;
+let lowOnly = false;
+
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function todayStr(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function status(p){ if (p.qty <= 0) return "out"; if (p.low != null && p.qty <= p.low) return "low"; return "ok"; }
+function byName(a, b){ return a.name.localeCompare(b.name, undefined, { sensitivity: "base" }); }
+function allSorted(){ return db.parts.slice().sort((a, b) => (CATS.indexOf(a.cat) - CATS.indexOf(b.cat)) || byName(a, b)); }
+
+// Tidy any list (saved on this phone, or read from a backup file) so every part has the same fields.
+function normalize(d){
+  d.shop = String(d.shop || "");
+  d.parts = (Array.isArray(d.parts) ? d.parts : []).filter(p => p && String(p.name || "").trim()).map(p => ({
+    id: p.id ? String(p.id) : uid(),
+    name: String(p.name).trim(),
+    num: String(p.num || "").trim(),
+    cat: CATS.includes(p.cat) ? p.cat : "Other",
+    loc: String(p.loc || "").trim(),
+    qty: Math.max(0, parseInt(p.qty, 10) || 0),
+    low: (p.low === null || p.low === undefined || p.low === "") ? null : Math.max(0, parseInt(p.low, 10) || 0),
+    updated: String(p.updated || "")
+  }));
+  return d;
+}
+function load(){
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) {}
+  if (!raw) return normalize({ parts: [] });
+  try { const d = JSON.parse(raw); if (d && Array.isArray(d.parts)) return normalize(d); } catch (e) {}
+  try { localStorage.setItem(KEY + "_unreadable", raw); } catch (e) {} // keep a copy so nothing is lost
+  return normalize({ parts: [] });
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch (e) { alert("This phone would not save the list. Free up some storage, then try again."); return false; }
+}
+let db = load();
+
+function rowHtml(p){
+  const s = status(p);
+  const flag = s === "out" ? '<span class="flag">OUT</span>' : s === "low" ? '<span class="flag">LOW · reorder at ' + p.low + '</span>' : "";
+  const meta = [p.num, p.loc].filter(Boolean).map(esc).join(" · ");
+  const id = esc(p.id);
+  return '<div class="row ' + s + '">' +
+    '<div class="info" data-edit="' + id + '"><div class="name">' + esc(p.name) + flag + '</div>' + (meta ? '<div class="meta">' + meta + '</div>' : "") + '</div>' +
+    '<div class="qty">' +
+      '<button type="button" data-dec="' + id + '" aria-label="Take one out">−</button>' +
+      '<button type="button" class="n" data-edit="' + id + '" aria-label="Change the count">' + p.qty + '</button>' +
+      '<button type="button" data-inc="' + id + '" aria-label="Add one">+</button>' +
+    '</div></div>';
+}
+function render(){
+  const q = $("q").value.trim().toLowerCase();
+  const all = db.parts;
+  const shown = allSorted().filter(p => {
+    if (lowOnly && status(p) === "ok") return false;
+    if (!q) return true;
+    return [p.name, p.num, p.loc, p.cat].some(x => String(x || "").toLowerCase().includes(q));
+  });
+  const nLow = all.filter(p => status(p) === "low").length;
+  const nOut = all.filter(p => status(p) === "out").length;
+  $("summary").textContent = all.length + (all.length === 1 ? " part" : " parts") + " · " + nLow + " low · " + nOut + " out";
+  $("lowBtn").classList.toggle("on", lowOnly);
+  $("lowBtn").textContent = lowOnly ? "Showing only low & out (tap to show all)" : "Show only low & out";
+  if (!all.length) { $("list").innerHTML = '<div class="empty">No parts yet. Tap "+ Add a part" to start your list.</div>'; return; }
+  if (!shown.length) { $("list").innerHTML = '<div class="empty">' + (lowOnly && !q ? "Nothing is low or out right now." : "Nothing matches that search.") + '</div>'; return; }
+  let html = "", last = null;
+  shown.forEach(p => {
+    if (p.cat !== last) { html += '<div class="sect">' + esc(p.cat) + '</div>'; last = p.cat; }
+    html += rowHtml(p);
+  });
+  $("list").innerHTML = html;
+}
+function changeQty(id, step){
+  const p = db.parts.find(x => x.id === id); if (!p) return;
+  p.qty = Math.max(0, p.qty + step);
+  p.updated = todayStr();
+  save(); render();
+}
+function openForm(id){
+  editId = id || null;
+  const p = id ? db.parts.find(x => x.id === id) : null;
+  $("ftitle").textContent = p ? "Edit part" : "Add a part";
+  $("f-name").value = p ? p.name : "";
+  $("f-num").value = p ? p.num : "";
+  $("f-cat").value = p ? p.cat : "Other";
+  $("f-loc").value = p ? p.loc : "";
+  $("f-qty").value = p ? p.qty : 0;
+  $("f-low").value = p && p.low != null ? p.low : "";
+  $("f-del").hidden = !p;
+  $("ferr").textContent = "";
+  $("ov").classList.add("open");
+  setTimeout(() => $("f-name").focus(), 60);
+}
+function closeForm(){ $("ov").classList.remove("open"); editId = null; }
+function ferr(msg){ $("ferr").textContent = msg; }
+
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("[data-inc],[data-dec],[data-edit]");
+  if (!b) return;
+  if (b.dataset.inc !== undefined) changeQty(b.dataset.inc, 1);
+  else if (b.dataset.dec !== undefined) changeQty(b.dataset.dec, -1);
+  else openForm(b.dataset.edit);
+});
+$("pf").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("f-name").value.trim();
+  const qtyText = $("f-qty").value.trim();
+  const lowText = $("f-low").value.trim();
+  const qty = Number(qtyText), low = Number(lowText);
+  if (!name) return ferr("Type the part name.");
+  if (qtyText === "" || !Number.isInteger(qty) || qty < 0) return ferr("On hand must be a whole number, 0 or more.");
+  if (lowText !== "" && (!Number.isInteger(low) || low < 0)) return ferr("Reorder number must be a whole number, 0 or more. Or leave it blank.");
+  const cat = $("f-cat").value;
+  const data = { name, num: $("f-num").value.trim(), cat: CATS.includes(cat) ? cat : "Other", loc: $("f-loc").value.trim(), qty, low: lowText === "" ? null : low, updated: todayStr() };
+  if (editId) { const p = db.parts.find(x => x.id === editId); if (p) Object.assign(p, data); }
+  else db.parts.push(Object.assign({ id: uid() }, data));
+  save(); closeForm(); render();
+});
+$("f-del").addEventListener("click", () => {
+  const p = db.parts.find(x => x.id === editId); if (!p) return;
+  if (!confirm('Delete "' + p.name + '" from the list?')) return;
+  db.parts = db.parts.filter(x => x.id !== editId);
+  save(); closeForm(); render();
+});
+$("f-cancel").addEventListener("click", closeForm);
+$("ov").addEventListener("click", e => { if (e.target === $("ov")) closeForm(); });
+$("addBtn").addEventListener("click", () => openForm(null));
+$("lowBtn").addEventListener("click", () => { lowOnly = !lowOnly; render(); });
+$("q").addEventListener("input", render);
+$("f-cat").innerHTML = CATS.map(c => "<option>" + esc(c) + "</option>").join("");
+$("shopName").value = db.shop;
+$("shopName").addEventListener("input", e => { db.shop = e.target.value; save(); });
+
+function printHTML(){
+  let rows = "", last = null;
+  allSorted().forEach(p => {
+    if (p.cat !== last) { rows += '<tr class="cat"><td colspan="5">' + esc(p.cat) + '</td></tr>'; last = p.cat; }
+    rows += '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.num) + '</td><td>' + esc(p.loc) + '</td><td style="text-align:center"><b>' + p.qty + '</b></td><td style="width:90px"></td></tr>';
+  });
+  return '<h2 style="margin:0 0 2px">' + esc(db.shop || "Parts stock") + '</h2>' +
+    '<p style="margin:0 0 12px">Stock sheet · printed ' + todayStr() + ' · ' + db.parts.length + ' parts</p>' +
+    '<table><thead><tr><th>Part</th><th>Part no. / brand</th><th>Where it sits</th><th style="text-align:center">On hand</th><th>Counted</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+function csvCell(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+function csvText(){
+  const head = ["Part", "Part number or brand", "Category", "Where it sits", "On hand", "Reorder at or below", "Last changed"];
+  const lines = allSorted().map(p => [p.name, p.num, p.cat, p.loc, p.qty, p.low == null ? "" : p.low, p.updated].map(csvCell).join(","));
+  return "﻿" + [head.map(csvCell).join(",")].concat(lines).join("\r\n") + "\r\n";
+}
+function backupText(){
+  return JSON.stringify({ app: "stagger-parts-stock", v: 1, saved: new Date().toISOString(), shop: db.shop, parts: db.parts }, null, 2);
+}
+function download(name, text, type){
+  const url = URL.createObjectURL(new Blob([text], { type: type }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+}
+function restoreFrom(text){
+  let data = null;
+  try { data = JSON.parse(text); } catch (e) {}
+  if (!data || data.app !== "stagger-parts-stock" || !Array.isArray(data.parts)) { alert("That file is not a Parts Stock backup."); return; }
+  const when = data.saved ? String(data.saved).slice(0, 10) : "an unknown date";
+  if (!confirm("Replace the list on this phone with the backup from " + when + " (" + data.parts.length + " parts)?")) return;
+  db = normalize({ shop: data.shop, parts: data.parts });
+  save(); $("shopName").value = db.shop; render();
+}
+$("printBtn").addEventListener("click", () => {
+  if (!db.parts.length) { alert("Add some parts first."); return; }
+  $("printSheet").innerHTML = printHTML();
+  window.print();
+});
+$("csvBtn").addEventListener("click", () => download("parts-stock-" + todayStr() + ".csv", csvText(), "text/csv;charset=utf-8"));
+$("saveBtn").addEventListener("click", () => download("parts-stock-backup-" + todayStr() + ".json", backupText(), "application/json"));
+$("restoreBtn").addEventListener("click", () => $("restoreFile").click());
+$("restoreFile").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (file) restoreFrom(await file.text());
+});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("../sw.js", { updateViaCache: "none" }).catch(() => {});
+}
+render();
+</script>
+</body>
+</html>
