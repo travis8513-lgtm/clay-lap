@@ -20,7 +20,7 @@ button,input,select{font:inherit}
 .btn.primary{background:var(--clay);border-color:var(--clay);color:#fff;font-weight:700}
 .btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.danger{color:var(--red);border-color:var(--red-line)}
-input[type=text],input[type=number],input[type=search],input[type=url],select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=text],input[type=number],input[type=search],input[type=url],input[type=date],select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .summary{font-size:14px;color:var(--muted);margin:10px 0 4px}
 .sect{font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
@@ -81,6 +81,42 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .recv-ok{background:#e6f4ea;color:#1f5e2a;border-color:#b9dcc2}
 .recv-warn{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
 .recv-bad{background:var(--red-bg);color:var(--red);border-color:var(--red-line)}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;margin:14px 0 4px}
+.chk input{width:22px;height:22px;margin:0;flex:0 0 auto}
+.banner{background:var(--amber-bg);border:1px solid var(--amber-line);color:var(--amber);border-radius:12px;padding:10px 12px;margin:10px 0 4px;font-size:15px}
+.banner.info{background:#eef4fb;border-color:#c9daf0;color:#1d3d63;cursor:pointer}
+.banner .bar{margin:8px 0 0}
+.banner .btn{min-height:40px;padding:8px 10px}
+.exp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:6px 0 0}
+.exp input{min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.raceRow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.raceRow.current{border-color:var(--clay);box-shadow:inset 0 0 0 1px var(--clay)}
+.raceRow .bar{margin:6px 0 0}
+.packRow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;cursor:pointer;font-size:16px;font-weight:400}
+.packRow input{width:26px;height:26px;margin:0;flex:0 0 auto}
+.packRow.done{background:#e6f4ea;border-color:#b9dcc2}
+.packRow.done .name{text-decoration:line-through}
+.flag.late{color:var(--red)}
+.thumb{flex:0 0 auto;width:52px;height:52px;border:1px solid var(--line);border-radius:10px;background:#f3ede2;padding:0;overflow:hidden;cursor:pointer}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.photoBox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0 0}
+.photoBox .bar{margin:0}
+.pv{width:96px;height:96px;border:1px solid var(--line);border-radius:10px;background:#f3ede2;overflow:hidden;flex:0 0 auto}
+.pv img{width:100%;height:100%;object-fit:cover;display:block}
+.bigPhoto{width:100%;max-height:70vh;object-fit:contain;background:#111;border-radius:10px;display:block;margin:8px 0}
+.cands{margin:6px 0 0}
+.cand{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:10px 12px;margin:0 0 6px;min-height:44px;font-size:16px;font-weight:700;cursor:pointer}
+.cand.on{border-color:var(--clay);box-shadow:inset 0 0 0 2px var(--clay)}
+.cand small{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
+.sugg{background:#eef4fb;border:1px solid #c9daf0;color:#1d3d63;border-radius:12px;padding:10px 12px;margin:10px 0 4px;font-size:14px}
+.sugg .bar{margin:6px 0 0}
+.lead{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:15px}
+.leadName{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.lead input{width:110px;flex:0 0 auto}
+.spendMonth{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.spendMonth .tot{font-weight:800;font-size:17px;margin:0 0 4px;display:flex;justify-content:space-between;gap:10px}
+.spendRow{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:5px 0;border-top:1px solid var(--line)}
+#raceOv,#useOv{z-index:12}
 #printSheet{display:none}
 #labelSheet{display:none}
 @media print{
@@ -109,13 +145,22 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
   </div>
   <div class="bar">
     <button class="btn primary" id="addBtn" type="button">+ Add a part</button>
+    <button class="btn" id="photoAddBtn" type="button">📸 Add from a photo</button>
     <button class="btn" id="scanBtn" type="button">📷 Scan a barcode</button>
     <button class="btn" id="recvBtn" type="button">📥 Receive a delivery</button>
     <button class="btn" id="ordBtn" type="button">🧾 Order list</button>
+    <button class="btn" id="spendBtn" type="button">💲 Spending</button>
+    <button class="btn" id="raceBtn" type="button">🏁 Race week</button>
+    <button class="btn" id="useBtn" type="button">📤 Log parts used</button>
     <button class="btn" id="lowBtn" type="button">Show only low &amp; out</button>
     <button class="btn" id="whatsBtn" type="button">📣 What's new</button>
   </div>
   <div class="summary" id="summary"></div>
+  <div class="banner" id="bkBanner" hidden>
+    <div id="bkText"></div>
+    <div class="bar"><button class="btn primary" id="bkNow" type="button">💾 Save backup now</button><button class="btn" id="bkLater" type="button">Remind me in a week</button></div>
+  </div>
+  <div class="banner info" id="raceBanner" hidden></div>
   <div id="list"></div>
 
   <div style="margin-top:22px">
@@ -129,6 +174,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
     <button class="btn" id="saveBtn" type="button">💾 Save backup file</button>
     <button class="btn" id="restoreBtn" type="button">📂 Restore from backup</button>
   </div>
+  <p class="hint" id="bkLast"></p>
   <input type="file" id="restoreFile" accept=".json,application/json" hidden>
   <p class="hint">Labels print for the parts you can see in the list (clear the search box to print every part). Use sticker sheets like Avery 5160 (30 per page) and print at 100% size, not “fit to page”.</p>
   <p class="hint">Save a backup now and then, and before you change phones. The backup file is how the list moves to a new phone.</p>
@@ -145,6 +191,17 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
       <button type="button" class="xclose" id="f-x" aria-label="Close without saving">×</button>
     </div>
     <form id="pf" autocomplete="off" novalidate>
+      <div class="photoBox">
+        <div class="pv" id="f-pv" hidden><img id="f-pvImg" alt="Photo of the part"></div>
+        <div class="bar">
+          <button type="button" class="btn" id="f-photoBtn">📸 Take or choose a photo</button>
+          <button type="button" class="btn" id="f-photoRead" hidden>🔎 Read the part number</button>
+          <button type="button" class="btn" id="f-photoRm" hidden>Remove photo</button>
+        </div>
+      </div>
+      <input type="file" id="f-photoFile" accept="image/*" hidden>
+      <p class="msg" id="f-photoMsg"></p>
+      <div class="cands" id="f-cands"></div>
       <label for="f-name">Part name *</label>
       <input type="text" id="f-name" placeholder="e.g. 10T clutch sprocket">
       <label for="f-num">Part number or brand</label>
@@ -165,6 +222,10 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
         <div><label for="f-cost">Cost each ($)</label><input type="text" id="f-cost" inputmode="decimal" placeholder="e.g. 12.50"></div>
       </div>
       <p class="hint">Low = on hand is at or below the reorder number. Out = none on hand. The order list shows low and out parts. Keep on hand = how many you want on the shelf; the order list works out how many to order.</p>
+      <div class="sugg" id="f-sugg" hidden></div>
+      <label for="f-box">Sold in boxes of (optional)</label>
+      <input type="number" id="f-box" min="1" step="1" inputmode="numeric" placeholder="e.g. 6. Blank = sold one at a time">
+      <p class="hint">If it is sold in boxes, the order list rounds up to whole boxes.</p>
       <label for="f-sup">Supplier</label>
       <select id="f-sup"></select>
       <label for="f-supnum">Supplier item number</label>
@@ -172,6 +233,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
       <label for="f-supurl">Product page link (optional)</label>
       <input type="url" id="f-supurl" inputmode="url" placeholder="https://…">
       <p class="hint">Fills in with the supplier's website when you pick a supplier. Paste the exact product page over it if you have it.</p>
+      <label class="chk"><input type="checkbox" id="f-race"> Take to race weekends (it rides on the trailer)</label>
       <p class="hint" id="f-code"></p>
       <p class="err" id="ferr"></p>
       <div class="bar" style="justify-content:flex-end;margin-top:8px">
@@ -230,6 +292,7 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="ordtitle">
     <h2 id="ordtitle">Order list</h2>
     <p class="hint">Parts that are low or out, grouped by supplier. This app does not place orders. Open the supplier's website or call them, then tap Mark ordered.</p>
+    <div id="ordLead"></div>
     <div id="ordBody"></div>
     <textarea id="ordText" readonly hidden></textarea>
     <p class="msg" id="ordMsg"></p>
@@ -242,6 +305,50 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
   </div>
 </div>
 
+<div class="overlay" id="raceOv">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="racetitle">
+    <h2 id="racetitle">Race week</h2>
+    <p class="hint">Add each race weekend you go to, then open it to see its pack list. Parts marked “Take to race weekends” go on the list.</p>
+    <p class="err" id="raceErr"></p>
+    <div id="raceBody"></div>
+    <div class="sect">Add a race weekend</div>
+    <div class="two">
+      <div><label for="race-track">Track</label><input type="text" id="race-track" placeholder="e.g. Camden Kart Racing"></div>
+      <div><label for="race-date">Date</label><input type="date" id="race-date"></div>
+    </div>
+    <div class="bar" style="justify-content:space-between;margin-top:10px">
+      <button type="button" class="btn primary" id="raceAdd">+ Add race</button>
+      <button type="button" class="btn" id="raceClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="useOv">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="usetitle">
+    <div class="card-head">
+      <h2 id="usetitle">Log parts used</h2>
+      <button type="button" class="xclose" id="useX" aria-label="Close">×</button>
+    </div>
+    <p class="hint">Log parts when they go out for a job or a race. Each use lowers the count. A − tap on a part is logged here too.</p>
+    <form id="useForm" novalidate>
+      <label for="use-part">Part</label>
+      <select id="use-part"></select>
+      <div class="two">
+        <div><label for="use-qty">How many</label><input type="number" id="use-qty" min="1" step="1" inputmode="numeric" value="1"></div>
+        <div><label for="use-date">Date used</label><input type="date" id="use-date"></div>
+      </div>
+      <label for="use-note">Where it went (optional)</label>
+      <input type="text" id="use-note" placeholder="e.g. Camden race, kart #14">
+      <p class="err" id="useErr"></p>
+      <div class="bar"><button type="submit" class="btn primary">Log it</button></div>
+    </form>
+    <div id="useBody"></div>
+    <div class="bar" style="justify-content:flex-end;margin-top:8px">
+      <button type="button" class="btn" id="useClose">Close</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="whatsOv">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="whatstitle">
     <h2 id="whatstitle">What's new</h2>
@@ -249,6 +356,28 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
     <div id="whatsList"></div>
     <div class="bar" style="justify-content:flex-end;margin-top:8px">
       <button type="button" class="btn" id="whatsClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="spendOv">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="spendtitle">
+    <h2 id="spendtitle">Spending by supplier</h2>
+    <p class="hint">Each part scanned in 📥 Receive a delivery counts at the cost set on that part at the time. Deliveries with no cost set are counted separately.</p>
+    <div id="spendBody"></div>
+    <div class="bar" style="justify-content:flex-end;margin-top:8px">
+      <button type="button" class="btn" id="spendClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="photoOv">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="phototitle">
+    <h2 id="phototitle">Photo</h2>
+    <img id="photoImg" class="bigPhoto" alt="">
+    <div class="bar" style="justify-content:space-between;margin-top:8px">
+      <button type="button" class="btn primary" id="photoEdit">Edit this part</button>
+      <button type="button" class="btn" id="photoClose">Close</button>
     </div>
   </div>
 </div>
@@ -269,8 +398,63 @@ const SUPPLIERS = [
 ];
 // The shop name a new list starts with (it shows at the top of printed sheets). Jeramy can type over it.
 const SHOP_NAME = "Waymaker by Bailey Fabworks";
+const BACKUP_DAYS = 30;          // the backup reminder shows once the last backup is this old
+const BACKUP_SNOOZE_DAYS = 7;    // "Remind me in a week" hides the reminder for this many days
+const USE_DAYS = 30;             // the "Used most" summary looks back this many days
+const SUG_DAYS = 60;             // reorder suggestions look back this many days at use
+const SAFETY_DAYS = 3;           // extra days of stock kept on top of the delivery time
+const DEFAULT_LEAD = 7;          // delivery days assumed when a supplier has none set
+const KEEP_DAYS = 30;            // "Keep on hand" suggestion = about this many days of use
+const SPEND_MONTHS = 6;          // the Spending screen shows this many months
+const PHOTO_DB = "stagger_stock_photos";   // photos are kept in IndexedDB on this phone, not in the list itself
 // "What's new" for Jeramy, newest first. Add an entry at the top every time something is added to this page.
 const UPDATES = [
+  { id: "2026-12-09-photo", date: "Dec 9, 2026", title: "Add a part from a photo", items: [
+    "Tap 📸 Add from a photo, then take a photo of the part or its number label, or choose one you already have.",
+    "The phone reads the part numbers it can see and puts the best one in the Part number box. Tap a different number if it picked the wrong one.",
+    "Nothing is added until you tap Save. Check the name, how many you have, and the rest, then save.",
+    "Each part can have a photo. Tap the small picture next to a part to see it full size.",
+    "Reading happens on this phone, not on a server. Photos are saved on this phone and go into the backup file too."
+  ]},
+  { id: "2026-12-09-reorder", date: "Dec 9, 2026", title: "Reorder suggestions and delivery days", items: [
+    "On the Order list, set how many days each supplier takes to deliver. Leave it blank and the app assumes 7 days.",
+    "Open a part and the form suggests when to reorder and how many to keep, based on how much was used in the last 60 days. Tap Use these to fill them in.",
+    "The 🧾 Order list button shows how many parts still need ordering."
+  ]},
+  { id: "2026-12-09-boxes", date: "Dec 9, 2026", title: "Parts sold in boxes", items: [
+    "If a part is sold in boxes, set Sold in boxes of on the part, for example 6.",
+    "The order list then rounds up to whole boxes and shows how many boxes to buy."
+  ]},
+  { id: "2026-12-09-spend", date: "Dec 9, 2026", title: "Spending by supplier", items: [
+    "Tap 💲 Spending to see what was paid each month for the last 6 months, split by supplier.",
+    "Each part scanned in 📥 Receive a delivery counts at the cost set on that part at the time. Parts with no cost set are counted separately."
+  ]},
+  { id: "2026-12-09-reminders", date: "Dec 9, 2026", title: "Race weekend reminders", items: [
+    "In Race week, tap 📅 Add reminders to calendar to save a calendar file.",
+    "It sets a reminder at 6:00 PM the day before each race weekend, for the shelf check. Open the file on your phone to add it to your calendar."
+  ]},
+  { id: "2026-12-09-race", date: "Dec 9, 2026", title: "Race week pack list", items: [
+    "Tap 🏁 Race week, then add the track and date of each race weekend.",
+    "Open a race to see its pack list: what to order first, and every part marked “Take to race weekends” to load.",
+    "Tick each part as it goes on the trailer. Print the list to take with you.",
+    "Every part starts on the pack list. Open a part and untick the box if it stays home."
+  ]},
+  { id: "2026-12-09-use", date: "Dec 9, 2026", title: "Log parts used", items: [
+    "Tap 📤 Log parts used to write down parts that went out: how many, the date, and where they went.",
+    "Each − tap on a part is logged there too, so the list fills in on its own.",
+    "Used most shows what you go through fastest in the last 30 days. Use it to decide what to order.",
+    "If you tap − by mistake, open the log and tap Undo on that entry. The part goes back on the count."
+  ]},
+  { id: "2026-12-09-arrive", date: "Dec 9, 2026", title: "Expected arrival dates", items: [
+    "On the order list, set an Expected date for anything you have ordered.",
+    "A part that is on its way shows the date it is due. If that date has passed, it says LATE.",
+    "Once a part is fully restocked, its order date and expected date are cleared."
+  ]},
+  { id: "2026-12-09-backup", date: "Dec 9, 2026", title: "Backup reminders", items: [
+    "The list only lives on this phone. A reminder shows at the top if you have never saved a backup, or your last one is 30 days old.",
+    "Tap Save backup now to save one, or Remind me in a week to hide the reminder.",
+    "The backup file now includes race weekends and the parts used log."
+  ]},
   { id: "2026-12-09-form", date: "Dec 9, 2026", title: "Add a part: supplier drop-down", items: [
     "Pick the supplier from the drop-down: PMI, Target Distributing or Palmetto Speed Shop.",
     "Picking a supplier fills in its website as the product page link. Paste the exact product page over it if you have it.",
@@ -315,12 +499,26 @@ let camLock = "";         // the barcode the camera is still looking at; it coun
 let camLockAt = 0;        // when the camera last read that barcode
 let foundCode = "";       // the code shown on the "Found it" sheet
 let recvLines = [];       // what the current delivery has added (shown in the Receive box)
+let formPhoto = null;     // the photo picked in the form this time: {blob, src} to save, or {remove: true}
+let formPhotoUrl = "";    // preview address for the photo in the form (freed when it changes)
+let photoReadToken = 0;   // changes whenever a read or form starts or closes, so old results cannot write into the form
+let autoNameFor = "";     // the name was filled in from a number read off a photo; it may be replaced by the next read
+let ocrProgressCb = null; // the number reader reports its progress here
+let ocrPromise = null;    // the number reader, loaded once when first needed
 const HAVE_SCANNER = typeof window.ZXingBrowser !== "undefined" && typeof window.ZXingBrowser.BrowserMultiFormatReader === "function";
 const HAVE_LABELS = typeof window.JsBarcode === "function";
 const scanReader = HAVE_SCANNER ? new window.ZXingBrowser.BrowserMultiFormatReader() : null;
 
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function todayStr(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+// Dates are kept as YYYY-MM-DD text. These helpers work with that text.
+function dateOnly(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s == null ? "" : s)) ? String(s) : ""; }
+function addDays(s, n){ const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function daysBetween(a, b){ return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); }
+function niceDate(s, withDay){
+  if (!s) return "";
+  return new Date(s + "T00:00:00").toLocaleDateString(undefined, withDay ? { weekday: "short", month: "short", day: "numeric" } : { month: "short", day: "numeric" });
+}
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function status(p){ if (p.qty <= 0) return "out"; if (p.low != null && p.qty <= p.low) return "low"; return "ok"; }
 function byName(a, b){ return a.name.localeCompare(b.name, undefined, { sensitivity: "base" }); }
@@ -353,12 +551,42 @@ function toCost(v){
   const n = Number(v);
   return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
 }
+// A whole number of 1 or more, or nothing (used for "sold in boxes of").
+function posIntOrNull(v){
+  if (v === null || v === undefined || v === "") return null;
+  const n = parseInt(v, 10);
+  return isFinite(n) && n >= 1 ? n : null;
+}
 // How many to order to get back up to the Keep on hand number (at least 1 when a part is low or out).
 function suggestQty(p){ return p.keep == null ? null : Math.max(1, p.keep - p.qty); }
+// Reorder and Keep numbers worked out from real use: what went out in the last SUG_DAYS days, the supplier's delivery days, and a safety margin.
+function suggestion(p, supName){
+  const since = addDays(todayStr(), -SUG_DAYS);
+  let used = 0;
+  db.outs.forEach(o => { if (o.partId === p.id && o.date >= since) used += o.qty; });
+  if (!used) return null;
+  const rate = used / SUG_DAYS;                    // parts used per day
+  const set = db.leadDays[canonSup(supName)];
+  const lead = set == null ? DEFAULT_LEAD : set;
+  const reorder = Math.max(1, Math.ceil(rate * (lead + SAFETY_DAYS)));
+  const keep = Math.max(reorder, Math.ceil(rate * KEEP_DAYS));
+  return { used: used, lead: lead, assumed: set == null, reorder: reorder, keep: keep };
+}
+// How many to order. A part sold in boxes rounds up to whole boxes.
+function orderLine(p){
+  const q = suggestQty(p);
+  if (q == null) return { n: null, boxes: 0, text: "" };
+  if (!p.boxSize) return { n: q, boxes: 0, text: "Order " + q };
+  const boxes = Math.ceil(q / p.boxSize);
+  const n = boxes * p.boxSize;
+  return { n: n, boxes: boxes, text: "Order " + boxes + (boxes === 1 ? " box" : " boxes") + " of " + p.boxSize + " (" + n + " in all)" };
+}
 
 // Tidy any list (saved on this phone, or read from a backup file) so every part has the same fields.
 function normalize(d){
   d.shop = String(d.shop || "").trim() || SHOP_NAME;
+  d.backedUp = dateOnly(d.backedUp);              // last time a backup file was saved from this phone
+  d.bkSnoozeUntil = dateOnly(d.bkSnoozeUntil);    // backup reminder hidden until this date
   d.parts = (Array.isArray(d.parts) ? d.parts : []).filter(p => p && String(p.name || "").trim()).map(p => ({
     id: p.id ? String(p.id) : uid(),
     name: String(p.name).trim(),
@@ -374,8 +602,42 @@ function normalize(d){
     supNum: String(p.supNum || "").trim(),
     supUrl: cleanUrl(p.supUrl),
     ordered: /^\d{4}-\d{2}-\d{2}$/.test(String(p.ordered || "")) ? String(p.ordered) : "",
+    race: p.race !== false,          // on the trailer: goes on the race-week pack list (new and older parts start as yes)
+    expect: dateOnly(p.expect),      // expected arrival date for an order on its way
+    boxSize: posIntOrNull(p.boxSize), // sold in boxes of this many (blank = sold one at a time)
+    photo: p.photo === true,          // a photo is saved on this phone for this part
     updated: String(p.updated || "")
   }));
+  d.races = (Array.isArray(d.races) ? d.races : []).filter(r => r && dateOnly(r.date)).map(r => ({
+    id: r.id ? String(r.id) : uid(),
+    track: String(r.track || "").trim(),
+    date: dateOnly(r.date),
+    packed: (r.packed && typeof r.packed === "object") ? r.packed : {}   // part id -> true once packed
+  })).slice(-100);
+  d.outs = (Array.isArray(d.outs) ? d.outs : []).filter(o => o && o.partId).map(o => ({
+    id: o.id ? String(o.id) : uid(),
+    partId: String(o.partId),
+    date: dateOnly(o.date) || todayStr(),
+    qty: Math.max(1, parseInt(o.qty, 10) || 1),
+    race: String(o.race || ""),                       // the track name, when the use was on a race weekend's date
+    note: String(o.note || "").trim().slice(0, 200)  // "where it went", typed by Jeramy (optional)
+  })).slice(-3000);
+  // Deliveries scanned in Receive a delivery: what each one cost, for Spending.
+  d.receipts = (Array.isArray(d.receipts) ? d.receipts : []).filter(r => r && r.partId).map(r => ({
+    id: r.id ? String(r.id) : uid(),
+    partId: String(r.partId),
+    date: dateOnly(r.date) || todayStr(),
+    qty: Math.max(1, parseInt(r.qty, 10) || 1),
+    cost: toCost(r.cost),                        // the price on the part when it was received
+    sup: canonSup(r.sup)
+  })).slice(-3000);
+  // Delivery days per supplier, for example {"PMI": 5}. A supplier with no number uses DEFAULT_LEAD days.
+  const lead = {};
+  if (d.leadDays && typeof d.leadDays === "object") Object.keys(d.leadDays).forEach(k => {
+    const n = parseInt(d.leadDays[k], 10);
+    if (isFinite(n) && n >= 0 && n <= 365) lead[canonSup(k)] = n;
+  });
+  d.leadDays = lead;
   // Every part gets its own barcode code (PS-0001, PS-0002, ...). Codes are never reused, even after a part is deleted.
   let next = Math.max(1, parseInt(d.nextCode, 10) || 1);
   d.parts.forEach(p => { const m = /^PS-(\d+)$/i.exec(p.code); if (m) next = Math.max(next, parseInt(m[1], 10) + 1); });
@@ -397,7 +659,7 @@ function load(){
 }
 function save(){
   // A part that is back above its reorder number no longer needs ordering, so its "ordered" mark is removed.
-  db.parts.forEach(p => { if (status(p) === "ok") p.ordered = ""; });
+  db.parts.forEach(p => { if (status(p) === "ok") { p.ordered = ""; p.expect = ""; } });
   try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
   catch (e) { alert("This phone would not save the list. Free up some storage, then try again."); return false; }
 }
@@ -412,9 +674,11 @@ function rowHtml(p){
   const s = status(p);
   const flag = s === "out" ? '<span class="flag">OUT</span>' : s === "low" ? '<span class="flag">LOW · reorder at ' + p.low + '</span>' : "";
   const supText = p.sup ? "From " + p.sup + (p.supNum ? " " + p.supNum : "") : (p.supNum ? "Item " + p.supNum : "");
-  const meta = [p.num, p.loc, supText, p.keep != null ? "Keep " + p.keep : "", p.code ? "Code " + p.code : ""].filter(Boolean).map(esc).join(" · ");
+  const onWay = p.ordered ? (p.expect ? "On the way, due " + niceDate(p.expect) : "On the way") : "";
+  const meta = [p.num, p.loc, supText, onWay, p.keep != null ? "Keep " + p.keep : "", p.code ? "Code " + p.code : ""].filter(Boolean).map(esc).join(" · ");
   const id = esc(p.id);
-  return '<div class="row ' + s + '">' +
+  const thumb = p.photo ? '<button type="button" class="thumb" data-photoview="' + id + '" aria-label="View photo"><img data-thumb="' + id + '" alt=""></button>' : "";
+  return '<div class="row ' + s + '">' + thumb +
     '<div class="info" data-edit="' + id + '"><div class="name">' + esc(p.name) + flag + '</div>' + (meta ? '<div class="meta">' + meta + '</div>' : "") + '</div>' +
     '<div class="qty">' +
       '<button type="button" data-dec="' + id + '" aria-label="Take one out">−</button>' +
@@ -442,6 +706,10 @@ function render(){
   $("lowBtn").textContent = lowOnly ? "Showing only low & out (tap to show all)" : "Show only low & out";
   const unseen = unseenCount();
   $("whatsBtn").textContent = unseen ? "📣 What's new (" + unseen + ")" : "📣 What's new";
+  const toOrder = all.filter(p => status(p) !== "ok" && !p.ordered).length;
+  $("ordBtn").textContent = "🧾 Order list" + (toOrder ? " (" + toOrder + ")" : "");
+  renderBackupNote();
+  renderRaceBanner();
   if (!all.length) { $("list").innerHTML = '<div class="empty">No parts yet. Tap "+ Add a part" to start your list.</div>'; return; }
   if (!shown.length) { $("list").innerHTML = '<div class="empty">' + (lowOnly && !$("q").value.trim() ? "Nothing is low or out right now." : "Nothing matches that search.") + '</div>'; return; }
   let html = "", last = null;
@@ -450,11 +718,21 @@ function render(){
     html += rowHtml(p);
   });
   $("list").innerHTML = html;
+  fillThumbs($("list"));
 }
-function changeQty(id, step){
-  const p = db.parts.find(x => x.id === id); if (!p) return;
-  p.qty = Math.max(0, p.qty + step);
+// Every use of a part goes in the log. If the date is a race weekend's date, the entry also names that track.
+function raceOn(date){ const r = db.races.find(x => x.date === date); return r ? r.track : ""; }
+function logUse(p, qty, date, note){
+  p.qty = Math.max(0, p.qty - qty);
   p.updated = todayStr();
+  db.outs.push({ id: uid(), partId: p.id, date: date, qty: qty, race: raceOn(date), note: note || "" });
+  if (db.outs.length > 3000) db.outs = db.outs.slice(-3000);
+}
+function changeQty(id, step, takeOut){
+  const p = db.parts.find(x => x.id === id); if (!p) return;
+  if (step < 0 && p.qty <= 0) return;   // nothing left to take out
+  if (takeOut) logUse(p, 1, todayStr(), "");   // a − tap is a use: it lowers the count and goes in the log
+  else { p.qty = Math.max(0, p.qty + step); p.updated = todayStr(); }
   save(); render();
   if ($("foundOv").classList.contains("open")) renderFound();
 }
@@ -469,7 +747,7 @@ function setSupplierChoice(name){
   }
   sel.value = name || "";
 }
-function openForm(id, presetNum){
+function openForm(id, presetNum, wantPhoto){
   editId = id || null;
   const p = id ? db.parts.find(x => x.id === id) : null;
   $("ftitle").textContent = p ? "Edit part" : "Add a part";
@@ -481,9 +759,11 @@ function openForm(id, presetNum){
   $("f-low").value = p && p.low != null ? p.low : "";
   $("f-keep").value = p && p.keep != null ? p.keep : "";
   $("f-cost").value = p && p.cost != null ? p.cost.toFixed(2) : "";
+  $("f-box").value = p && p.boxSize ? p.boxSize : "";
   setSupplierChoice(p ? p.sup : "");
   $("f-supnum").value = p ? p.supNum : "";
   $("f-supurl").value = p ? p.supUrl : "";
+  $("f-race").checked = p ? p.race !== false : true;
   $("f-del").hidden = !p;
   $("f-label").hidden = !p;
   $("f-code").textContent = p
@@ -491,16 +771,21 @@ function openForm(id, presetNum){
     : "Barcode code: " + CODE_PREFIX + String(db.nextCode).padStart(4, "0") + " (given automatically when you save)";
   $("ferr").textContent = "";
   $("ov").classList.add("open");
-  setTimeout(() => $("f-name").focus(), 60);
+  resetFormPhotos(p);
+  // "Add from a photo" opens the camera or photo chooser straight away, inside the same tap.
+  if (wantPhoto) $("f-photoFile").click();
+  else setTimeout(() => $("f-name").focus(), 60);
 }
-function closeForm(){ $("ov").classList.remove("open"); editId = null; }
+function closeForm(){ $("ov").classList.remove("open"); editId = null; formPhoto = null; photoReadToken++; clearFormPhotoUrl(); }
 function ferr(msg){ $("ferr").textContent = msg; }
 
 function handleRowClick(e){
+  const pv = e.target.closest("[data-photoview]");
+  if (pv) { openPhotoView(pv.dataset.photoview); return; }
   const b = e.target.closest("[data-inc],[data-dec],[data-edit]");
   if (!b) return;
   if (b.dataset.inc !== undefined) changeQty(b.dataset.inc, 1);
-  else if (b.dataset.dec !== undefined) changeQty(b.dataset.dec, -1);
+  else if (b.dataset.dec !== undefined) changeQty(b.dataset.dec, -1, true);
   else { closeFound(); openForm(b.dataset.edit); }
 }
 
@@ -517,6 +802,7 @@ function renderFound(){
   $("foundtitle").textContent = hits.length ? "Found it" : "Not on the list yet";
   $("foundCode").textContent = "Scanned: " + foundCode;
   $("foundList").innerHTML = hits.map(p => rowHtml(p)).join("");
+  fillThumbs($("foundList"));
   $("foundNone").hidden = hits.length > 0;
   $("foundNoneMsg").textContent = ourCode
     ? "That barcode code is not on the list. Check the label, or type the part number instead."
@@ -611,8 +897,13 @@ function receiveCode(code){
   const hits = allSorted().filter(p => keyOf(p.code) === k || (p.num && keyOf(p.num) === k));
   let line;
   if (hits.length === 1) {
-    changeQty(hits[0].id, 1);
-    line = { kind: "ok", text: "Added 1 · " + hits[0].name + " · now " + hits[0].qty + " on hand" };
+    const hit = hits[0];
+    changeQty(hit.id, 1);
+    // Keep what this delivery cost (the price on the part right now), for the Spending screen.
+    db.receipts.push({ id: uid(), partId: hit.id, date: todayStr(), qty: 1, cost: hit.cost, sup: hit.sup });
+    db.receipts = db.receipts.slice(-3000);
+    save();
+    line = { kind: "ok", text: "Added 1 · " + hit.name + " · now " + hit.qty + " on hand" };
   } else if (hits.length > 1) {
     line = { kind: "warn", text: "More than one part has the number " + code + ". Use the search box on the main page to pick the right one. Nothing was added." };
   } else if (/^PS-\d+$/i.test(code)) {
@@ -634,6 +925,156 @@ function renderRecv(){
       return '<div class="recv-line ' + cls + '">' + esc(l.text) + add + '</div>';
     }).join("");
 }
+
+// Race week: each race weekend has a pack list. Parts marked "Take to race weekends" go on it.
+let raceOpenId = null;   // the race whose pack list is showing in the Race week sheet
+function nextRace(){
+  const today = todayStr();
+  return db.races.filter(r => r.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+}
+function raceTitle(r){ return (r.track || "Race weekend") + " · " + niceDate(r.date, true); }
+function packList(){ return allSorted().filter(p => p.race && p.qty > 0); }
+function packCount(r){ const pack = packList(); return { done: pack.filter(p => r.packed[p.id]).length, total: pack.length }; }
+function packHtml(r){
+  const restock = allSorted().filter(p => p.race && status(p) !== "ok");
+  const pack = packList();
+  const c = packCount(r);
+  let html = '<div class="sect">Pack list · ' + esc(raceTitle(r)) + '</div>';
+  html += '<p class="msg">Packed ' + c.done + ' of ' + c.total + '. Tap a part when it goes on the trailer.</p>';
+  if (restock.length) {
+    html += '<div class="sect">Order before the race</div>';
+    html += restock.map(p => '<div class="row ' + status(p) + '"><div class="info"><div class="name">' + esc(p.name) + '<span class="flag">' + (status(p) === "out" ? "OUT" : "LOW") + '</span></div><div class="meta">On hand ' + p.qty + (p.supNum ? " · Item " + esc(p.supNum) : "") + '</div></div></div>').join("");
+  }
+  html += '<div class="sect">Load these</div>';
+  if (!pack.length) return html + '<div class="empty">No parts are marked “Take to race weekends” with stock on hand. Open a part and tick the box.</div>';
+  let last = null;
+  pack.forEach(p => {
+    if (p.cat !== last) { html += '<div class="hint" style="margin:10px 0 4px"><b>' + esc(p.cat) + '</b></div>'; last = p.cat; }
+    const on = !!r.packed[p.id];
+    html += '<label class="packRow' + (on ? " done" : "") + '"><input type="checkbox" data-pack="' + esc(p.id) + '"' + (on ? " checked" : "") + '><div class="info"><div class="name">' + esc(p.name) + '</div><div class="meta">' + (status(p) === "low" ? '<b style="color:var(--amber)">LOW</b> · ' : "") + esc([p.code, "On hand " + p.qty].filter(Boolean).join(" · ")) + '</div></div></label>';
+  });
+  return html + '<div class="bar"><button type="button" class="btn" data-race-print="' + esc(r.id) + '">🖨️ Print pack list</button><button type="button" class="btn" data-race-clear="' + esc(r.id) + '">Untick all</button></div>';
+}
+function renderRace(){
+  const today = todayStr();
+  const upcoming = db.races.filter(r => r.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+  const past = db.races.filter(r => r.date < today).sort((a, b) => b.date.localeCompare(a.date));
+  const open = db.races.find(r => r.id === raceOpenId);
+  let html = open ? packHtml(open) : "";
+  html += '<div class="sect">Race weekends</div>';
+  if (!upcoming.length && !past.length) html += '<div class="empty">No race weekends yet. Add one below.</div>';
+  upcoming.concat(past).forEach(r => {
+    const c = packCount(r);
+    const tag = r.date === today ? "Today" : r.date < today ? "Past" : "Coming up";
+    html += '<div class="raceRow' + (r.id === raceOpenId ? " current" : "") + '">' +
+      '<div class="name">' + esc(raceTitle(r)) + '</div>' +
+      '<div class="meta">' + esc(tag) + " · packed " + c.done + " of " + c.total + '</div>' +
+      '<div class="bar"><button type="button" class="btn" data-race-open="' + esc(r.id) + '">' + (r.id === raceOpenId ? "Showing" : "Open pack list") + '</button>' +
+      '<button type="button" class="btn danger" data-race-del="' + esc(r.id) + '">Remove</button></div></div>';
+  });
+  if (upcoming.length) html += '<div class="bar"><button type="button" class="btn" data-race-ics="1">📅 Add reminders to calendar</button></div><p class="hint">Makes a calendar file with a reminder at 6:00 PM the day before each race weekend, for the shelf check.</p>';
+  $("raceBody").innerHTML = html;
+}
+function openRace(){
+  $("raceErr").textContent = "";
+  if (!$("race-date").value) $("race-date").value = todayStr();
+  renderRace();
+  $("raceOv").classList.add("open");
+}
+function addRace(){
+  const track = $("race-track").value.trim();
+  const date = dateOnly($("race-date").value);
+  if (!track) { $("raceErr").textContent = "Type the track name first."; return; }
+  if (!date) { $("raceErr").textContent = "Pick the date of the race weekend."; return; }
+  $("raceErr").textContent = "";
+  const r = { id: uid(), track: track, date: date, packed: {} };
+  db.races.push(r);
+  db.races = db.races.slice(-100);
+  raceOpenId = r.id;
+  $("race-track").value = "";
+  save(); renderRace(); render();
+}
+function removeRace(id){
+  const r = db.races.find(x => x.id === id); if (!r) return;
+  if (!confirm('Remove the race weekend "' + raceTitle(r) + '"? Its pack list is deleted. The parts used log keeps its entries.')) return;
+  db.races = db.races.filter(x => x.id !== id);
+  if (raceOpenId === id) raceOpenId = null;
+  save(); renderRace(); render();
+}
+function renderRaceBanner(){
+  const nr = nextRace();
+  const days = nr ? daysBetween(todayStr(), nr.date) : 0;
+  const show = !!nr && days <= 14;
+  $("raceBanner").hidden = !show;
+  if (!show) return;
+  const c = packCount(nr);
+  const when = days === 0 ? "Race weekend today" : days === 1 ? "Race weekend tomorrow" : "Next race weekend in " + days + " days";
+  $("raceBanner").textContent = "🏁 " + when + ": " + (nr.track || "Race weekend") + ". Packed " + c.done + " of " + c.total + ". Tap to open the pack list.";
+  $("raceBanner").dataset.race = nr.id;
+}
+function printPack(r){
+  const pack = packList();
+  $("labelSheet").innerHTML = "";
+  $("printSheet").innerHTML = '<h2 style="margin:0 0 2px">' + esc(db.shop || "Parts stock") + '</h2>' +
+    '<p style="margin:0 0 12px">Pack list · ' + esc(raceTitle(r)) + ' · ' + pack.length + ' parts</p>' +
+    '<table><thead><tr><th style="width:50px">Packed</th><th>Part</th><th>Code</th><th style="text-align:center">On hand</th></tr></thead><tbody>' +
+    pack.map(p => '<tr><td style="text-align:center;font-size:15pt">☐</td><td>' + esc(p.name) + '</td><td>' + esc(p.code) + '</td><td style="text-align:center"><b>' + p.qty + '</b></td></tr>').join("") +
+    '</tbody></table>';
+  window.print();
+}
+
+// Parts used: the "Used most" summary, the latest uses (with Undo), and the Log parts used form.
+function renderUse(){
+  const since = addDays(todayStr(), -USE_DAYS);
+  const byPart = new Map();
+  db.outs.filter(o => o.date >= since).forEach(o => {
+    if (!byPart.has(o.partId)) byPart.set(o.partId, { qty: 0, uses: 0, atRace: 0, last: "" });
+    const s = byPart.get(o.partId);
+    s.qty += o.qty;
+    s.uses++;
+    if (o.race) s.atRace++;
+    if (o.date > s.last) s.last = o.date;
+  });
+  const rows = Array.from(byPart.entries())
+    .map(([id, s]) => ({ p: db.parts.find(x => x.id === id), s: s }))
+    .filter(x => x.p)
+    .sort((a, b) => (b.s.qty - a.s.qty) || byName(a.p, b.p));
+  let html = '<div class="sect">Used most, last ' + USE_DAYS + ' days</div>';
+  html += rows.length
+    ? rows.map(x => '<div class="row"><div class="info"><div class="name">' + esc(x.p.name) + '</div><div class="meta">Used ' + x.s.qty + " · " + x.s.uses + " time" + (x.s.uses === 1 ? "" : "s") + (x.s.atRace ? " · " + x.s.atRace + " at a race weekend" : "") + " · last " + esc(niceDate(x.s.last)) + '</div></div></div>').join("")
+    : '<div class="empty">Nothing has been used in the last ' + USE_DAYS + ' days.</div>';
+  html += '<div class="sect">Latest uses</div>';
+  const latest = db.outs.slice().reverse().slice(0, 30);
+  html += latest.length
+    ? latest.map(o => {
+        const p = db.parts.find(x => x.id === o.partId);
+        const where = [o.race, o.note].filter(Boolean).join(" · ");
+        return '<div class="ord-row"><div class="info"><div class="name">' + esc((o.qty > 1 ? o.qty + " × " : "") + (p ? p.name : "(deleted part)")) + '</div><div class="meta">' + esc(niceDate(o.date, true)) + (where ? " · " + esc(where) : "") + '</div></div><button type="button" class="btn" data-useundo="' + esc(o.id) + '">Undo</button></div>';
+      }).join("")
+    : '<div class="empty">No parts used yet.</div>';
+  $("useBody").innerHTML = html;
+}
+function renderUseForm(){
+  const sel = $("use-part");
+  const keep = sel.value;
+  const parts = allSorted().filter(p => p.qty > 0);
+  sel.innerHTML = parts.length
+    ? parts.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + " · on hand " + p.qty + '</option>').join("")
+    : '<option value="">Nothing is in stock to log</option>';
+  if (parts.some(p => p.id === keep)) sel.value = keep;
+}
+function useMsg(text, ok){ $("useErr").textContent = text; $("useErr").className = ok ? "msg" : "err"; }
+function openUse(){
+  $("use-qty").value = "1";
+  $("use-note").value = "";
+  $("use-date").value = todayStr();
+  $("use-date").max = todayStr();
+  useMsg("", true);
+  renderUseForm();
+  renderUse();
+  $("useOv").classList.add("open");
+}
+function closeUse(){ $("useOv").classList.remove("open"); }
 
 // Barcode labels: one label per part, Code 128 barcode with the code printed under it.
 function labelsFor(list){
@@ -672,12 +1113,20 @@ function orderGroups(){
 function orderRowHtml(p){
   const s = status(p);
   const id = esc(p.id);
-  const q = suggestQty(p);
-  const howMany = q == null ? '<div class="meta">How many: set a Keep on hand number on this part</div>' : '<div class="ordline">Order ' + q + '</div>';
+  const line = orderLine(p);
+  const sg = suggestion(p, p.sup);
+  const howMany = line.n == null
+    ? '<div class="meta">How many: set a Keep on hand number on this part' + (sg ? " (use from the last " + SUG_DAYS + " days suggests " + sg.keep + ")" : "") + '</div>'
+    : '<div class="ordline">' + esc(line.text) + '</div>';
   const item = p.supNum ? "Item " + esc(p.supNum) : "No item number yet";
   const link = p.supUrl ? ' · <a href="' + esc(p.supUrl) + '" target="_blank" rel="noopener">' + (SUPPLIERS.some(s => s.site === p.supUrl) ? "Supplier website" : "Product page") + ' ↗</a>' : "";
-  const marked = p.ordered ? '<div class="meta">Marked ordered ' + esc(p.ordered) + '</div>' : "";
-  return '<div class="ord-row ' + s + (p.ordered ? " done" : "") + '">' +
+  const late = !!p.ordered && !!p.expect && p.expect < todayStr();
+  const marked = p.ordered
+    ? '<div class="meta">Marked ordered ' + esc(niceDate(p.ordered)) + '</div>' +
+      '<label class="exp">Expected <input type="date" data-exp="' + id + '" value="' + esc(p.expect) + '"></label>' +
+      (late ? '<div class="meta"><span class="flag late">LATE: due ' + esc(niceDate(p.expect)) + '. Call the supplier.</span></div>' : "")
+    : "";
+  return '<div class="ord-row ' + s + (p.ordered && !late ? " done" : "") + '">' +
     '<div class="info"><div class="name">' + esc(p.name) + '<span class="flag">' + (s === "out" ? "OUT" : "LOW") + '</span></div>' +
     '<div class="meta">' + item + ' · On hand ' + p.qty + (p.keep != null ? ' · Keep ' + p.keep : "") + link + '</div>' +
     howMany + marked + '</div>' +
@@ -685,6 +1134,7 @@ function orderRowHtml(p){
     '</div>';
 }
 function renderOrder(){
+  $("ordLead").innerHTML = leadHtml();
   const groups = orderGroups();
   const any = groups.some(g => g.parts.length);
   $("ordCopy").hidden = !any;
@@ -701,6 +1151,7 @@ function renderOrder(){
 function toggleOrdered(id){
   const p = db.parts.find(x => x.id === id); if (!p) return;
   p.ordered = p.ordered ? "" : todayStr();
+  if (!p.ordered) p.expect = "";
   save(); render(); renderOrder();
 }
 function orderText(groups){
@@ -708,9 +1159,9 @@ function orderText(groups){
   groups.forEach(g => {
     lines.push((g.name || "No supplier set yet") + (g.site ? " (" + g.site + ")" : ""));
     g.parts.forEach(p => {
-      const q = suggestQty(p);
-      const how = q == null ? "order ? (no Keep number set)" : "order " + q;
-      lines.push("  - " + how + " · " + p.name + (p.supNum ? " · item " + p.supNum : "") + (p.ordered ? " · ordered " + p.ordered : ""));
+      const line = orderLine(p);
+      const how = line.n == null ? "order ? (no Keep number set)" : line.text.toLowerCase();
+      lines.push("  - " + how + " · " + p.name + (p.supNum ? " · item " + p.supNum : "") + (p.ordered ? " · ordered " + p.ordered + (p.expect ? " · expected " + p.expect : "") : ""));
     });
     lines.push("");
   });
@@ -724,8 +1175,9 @@ function printOrderHTML(groups){
     if (g.site) html += '<p style="margin:0 0 6px">' + esc(g.site) + '</p>';
     html += '<table><thead><tr><th>Part</th><th>Supplier item no.</th><th style="text-align:center">Order</th><th>Marked ordered</th></tr></thead><tbody>' +
       g.parts.map(p => {
-        const q = suggestQty(p);
-        return '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.supNum) + '</td><td style="text-align:center"><b>' + (q == null ? "?" : q) + '</b></td><td style="width:110px">' + esc(p.ordered) + '</td></tr>';
+        const line = orderLine(p);
+        const howMany = line.n == null ? "?" : (line.boxes ? line.boxes + (line.boxes === 1 ? " box" : " boxes") + " of " + p.boxSize + "<br>(" + line.n + " in all)" : String(line.n));
+        return '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.supNum) + '</td><td style="text-align:center"><b>' + howMany + '</b></td><td style="width:110px">' + esc(p.ordered) + (p.expect ? '<br>expected ' + esc(p.expect) : '') + '</td></tr>';
       }).join("") + '</tbody></table>';
   });
   return html;
@@ -739,6 +1191,94 @@ function openOrder(){
   $("ordMsg").textContent = "";
   renderOrder();
   $("ordOv").classList.add("open");
+}
+
+// Delivery days per supplier, shown at the top of the Order list.
+function leadNames(){
+  const names = SUPPLIERS.map(s => s.name);
+  db.parts.forEach(p => { if (p.sup && !names.includes(p.sup)) names.push(p.sup); });
+  return names;
+}
+function leadHtml(){
+  return '<div class="sect">Delivery days</div>' +
+    '<p class="hint">How many days each supplier takes from order to shelf. The reorder suggestions use this. Blank means ' + DEFAULT_LEAD + ' days, which is assumed.</p>' +
+    leadNames().map(n => {
+      const v = db.leadDays[n];
+      return '<div class="lead"><span class="leadName">' + esc(n) + '</span><input type="number" min="0" step="1" inputmode="numeric" data-lead="' + esc(n) + '" value="' + (v == null ? "" : v) + '" placeholder="' + DEFAULT_LEAD + '" aria-label="Delivery days for ' + esc(n) + '"> days</div>';
+    }).join("");
+}
+
+// Spending: deliveries scanned in Receive a delivery, by month and by supplier, for the last SPEND_MONTHS months.
+function monthStarts(n){
+  const out = [];
+  const d = new Date(todayStr() + "T00:00:00");
+  d.setDate(1);
+  for (let i = 0; i < n; i++) {
+    out.push({ ym: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"), label: d.toLocaleDateString(undefined, { month: "long", year: "numeric" }) });
+    d.setMonth(d.getMonth() - 1);
+  }
+  return out;
+}
+function spendReport(){
+  const months = monthStarts(SPEND_MONTHS).map(m => ({ ym: m.ym, label: m.label, total: 0, unpriced: 0, count: 0, bySup: new Map() }));
+  const byYm = new Map(months.map(m => [m.ym, m]));
+  db.receipts.forEach(r => {
+    const m = byYm.get(String(r.date).slice(0, 7));
+    if (!m) return;
+    m.count++;
+    if (r.cost == null) { m.unpriced++; return; }
+    const amount = r.cost * r.qty;
+    m.total += amount;
+    const name = r.sup || "No supplier set";
+    const s = m.bySup.get(name) || { amount: 0, n: 0 };
+    s.amount += amount; s.n++;
+    m.bySup.set(name, s);
+  });
+  return months;
+}
+function renderSpend(){
+  const report = spendReport();
+  const any = report.some(m => m.count);
+  $("spendBody").innerHTML = report.map(m => {
+    const rows = Array.from(m.bySup.entries()).sort((a, b) => b[1].amount - a[1].amount).map(([name, s]) =>
+      '<div class="spendRow"><span>' + esc(name) + " (" + s.n + " deliver" + (s.n === 1 ? "y" : "ies") + ')</span><span>' + money(s.amount) + '</span></div>'
+    ).join("");
+    const note = m.unpriced ? '<div class="hint">' + m.unpriced + " deliver" + (m.unpriced === 1 ? "y" : "ies") + " had no cost set, so " + (m.unpriced === 1 ? "it is" : "they are") + " not in the total.</div>" : "";
+    return '<div class="spendMonth"><div class="tot"><span>' + esc(m.label) + '</span><span>' + money(m.total) + '</span></div>' +
+      (m.count ? rows + note : '<div class="hint">No deliveries scanned this month.</div>') + '</div>';
+  }).join("") + (any ? "" : '<div class="empty">Nothing has been received yet. Deliveries show here after you scan them in 📥 Receive a delivery.</div>');
+}
+function openSpend(){ renderSpend(); $("spendOv").classList.add("open"); }
+
+// Calendar reminders for the shelf check: one for each upcoming race weekend, at 6:00 PM the day before.
+function icsText(s){ return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+function icsStamp(){ return new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z"); }
+function raceIcs(){
+  const today = todayStr();
+  const stamp = icsStamp();
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stagger//Parts Stock//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  db.races.filter(r => r.date >= today).sort((a, b) => a.date.localeCompare(b.date)).forEach(r => {
+    const day = addDays(r.date, -1);
+    if (day < today) return;   // that day has already passed
+    const when = r.track || "race weekend";
+    lines.push("BEGIN:VEVENT",
+      "UID:" + r.id + "@stagger-stock",
+      "DTSTAMP:" + stamp,
+      "DTSTART:" + day.replace(/-/g, "") + "T180000",
+      "DTEND:" + day.replace(/-/g, "") + "T183000",
+      "SUMMARY:" + icsText("Shelf check: " + when),
+      "DESCRIPTION:" + icsText("Race weekend: " + raceTitle(r) + ". Check the shelf, then open Stagger and tap Race week to load the pack list."),
+      "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:" + icsText("Shelf check for " + when), "END:VALARM",
+      "END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n") + "\r\n";
+}
+function downloadRaceIcs(){
+  const text = raceIcs();
+  if (text.indexOf("BEGIN:VEVENT") < 0) { $("raceErr").textContent = "No reminders to add. Add a race weekend first. A reminder is not added once its day has passed."; return; }
+  $("raceErr").textContent = "";
+  download("stagger-race-reminders.ics", text, "text/calendar;charset=utf-8");
 }
 
 // What's new: a list of everything added to this page, with NEW on anything this phone has not seen yet.
@@ -770,12 +1310,47 @@ function printHTML(){
 }
 function csvCell(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
 function csvText(){
-  const head = ["Part", "Part number or brand", "Barcode code", "Category", "Where it sits", "On hand", "Reorder at or below", "Keep on hand", "Supplier", "Supplier item number", "Supplier product link", "Cost each", "Last changed"];
-  const lines = allSorted().map(p => [p.name, p.num, p.code, p.cat, p.loc, p.qty, p.low == null ? "" : p.low, p.keep == null ? "" : p.keep, p.sup, p.supNum, p.supUrl, p.cost == null ? "" : p.cost.toFixed(2), p.updated].map(csvCell).join(","));
+  const head = ["Part", "Part number or brand", "Barcode code", "Category", "Where it sits", "On hand", "Reorder at or below", "Keep on hand", "Sold in boxes of", "Supplier", "Supplier item number", "Supplier product link", "Cost each", "Last changed"];
+  const lines = allSorted().map(p => [p.name, p.num, p.code, p.cat, p.loc, p.qty, p.low == null ? "" : p.low, p.keep == null ? "" : p.keep, p.boxSize == null ? "" : p.boxSize, p.sup, p.supNum, p.supUrl, p.cost == null ? "" : p.cost.toFixed(2), p.updated].map(csvCell).join(","));
   return "﻿" + [head.map(csvCell).join(",")].concat(lines).join("\r\n") + "\r\n";
 }
-function backupText(){
-  return JSON.stringify({ app: "stagger-parts-stock", v: 1, saved: new Date().toISOString(), shop: db.shop, nextCode: db.nextCode, parts: db.parts }, null, 2);
+// Backup reminder: shows at the top of the list when this phone has no backup yet, or the last one is old.
+function renderBackupNote(){
+  const today = todayStr();
+  const snoozed = !!db.bkSnoozeUntil && today <= db.bkSnoozeUntil;
+  let msg = "";
+  if (db.parts.length && !snoozed) {
+    if (!db.backedUp) msg = "This list is only on this phone. Save a backup file, so it is safe if the phone is lost, broken or replaced.";
+    else if (daysBetween(db.backedUp, today) >= BACKUP_DAYS) msg = "It has been " + daysBetween(db.backedUp, today) + " days since your last backup. Save a new one.";
+  }
+  $("bkBanner").hidden = !msg;
+  $("bkText").textContent = msg;
+  $("bkLast").textContent = db.backedUp ? "Last backup saved: " + niceDate(db.backedUp) + "." : "No backup has been saved from this phone yet.";
+}
+// Saving a backup file also records the date, so the reminder knows when it was last done.
+async function doBackup(){
+  let made = null;
+  try { made = await backupText(); }
+  catch (err) { alert("The backup could not be made on this phone. Try again."); return; }
+  download("parts-stock-backup-" + todayStr() + ".json", made.text, "application/json");
+  db.backedUp = todayStr();
+  db.bkSnoozeUntil = "";
+  save(); render();
+  if (made.missing) alert(made.missing + (made.missing === 1 ? " photo" : " photos") + " could not be read from this phone. The backup is saved, but " + (made.missing === 1 ? "that part" : "those parts") + " will have no photo in it.");
+}
+// The backup text, with each part's photo written in as text. Returns how many photos could not be read.
+async function backupText(){
+  const photos = {};
+  let missing = 0;
+  for (const p of db.parts) {
+    if (!p.photo) continue;
+    try {
+      const b = await getPhoto(p.id);
+      if (b) photos[p.id] = await blobToDataUrl(b); else missing++;
+    } catch (e) { missing++; }
+  }
+  const text = JSON.stringify({ app: "stagger-parts-stock", v: 1, saved: new Date().toISOString(), shop: db.shop, nextCode: db.nextCode, parts: db.parts, races: db.races, outs: db.outs, leadDays: db.leadDays, receipts: db.receipts, photos: photos }, null, 2);
+  return { text: text, missing: missing };
 }
 function download(name, text, type){
   const url = URL.createObjectURL(new Blob([text], { type: type }));
@@ -783,14 +1358,369 @@ function download(name, text, type){
   a.href = url; a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
 }
-function restoreFrom(text){
+async function restoreFrom(text){
   let data = null;
   try { data = JSON.parse(text); } catch (e) {}
   if (!data || data.app !== "stagger-parts-stock" || !Array.isArray(data.parts)) { alert("That file is not a Parts Stock backup."); return; }
   const when = data.saved ? String(data.saved).slice(0, 10) : "an unknown date";
-  if (!confirm("Replace the list on this phone with the backup from " + when + " (" + data.parts.length + " parts)?")) return;
-  db = normalize({ shop: data.shop, nextCode: data.nextCode, parts: data.parts });
+  const photos = (data.photos && typeof data.photos === "object") ? data.photos : {};
+  const photoCount = Object.keys(photos).length;
+  if (!confirm("Replace the list on this phone with the backup from " + when + " (" + data.parts.length + " parts" + (photoCount ? ", " + photoCount + " photos" : "") + ")?")) return;
+  const keep = { backedUp: db.backedUp, bkSnoozeUntil: db.bkSnoozeUntil };   // this phone's own backup dates stay as they are
+  db = normalize({ shop: data.shop, nextCode: data.nextCode, parts: data.parts, races: data.races, outs: data.outs, leadDays: data.leadDays, receipts: data.receipts });
+  Object.assign(db, keep);
+  // Photos: this phone's photos are replaced by the ones in the backup.
+  const written = new Set();
+  clearThumbs();
+  try {
+    await clearPhotos();
+    for (const id of Object.keys(photos)) {
+      const blob = dataUrlToBlob(photos[id]);
+      if (blob && db.parts.some(p => p.id === id)) { await putPhoto(id, blob); written.add(id); }
+    }
+  } catch (err) { alert("Some photos could not be saved on this phone. The list was restored without them."); }
+  db.parts.forEach(p => { p.photo = written.has(p.id); });
   save(); $("shopName").value = db.shop; render();
+}
+
+// ---- Photos of parts, and reading part numbers from a photo. Everything runs on this phone. ----
+// Photos are kept in IndexedDB on this phone, not in the list itself, so the list stays small.
+let photoDbPromise = null;
+function photoDb(){
+  if (!photoDbPromise) photoDbPromise = new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) { reject(new Error("no storage")); return; }
+    const req = indexedDB.open(PHOTO_DB, 1);
+    req.onupgradeneeded = () => { req.result.createObjectStore("photos"); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => { photoDbPromise = null; reject(req.error); };
+  });
+  return photoDbPromise;
+}
+function photoTx(mode, action){
+  return photoDb().then(conn => new Promise((resolve, reject) => {
+    const tx = conn.transaction("photos", mode);
+    const req = action(tx.objectStore("photos"));
+    let out;
+    if (req) req.onsuccess = () => { out = req.result; };
+    tx.oncomplete = () => resolve(out);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  }));
+}
+function putPhoto(id, blob){ return photoTx("readwrite", s => s.put(blob, id)); }
+function getPhoto(id){ return photoTx("readonly", s => s.get(id)); }
+function delPhoto(id){ return photoTx("readwrite", s => s.delete(id)); }
+function clearPhotos(){ return photoTx("readwrite", s => s.clear()); }
+
+// Photos in the list: small pictures, loaded once each and kept as addresses on this phone.
+const thumbUrls = new Map();   // part id -> address of its photo
+const thumbBusy = new Set();   // part ids whose photo is being loaded right now
+function fillThumbs(root){
+  (root || document).querySelectorAll("img[data-thumb]").forEach(img => {
+    const id = img.dataset.thumb;
+    if (thumbUrls.has(id)) { img.src = thumbUrls.get(id); return; }
+    if (thumbBusy.has(id)) return;
+    thumbBusy.add(id);
+    getPhoto(id).then(blob => {
+      thumbBusy.delete(id);
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      thumbUrls.set(id, url);
+      document.querySelectorAll('img[data-thumb="' + CSS.escape(id) + '"]').forEach(el => { el.src = url; });
+    }).catch(() => { thumbBusy.delete(id); });
+  });
+}
+function invalidateThumb(id){
+  if (thumbUrls.has(id)) { URL.revokeObjectURL(thumbUrls.get(id)); thumbUrls.delete(id); }
+}
+function clearThumbs(){ thumbUrls.forEach(u => URL.revokeObjectURL(u)); thumbUrls.clear(); }
+
+// The full-size photo viewer.
+let viewId = "";     // the part whose photo is open
+let viewUrl = "";
+async function openPhotoView(id){
+  const p = db.parts.find(x => x.id === id); if (!p) return;
+  let blob = null;
+  try { blob = await getPhoto(id); } catch (e) { blob = null; }
+  if (!blob) { alert("That photo is not on this phone any more. Add it again from the Edit screen."); return; }
+  if (viewUrl) URL.revokeObjectURL(viewUrl);
+  viewUrl = URL.createObjectURL(blob);
+  viewId = id;
+  $("phototitle").textContent = p.name;
+  $("photoImg").alt = p.name;
+  $("photoImg").src = viewUrl;
+  $("photoOv").classList.add("open");
+}
+function closePhotoView(){ $("photoOv").classList.remove("open"); }
+
+// Photos in backup files are written as text (data addresses), so they can be read back on any phone.
+function blobToDataUrl(blob){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+function dataUrlToBlob(url){
+  const m = /^data:([^;,]+);base64,(.*)$/.exec(String(url || ""));
+  if (!m) return null;
+  const bin = atob(m[2]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: m[1] });
+}
+
+// Opens a photo file as a picture (phones turn it the right way up), runs fn on it, then frees it.
+async function withImage(file, fn){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new Error("image"));
+      i.src = url;
+    });
+    return await fn(img);
+  } finally { URL.revokeObjectURL(url); }
+}
+function scaledCanvas(img, maxSide){
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!w || !h) throw new Error("image");
+  const s = Math.min(1, maxSide / Math.max(w, h));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * s));
+  c.height = Math.max(1, Math.round(h * s));
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function canvasToJpeg(c, quality){
+  return new Promise((resolve, reject) => {
+    c.toBlob(b => (b ? resolve(b) : reject(new Error("jpeg"))), "image/jpeg", quality);
+  });
+}
+// The copy kept with the part: about 800 pixels on its longest side.
+function photoForSaving(img){ return canvasToJpeg(scaledCanvas(img, 800), 0.7); }
+// A grey, high-contrast copy reads small printed numbers best.
+function ocrCanvas(img){
+  const c = scaledCanvas(img, 1800);
+  const ctx = c.getContext("2d");
+  const px = ctx.getImageData(0, 0, c.width, c.height);
+  const d = px.data, n = c.width * c.height;
+  const grey = new Uint8Array(n);
+  const hist = new Uint32Array(256);
+  for (let i = 0, j = 0; j < n; i += 4, j++) {
+    const v = Math.floor((d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000);
+    grey[j] = v;
+    hist[v]++;
+  }
+  // Stretch the tones so the darkest and lightest 2% become black and white.
+  const cut = n * 0.02;
+  let lo = 0, hi = 255, acc = 0;
+  while (lo < 255 && (acc += hist[lo]) < cut) lo++;
+  acc = 0;
+  while (hi > 0 && (acc += hist[hi]) < cut) hi--;
+  const span = Math.max(1, hi - lo);
+  for (let i = 0, j = 0; j < n; i += 4, j++) {
+    const v = Math.max(0, Math.min(255, Math.round((grey[j] - lo) * 255 / span)));
+    d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+  }
+  ctx.putImageData(px, 0, 0);
+  return c;
+}
+
+// The number reader (Tesseract, English) is saved in vendor/ocr, next to this page. It loads the first time a photo is read.
+const OCR_BASE = new URL("vendor/ocr", location.href).href;
+function ocrFile(name){ return OCR_BASE + "/" + name; }
+function loadScript(src){
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("script"));
+    document.head.appendChild(s);
+  });
+}
+// Phones that can run WebAssembly SIMD get the faster build of the reader.
+function fastReaderOk(){
+  try {
+    return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
+  } catch (e) { return false; }
+}
+function getNumberReader(){
+  if (!ocrPromise) {
+    ocrPromise = (async () => {
+      if (typeof window.Tesseract === "undefined") await loadScript(ocrFile("tesseract.min.js"));
+      const worker = await window.Tesseract.createWorker("eng", 1, {
+        workerPath: ocrFile("worker.min.js"),
+        corePath: ocrFile(fastReaderOk() ? "tesseract-core-simd-lstm.wasm.js" : "tesseract-core-lstm.wasm.js"),
+        langPath: OCR_BASE,
+        gzip: true,
+        logger: m => { if (ocrProgressCb) ocrProgressCb(m); }
+      });
+      await worker.setParameters({ tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/.", tessedit_pageseg_mode: "11" });
+      return worker;
+    })().catch(err => { ocrPromise = null; throw err; });
+  }
+  return ocrPromise;
+}
+// Words that look like part numbers: letters and digits, dashes, slashes or dots allowed, at least one digit. Best read first.
+function candidatesFrom(data){
+  const words = [];
+  const blocks = (data && data.blocks) || [];
+  for (const b of blocks) for (const pg of (b.paragraphs || [])) for (const ln of (pg.lines || [])) for (const w of (ln.words || [])) words.push({ text: w.text, conf: Number(w.confidence) || 0 });
+  if (!words.length && data && data.text) String(data.text).split(/\s+/).forEach(t => words.push({ text: t, conf: 60 }));
+  const best = new Map();
+  for (const w of words) {
+    const t = String(w.text || "").toUpperCase().trim().replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, "");
+    if (t.length < 3 || t.length > 20 || w.conf < 30) continue;
+    if (!/[0-9]/.test(t) || !/^[A-Z0-9][A-Z0-9\-\/.]*$/.test(t)) continue;
+    const prev = best.get(t);
+    if (!prev || prev.conf < w.conf) best.set(t, { text: t, conf: w.conf });
+  }
+  return Array.from(best.values()).sort((a, b) => b.conf - a.conf).slice(0, 6);
+}
+// Reads a photo on this phone and returns the part numbers it found, best first.
+async function readPartNumbers(file, onProgress){
+  ocrProgressCb = onProgress || null;
+  const worker = await getNumberReader();
+  const result = await withImage(file, img => worker.recognize(ocrCanvas(img), {}, { text: true, blocks: true }));
+  return candidatesFrom(result.data);
+}
+function readStatusText(m){
+  const pct = m && typeof m.progress === "number" ? " " + Math.round(m.progress * 100) + "%" : "";
+  return m && m.status === "recognizing text" ? "Reading the part number…" + pct : "Loading the number reader (first time only)…" + pct;
+}
+
+// The photo area of the Add/Edit form.
+function findByNumber(text){
+  const k = keyOf(text);
+  return db.parts.find(p => keyOf(p.num) === k || keyOf(p.code) === k) || null;
+}
+function setPhotoMsg(text, bad){ const el = $("f-photoMsg"); el.textContent = text; el.className = bad ? "err" : "msg"; }
+function clearFormPhotoUrl(){ if (formPhotoUrl) { URL.revokeObjectURL(formPhotoUrl); formPhotoUrl = ""; } }
+function showFormPhoto(blob){
+  clearFormPhotoUrl();
+  if (!blob) { $("f-pv").hidden = true; $("f-pvImg").removeAttribute("src"); return; }
+  formPhotoUrl = URL.createObjectURL(blob);
+  $("f-pvImg").src = formPhotoUrl;
+  $("f-pv").hidden = false;
+}
+// Sets the photo area for this part: its saved photo if it has one, or nothing yet.
+function resetFormPhotos(p){
+  formPhoto = null;
+  photoReadToken++;
+  autoNameFor = "";
+  clearFormPhotoUrl();
+  showFormPhoto(null);
+  $("f-cands").innerHTML = "";
+  setPhotoMsg("", false);
+  const has = !!(p && p.photo);
+  $("f-photoRm").hidden = !has;
+  $("f-photoRead").hidden = !has;
+  if (has) showSavedPhoto(p.id);
+  renderFormSugg();
+}
+async function showSavedPhoto(id){
+  const token = photoReadToken;
+  let blob = null;
+  try { blob = await getPhoto(id); } catch (e) { blob = null; }
+  if (token !== photoReadToken || formPhoto || !blob) return;   // the form moved on, a new photo was picked, or the photo is gone
+  showFormPhoto(blob);
+}
+// A photo chosen in the form: make the small copy to save, then read its part number straight away.
+async function pickFormPhoto(file){
+  setPhotoMsg("Preparing the photo…", false);
+  let saved = null;
+  try { saved = await withImage(file, img => photoForSaving(img)); }
+  catch (err) { setPhotoMsg("That photo could not be opened. Try another photo.", true); return; }
+  formPhoto = { blob: saved, src: file };
+  showFormPhoto(saved);
+  $("f-photoRm").hidden = false;
+  $("f-photoRead").hidden = false;
+  readFormPhoto();
+}
+// Reads the part number from the photo in the form: the new photo, or the saved one.
+async function readFormPhoto(){
+  const token = ++photoReadToken;
+  let src = null;
+  if (formPhoto && formPhoto.src) src = formPhoto.src;
+  else if (formPhoto && formPhoto.remove) return;
+  else if (editId) { try { src = await getPhoto(editId); } catch (e) { src = null; } }
+  if (token !== photoReadToken) return;
+  if (!src) { setPhotoMsg("Take or choose a photo first.", true); return; }
+  $("f-cands").innerHTML = "";
+  setPhotoMsg("Reading the part number…", false);
+  try {
+    const cands = await readPartNumbers(src, m => { if (token === photoReadToken) setPhotoMsg(readStatusText(m), false); });
+    if (token !== photoReadToken) return;
+    showCandidates(cands);
+  } catch (err) {
+    if (token !== photoReadToken) return;
+    setPhotoMsg("The number reader could not start on this phone. Connect to the internet once, then try again. Or type the number.", true);
+  }
+}
+function showCandidates(cands){
+  const box = $("f-cands");
+  if (!cands.length) {
+    box.innerHTML = "";
+    setPhotoMsg("No part number was found in this photo. Try a closer, sharper photo of the number, or type the number in the Part number box.", true);
+    return;
+  }
+  box.innerHTML = '<div class="sect">Numbers read from the photo</div>' + cands.map((c, i) => {
+    const hit = findByNumber(c.text);
+    const note = (hit && hit.id !== editId) ? " · already on the list" : (hit ? " · this part" : "");
+    return '<button type="button" class="cand' + (i === 0 ? " on" : "") + '" data-cand="' + esc(c.text) + '">' + esc(c.text) + '<small>' + esc(note) + '</small></button>';
+  }).join("") + '<p class="hint">Tap the number you want. It goes in the Part number box.</p>';
+  // The best read goes in the number box (and in the name, if the name is still empty), so Save is one tap away.
+  const best = cands[0].text;
+  if (!$("f-num").value.trim()) $("f-num").value = best;
+  if (!$("f-name").value.trim()) { $("f-name").value = best; autoNameFor = best; }
+  const hit = findByNumber(best);
+  if (hit && hit.id !== editId) setPhotoMsg("That number is already on the list as " + hit.name + ". Tap a different number, or tap Cancel.", true);
+  else setPhotoMsg("Read " + cands.length + " number" + (cands.length === 1 ? "" : "s") + ". Check the name, then tap Save.", false);
+}
+// Suggested Reorder and Keep numbers, from use over the last SUG_DAYS days. Only for a part that already exists.
+function renderFormSugg(){
+  const box = $("f-sugg");
+  const p = editId ? db.parts.find(x => x.id === editId) : null;
+  if (!p) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  const sg = suggestion(p, $("f-sup").value);
+  if (!sg) { box.innerHTML = "No uses logged in the last " + SUG_DAYS + " days, so there is no suggestion yet. Log parts used when they go out, and a suggestion will show here."; return; }
+  const leadNote = sg.assumed ? "This supplier has no delivery days set, so " + DEFAULT_LEAD + " days is assumed." : "Delivery takes " + sg.lead + " days.";
+  box.innerHTML = "<b>Suggested from use</b><br>" + sg.used + " used in the last " + SUG_DAYS + " days. " + leadNote +
+    "<br>Reorder when at or below <b>" + sg.reorder + "</b>, keep <b>" + sg.keep + "</b> on hand." +
+    '<div class="bar"><button type="button" class="btn" data-usesugg="1">Use these</button></div>';
+}
+// Saves the photo picked in the form, now that the part itself is saved.
+function savePhotoChange(part, pick){
+  if (!pick) return;
+  if (pick.remove) {
+    part.photo = false;
+    save();
+    delPhoto(part.id).then(() => { invalidateThumb(part.id); render(); }).catch(() => {});
+    return;
+  }
+  if (!pick.blob) return;
+  putPhoto(part.id, pick.blob).then(() => {
+    invalidateThumb(part.id);
+    part.photo = true;
+    save(); render();
+  }).catch(() => {
+    alert("This phone would not save the photo, so the part was saved without it. You can add the photo again from the Edit screen.");
+  });
+}
+// If a photo has gone missing from this phone, the part stops saying it has one.
+async function checkPhotos(){
+  let changed = false;
+  for (const p of db.parts) {
+    if (!p.photo) continue;
+    let blob = null;
+    try { blob = await getPhoto(p.id); } catch (e) { continue; }   // storage not available: leave the flags alone
+    if (!blob) { p.photo = false; changed = true; }
+  }
+  if (changed) { save(); render(); }
 }
 
 // Event wiring
@@ -815,23 +1745,34 @@ $("pf").addEventListener("submit", e => {
   if (keepText !== "" && (!Number.isInteger(keep) || keep < 0)) return ferr("Keep on hand must be a whole number, 0 or more. Or leave it blank.");
   if (costText !== "" && (!isFinite(cost) || cost < 0)) return ferr("Cost each must be a price, like 12.50. Or leave it blank.");
   if (supUrlText !== "" && !supUrl) return ferr("The product link must be a web address, like https://www.pmckart.com/");
+  const boxText = $("f-box").value.trim();
+  const box = Number(boxText);
+  if (boxText !== "" && (!Number.isInteger(box) || box < 1)) return ferr("Sold in boxes of must be a whole number, 1 or more. Or leave it blank.");
   const cat = $("f-cat").value;
   const data = {
     name, num: $("f-num").value.trim(), cat: CATS.includes(cat) ? cat : "Other", loc: $("f-loc").value.trim(),
     qty, low: lowText === "" ? null : low,
     keep: keepText === "" ? null : keep,
+    boxSize: boxText === "" ? null : box,
     cost: costText === "" ? null : Math.round(cost * 100) / 100,
     sup: canonSup($("f-sup").value), supNum: $("f-supnum").value.trim(), supUrl: supUrl,
+    race: $("f-race").checked,
     updated: todayStr()
   };
-  if (editId) { const p = db.parts.find(x => x.id === editId); if (p) Object.assign(p, data); }
-  else db.parts.push(Object.assign({ id: uid(), code: takeCode(), ordered: "" }, data));
-  save(); closeForm(); render();
+  let part = null;
+  if (editId) { part = db.parts.find(x => x.id === editId) || null; if (part) Object.assign(part, data); }
+  else { part = Object.assign({ id: uid(), code: takeCode(), ordered: "", photo: false }, data); db.parts.push(part); }
+  save();
+  const pick = formPhoto;   // the photo picked in this form, saved below
+  closeForm();
+  if (part) savePhotoChange(part, pick);
+  render();
 });
 $("f-del").addEventListener("click", () => {
   const p = db.parts.find(x => x.id === editId); if (!p) return;
   if (!confirm('Delete "' + p.name + '" from the list?')) return;
   db.parts = db.parts.filter(x => x.id !== editId);
+  if (p.photo) delPhoto(p.id).then(() => invalidateThumb(p.id)).catch(() => {});
   save(); closeForm(); render();
 });
 $("f-label").addEventListener("click", () => { const p = db.parts.find(x => x.id === editId); if (p) labelsFor([p]); });
@@ -842,6 +1783,7 @@ $("f-x").addEventListener("click", closeForm);
 $("f-sup").addEventListener("change", () => {
   const link = $("f-supurl").value.trim();
   if (link === "" || SUPPLIERS.some(s => s.site === link)) $("f-supurl").value = supplierSite($("f-sup").value);
+  renderFormSugg();
 });
 $("ov").addEventListener("click", e => { if (e.target === $("ov")) closeForm(); });
 $("addBtn").addEventListener("click", () => openForm(null));
@@ -882,6 +1824,12 @@ $("ordOv").addEventListener("click", e => { if (e.target === $("ordOv")) $("ordO
 $("ordBody").addEventListener("click", e => {
   const b = e.target.closest("[data-ord]"); if (b) toggleOrdered(b.dataset.ord);
 });
+$("ordBody").addEventListener("change", e => {
+  const inp = e.target.closest("[data-exp]"); if (!inp) return;
+  const p = db.parts.find(x => x.id === inp.dataset.exp); if (!p) return;
+  p.expect = dateOnly(inp.value);
+  save(); render(); renderOrder();
+});
 $("ordCopy").addEventListener("click", async () => {
   const text = orderText(orderGroups());
   if (await copyText(text)) {
@@ -909,6 +1857,54 @@ $("ordPrint").addEventListener("click", () => {
   $("printSheet").innerHTML = printOrderHTML(groups);
   window.print();
 });
+$("raceBtn").addEventListener("click", openRace);
+$("raceClose").addEventListener("click", () => $("raceOv").classList.remove("open"));
+$("raceOv").addEventListener("click", e => { if (e.target === $("raceOv")) $("raceOv").classList.remove("open"); });
+$("raceAdd").addEventListener("click", addRace);
+$("raceBody").addEventListener("click", e => {
+  const o = e.target.closest("[data-race-open]"), d = e.target.closest("[data-race-del]"), c = e.target.closest("[data-race-clear]"), pr = e.target.closest("[data-race-print]");
+  if (o) { raceOpenId = o.dataset.raceOpen; renderRace(); }
+  else if (d) removeRace(d.dataset.raceDel);
+  else if (e.target.closest("[data-race-ics]")) downloadRaceIcs();
+  else if (c) { const r = db.races.find(x => x.id === c.dataset.raceClear); if (r) { r.packed = {}; save(); renderRace(); render(); } }
+  else if (pr) { const r = db.races.find(x => x.id === pr.dataset.racePrint); if (r) printPack(r); }
+});
+$("raceBody").addEventListener("change", e => {
+  const cb = e.target.closest("[data-pack]"); if (!cb) return;
+  const r = db.races.find(x => x.id === raceOpenId); if (!r) return;
+  if (cb.checked) r.packed[cb.dataset.pack] = true; else delete r.packed[cb.dataset.pack];
+  save(); renderRace(); render();
+});
+$("raceBanner").addEventListener("click", () => { raceOpenId = $("raceBanner").dataset.race || null; openRace(); });
+$("useBtn").addEventListener("click", openUse);
+$("useX").addEventListener("click", closeUse);
+$("useClose").addEventListener("click", closeUse);
+$("useOv").addEventListener("click", e => { if (e.target === $("useOv")) closeUse(); });
+$("useForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const p = db.parts.find(x => x.id === $("use-part").value);
+  const qtyText = $("use-qty").value.trim();
+  const qty = Number(qtyText);
+  const date = dateOnly($("use-date").value);
+  if (!p) return useMsg("Pick a part that is in stock.", false);
+  if (qtyText === "" || !Number.isInteger(qty) || qty < 1) return useMsg("How many must be a whole number, 1 or more.", false);
+  if (qty > p.qty) return useMsg("Only " + p.qty + " on hand. You cannot log more than that.", false);
+  if (!date) return useMsg("Pick the date the parts were used.", false);
+  if (date > todayStr()) return useMsg("That date is in the future. Pick today or an earlier day.", false);
+  logUse(p, qty, date, $("use-note").value.trim());
+  save(); render(); renderUseForm(); renderUse();
+  $("use-qty").value = "1";
+  $("use-note").value = "";
+  useMsg("Logged: " + qty + " × " + p.name + " on " + niceDate(date, true) + ". " + p.qty + " left on hand.", true);
+});
+$("useBody").addEventListener("click", e => {
+  const b = e.target.closest("[data-useundo]"); if (!b) return;
+  const o = db.outs.find(x => x.id === b.dataset.useundo); if (!o) return;
+  const p = db.parts.find(x => x.id === o.partId);
+  if (p) { p.qty += o.qty; p.updated = todayStr(); }   // put the parts back on the count
+  db.outs = db.outs.filter(x => x.id !== o.id);
+  save(); render(); renderUseForm(); renderUse();
+});
 $("whatsBtn").addEventListener("click", openWhatsNew);
 $("whatsClose").addEventListener("click", () => $("whatsOv").classList.remove("open"));
 $("whatsOv").addEventListener("click", e => { if (e.target === $("whatsOv")) $("whatsOv").classList.remove("open"); });
@@ -926,18 +1922,78 @@ $("printBtn").addEventListener("click", () => {
   window.print();
 });
 $("csvBtn").addEventListener("click", () => download("parts-stock-" + todayStr() + ".csv", csvText(), "text/csv;charset=utf-8"));
-$("saveBtn").addEventListener("click", () => download("parts-stock-backup-" + todayStr() + ".json", backupText(), "application/json"));
+$("saveBtn").addEventListener("click", doBackup);
+$("bkNow").addEventListener("click", doBackup);
+$("bkLater").addEventListener("click", () => { db.bkSnoozeUntil = addDays(todayStr(), BACKUP_SNOOZE_DAYS); save(); render(); });
 $("restoreBtn").addEventListener("click", () => $("restoreFile").click());
 $("restoreFile").addEventListener("change", async e => {
   const file = e.target.files && e.target.files[0];
   e.target.value = "";
   if (file) restoreFrom(await file.text());
 });
+$("photoAddBtn").addEventListener("click", () => openForm(null, "", true));
+$("spendBtn").addEventListener("click", openSpend);
+$("spendClose").addEventListener("click", () => $("spendOv").classList.remove("open"));
+$("spendOv").addEventListener("click", e => { if (e.target === $("spendOv")) $("spendOv").classList.remove("open"); });
+$("ordLead").addEventListener("change", e => {
+  const inp = e.target.closest("[data-lead]"); if (!inp) return;
+  const name = inp.dataset.lead;
+  const text = inp.value.trim();
+  const n = parseInt(text, 10);
+  if (text === "") delete db.leadDays[name];
+  else if (isFinite(n) && n >= 0 && n <= 365) db.leadDays[name] = n;
+  else { inp.value = db.leadDays[name] == null ? "" : db.leadDays[name]; return; }
+  save(); renderOrder();
+});
+$("f-photoBtn").addEventListener("click", () => $("f-photoFile").click());
+$("f-photoFile").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (file) await pickFormPhoto(file);
+});
+$("f-photoRead").addEventListener("click", () => { readFormPhoto(); });
+$("f-photoRm").addEventListener("click", () => {
+  formPhoto = { remove: true };
+  photoReadToken++;
+  showFormPhoto(null);
+  $("f-photoRm").hidden = true;
+  $("f-photoRead").hidden = true;
+  $("f-cands").innerHTML = "";
+  setPhotoMsg("The photo will be removed when you tap Save.", false);
+});
+$("f-cands").addEventListener("click", e => {
+  const b = e.target.closest("[data-cand]"); if (!b) return;
+  const text = b.dataset.cand;
+  const hit = findByNumber(text);
+  if (hit && hit.id !== editId) {
+    if (!confirm('"' + text + '" is already on the list as "' + hit.name + '". Open that part instead? This photo will not be attached.')) return;
+    closeForm();
+    openForm(hit.id);
+    return;
+  }
+  const nameBox = $("f-name");
+  if (nameBox.value.trim() === "" || nameBox.value.trim() === autoNameFor) { nameBox.value = text; autoNameFor = text; }
+  $("f-num").value = text;
+  b.parentElement.querySelectorAll(".cand").forEach(x => x.classList.toggle("on", x === b));
+  setPhotoMsg("Part number set to " + text + ". Check the name, then tap Save.", false);
+});
+$("f-sugg").addEventListener("click", e => {
+  if (!e.target.closest("[data-usesugg]")) return;
+  const p = editId ? db.parts.find(x => x.id === editId) : null;
+  const sg = p ? suggestion(p, $("f-sup").value) : null;
+  if (!sg) return;
+  $("f-low").value = sg.reorder;
+  $("f-keep").value = sg.keep;
+});
+$("photoClose").addEventListener("click", closePhotoView);
+$("photoOv").addEventListener("click", e => { if (e.target === $("photoOv")) closePhotoView(); });
+$("photoEdit").addEventListener("click", () => { const id = viewId; closePhotoView(); openForm(id); });
 $("noScanNote").hidden = HAVE_SCANNER && HAVE_LABELS;
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("../sw.js", { updateViaCache: "none" }).catch(() => {});
 }
 render();
+checkPhotos();
 </script>
 </body>
 </html>
