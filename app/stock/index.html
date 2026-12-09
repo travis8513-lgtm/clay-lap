@@ -46,6 +46,8 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 #ordOv,#whatsOv{z-index:12}
 .card{background:#fff;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:92vh;overflow:auto}
 .card h2{margin:0 0 2px;font-size:20px}
+.card-head{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;margin:-18px -16px 0;padding:18px 16px 8px}
+.xclose{flex:0 0 auto;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:28px;line-height:1;cursor:pointer;padding:0}
 .two{display:flex;gap:10px}
 .two>div{flex:1;min-width:0}
 .err{color:var(--red);font-size:14px;margin:8px 0 0;min-height:1em}
@@ -138,7 +140,10 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 
 <div class="overlay" id="ov">
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="ftitle">
-    <h2 id="ftitle">Add a part</h2>
+    <div class="card-head">
+      <h2 id="ftitle">Add a part</h2>
+      <button type="button" class="xclose" id="f-x" aria-label="Close without saving">×</button>
+    </div>
     <form id="pf" autocomplete="off" novalidate>
       <label for="f-name">Part name *</label>
       <input type="text" id="f-name" placeholder="e.g. 10T clutch sprocket">
@@ -161,12 +166,12 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
       </div>
       <p class="hint">Low = on hand is at or below the reorder number. Out = none on hand. The order list shows low and out parts. Keep on hand = how many you want on the shelf; the order list works out how many to order.</p>
       <label for="f-sup">Supplier</label>
-      <input type="text" id="f-sup" list="supList" placeholder="e.g. PMI, Target Distributing" autocomplete="off">
-      <datalist id="supList"></datalist>
+      <select id="f-sup"></select>
       <label for="f-supnum">Supplier item number</label>
       <input type="text" id="f-supnum" placeholder="the number the supplier lists it under">
       <label for="f-supurl">Product page link (optional)</label>
       <input type="url" id="f-supurl" inputmode="url" placeholder="https://…">
+      <p class="hint">Fills in with the supplier's website when you pick a supplier. Paste the exact product page over it if you have it.</p>
       <p class="hint" id="f-code"></p>
       <p class="err" id="ferr"></p>
       <div class="bar" style="justify-content:flex-end;margin-top:8px">
@@ -262,8 +267,17 @@ const SUPPLIERS = [
   { name: "Target Distributing", site: "https://www.targetdistributing.net/" },
   { name: "Palmetto Speed Shop", site: "https://palmettospeedshop.com/" }
 ];
+// The shop name a new list starts with (it shows at the top of printed sheets). Jeramy can type over it.
+const SHOP_NAME = "Waymaker by Bailey Fabworks";
 // "What's new" for Jeramy, newest first. Add an entry at the top every time something is added to this page.
 const UPDATES = [
+  { id: "2026-12-09-form", date: "Dec 9, 2026", title: "Add a part: supplier drop-down", items: [
+    "Pick the supplier from the drop-down: PMI, Target Distributing or Palmetto Speed Shop.",
+    "Picking a supplier fills in its website as the product page link. Paste the exact product page over it if you have it.",
+    "Tap × in the top corner to close the form if you opened it by mistake. Nothing is saved.",
+    "The shop name is filled in as Waymaker by Bailey Fabworks. You can type over it.",
+    "On the order list, a link to a supplier's home page now says Supplier website."
+  ]},
   { id: "2026-12-09-order", date: "Dec 9, 2026", title: "Order list", items: [
     "Tap 🧾 Order list to see every part that is low or out, grouped by supplier.",
     "Each line shows the supplier's item number and how many to order to get back to your Keep on hand number.",
@@ -344,7 +358,7 @@ function suggestQty(p){ return p.keep == null ? null : Math.max(1, p.keep - p.qt
 
 // Tidy any list (saved on this phone, or read from a backup file) so every part has the same fields.
 function normalize(d){
-  d.shop = String(d.shop || "");
+  d.shop = String(d.shop || "").trim() || SHOP_NAME;
   d.parts = (Array.isArray(d.parts) ? d.parts : []).filter(p => p && String(p.name || "").trim()).map(p => ({
     id: p.id ? String(p.id) : uid(),
     name: String(p.name).trim(),
@@ -444,6 +458,17 @@ function changeQty(id, step){
   save(); render();
   if ($("foundOv").classList.contains("open")) renderFound();
 }
+// Show the supplier in the drop-down. A part saved with a supplier name that is not in SUPPLIERS keeps that name in the list, so saving does not lose it.
+function setSupplierChoice(name){
+  const sel = $("f-sup");
+  sel.querySelectorAll("option[data-extra]").forEach(o => o.remove());
+  if (name && !SUPPLIERS.some(s => s.name === name)) {
+    const o = document.createElement("option");
+    o.value = name; o.textContent = name; o.dataset.extra = "1";
+    sel.appendChild(o);
+  }
+  sel.value = name || "";
+}
 function openForm(id, presetNum){
   editId = id || null;
   const p = id ? db.parts.find(x => x.id === id) : null;
@@ -456,7 +481,7 @@ function openForm(id, presetNum){
   $("f-low").value = p && p.low != null ? p.low : "";
   $("f-keep").value = p && p.keep != null ? p.keep : "";
   $("f-cost").value = p && p.cost != null ? p.cost.toFixed(2) : "";
-  $("f-sup").value = p ? p.sup : "";
+  setSupplierChoice(p ? p.sup : "");
   $("f-supnum").value = p ? p.supNum : "";
   $("f-supurl").value = p ? p.supUrl : "";
   $("f-del").hidden = !p;
@@ -650,7 +675,7 @@ function orderRowHtml(p){
   const q = suggestQty(p);
   const howMany = q == null ? '<div class="meta">How many: set a Keep on hand number on this part</div>' : '<div class="ordline">Order ' + q + '</div>';
   const item = p.supNum ? "Item " + esc(p.supNum) : "No item number yet";
-  const link = p.supUrl ? ' · <a href="' + esc(p.supUrl) + '" target="_blank" rel="noopener">Product page ↗</a>' : "";
+  const link = p.supUrl ? ' · <a href="' + esc(p.supUrl) + '" target="_blank" rel="noopener">' + (SUPPLIERS.some(s => s.site === p.supUrl) ? "Supplier website" : "Product page") + ' ↗</a>' : "";
   const marked = p.ordered ? '<div class="meta">Marked ordered ' + esc(p.ordered) + '</div>' : "";
   return '<div class="ord-row ' + s + (p.ordered ? " done" : "") + '">' +
     '<div class="info"><div class="name">' + esc(p.name) + '<span class="flag">' + (s === "out" ? "OUT" : "LOW") + '</span></div>' +
@@ -812,6 +837,12 @@ $("f-del").addEventListener("click", () => {
 $("f-label").addEventListener("click", () => { const p = db.parts.find(x => x.id === editId); if (p) labelsFor([p]); });
 $("f-scan").addEventListener("click", () => openScanner("form"));
 $("f-cancel").addEventListener("click", closeForm);
+$("f-x").addEventListener("click", closeForm);
+// Picking a supplier fills in its website as the product page link. A link already typed in is left alone.
+$("f-sup").addEventListener("change", () => {
+  const link = $("f-supurl").value.trim();
+  if (link === "" || SUPPLIERS.some(s => s.site === link)) $("f-supurl").value = supplierSite($("f-sup").value);
+});
 $("ov").addEventListener("click", e => { if (e.target === $("ov")) closeForm(); });
 $("addBtn").addEventListener("click", () => openForm(null));
 $("scanBtn").addEventListener("click", () => openScanner("find"));
@@ -885,7 +916,7 @@ $("lowBtn").addEventListener("click", () => { lowOnly = !lowOnly; render(); });
 $("labelBtn").addEventListener("click", () => labelsFor(visibleParts()));
 $("q").addEventListener("input", render);
 $("f-cat").innerHTML = CATS.map(c => "<option>" + esc(c) + "</option>").join("");
-$("supList").innerHTML = SUPPLIERS.map(s => '<option value="' + esc(s.name) + '"></option>').join("");
+$("f-sup").innerHTML = '<option value="">Choose a supplier</option>' + SUPPLIERS.map(s => '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>').join("");
 $("shopName").value = db.shop;
 $("shopName").addEventListener("input", e => { db.shop = e.target.value; save(); });
 $("printBtn").addEventListener("click", () => {
