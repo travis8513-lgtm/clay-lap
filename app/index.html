@@ -256,7 +256,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 101; // keep in step with VERSION in sw.js
+const APP_VER = 102; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2349,8 +2349,43 @@ const TRACK_DIR = [
     nights: "Frostbite Series (winter): race #1 is Dec 19, 2026. No 2027 dates yet. Check their Facebook for more dates, classes and parking.",
     fb: "https://www.facebook.com/tripletkartracing", schedule: [{ date: "2026-12-19", note: "Frostbite Series race #1 at Triple T Raceway" }] },
   { key: "burg", name: "Burg Raceway", place: "Greensburg, KY", lat: 37.261, lon: -85.499, locName: "Greensburg, KY", rules: "Track rules",
-    notes: "Kart track at 456 Thompson Rd, Greensburg, KY.", nights: "The 2027 season dates aren't posted yet. Watch their Facebook page.",
-    fb: "https://www.facebook.com/profile.php?id=61565341769074", schedule: [] },
+    notes: "Kart track at 456 Thompson Rd, Greensburg, KY.", nights: "2027 season: 34 race nights, almost every Saturday from March 20 to November 20. Memorial Day race is Monday, May 31. Points nights: Apr 24, May 29, Jun 26, Jul 31, Aug 28, Sep 25 and Oct 30 (last points). Autism Awareness race Aug 7. Last race Nov 20. Dates are from their 2027 flyer. Check their Facebook for changes.",
+    fb: "https://www.facebook.com/profile.php?id=61565341769074", schedule: [
+      { date: "2027-03-20", note: "Race night" },
+      { date: "2027-03-27", note: "Race night" },
+      { date: "2027-04-03", note: "Race night" },
+      { date: "2027-04-10", note: "Race night" },
+      { date: "2027-04-17", note: "Race night" },
+      { date: "2027-04-24", note: "Points race" },
+      { date: "2027-05-01", note: "Race night" },
+      { date: "2027-05-08", note: "Race night" },
+      { date: "2027-05-15", note: "Race night" },
+      { date: "2027-05-29", note: "Points race" },
+      { date: "2027-05-31", note: "Memorial Day race" },
+      { date: "2027-06-05", note: "Race night" },
+      { date: "2027-06-12", note: "Race night" },
+      { date: "2027-06-19", note: "Race night" },
+      { date: "2027-06-26", note: "Points race" },
+      { date: "2027-07-03", note: "Race night" },
+      { date: "2027-07-10", note: "Race night" },
+      { date: "2027-07-17", note: "Race night" },
+      { date: "2027-07-24", note: "Race night" },
+      { date: "2027-07-31", note: "Points race" },
+      { date: "2027-08-07", note: "Autism Awareness race" },
+      { date: "2027-08-21", note: "Race night" },
+      { date: "2027-08-28", note: "Points race" },
+      { date: "2027-09-04", note: "Race night" },
+      { date: "2027-09-18", note: "Race night" },
+      { date: "2027-09-25", note: "Points race" },
+      { date: "2027-10-02", note: "Race night" },
+      { date: "2027-10-09", note: "Race night" },
+      { date: "2027-10-16", note: "Race night" },
+      { date: "2027-10-23", note: "Race night" },
+      { date: "2027-10-30", note: "Last points race" },
+      { date: "2027-11-06", note: "Race night" },
+      { date: "2027-11-13", note: "Race night" },
+      { date: "2027-11-20", note: "Last race of 2027" }
+    ] },
   { key: "liberty", name: "Liberty Indoors", place: "Liberty, KY", lat: 37.318, lon: -84.939, locName: "Liberty, KY", size: "Indoor", rules: "Track rules",
     notes: "Indoor dirt kart track at 678 S. Wilson Wilkinson Blvd, Liberty, KY. Burris 33A tires in most classes.",
     nights: "2026–27 indoor dates: Jan 1 & 2, Jan 16 and Feb 13, 2027.", rulesNote: "Liberty Indoors' 2026 class rules are in the Rules tab, in plain words.",
@@ -3320,6 +3355,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 102, when: "December 2026", items: [
+    ["🏁", "Burg Raceway 2027 schedule", "34 race nights, March 20 to November 20. Pick Burg Raceway when you add a track, then tap Add to my calendar.", "tracks"]
+  ] },
   { v: 101, when: "December 2026", items: [
     ["🧊", "Off-season page", "Tools → Off-season has your winter teardown, winterize & store and spring-ready lists, plus your spring test list from the Next time notes.", "off"],
     ["🏁", "Goals for next season", "Set goals like Log 10 race nights, Win 2 features or a best lap under 14.20. They fill in as you save races.", "off"],
@@ -3424,6 +3462,7 @@ function newsGo(w) {
     if (w === "look") return lookForm();
     if (w === "drivers") { kartView = "drivers"; return go("karts"); }
     if (w === "sponsors" || w === "sell" || w === "off" || w === "cost") { toolView = w; return go("tools"); }
+    if (w === "tracks") return go("tracks");
   }, 50);
 }
 function whatsNew(all, since) {
