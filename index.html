@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Stagger pit notebook app for dirt kart racers">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1a17'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='14' fill='none' stroke='%23c8632b' stroke-width='7'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="img/stagger-icon.png">
 <style>
   :root{
     --clay:#c8632b; --clay-dark:#9c4718; --clay-light:#f0a46f;
@@ -38,6 +38,8 @@
   header .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
   .brand{display:flex;align-items:center;gap:10px;color:var(--white);text-decoration:none;font-weight:900;font-size:1.3rem;letter-spacing:.02em;text-transform:uppercase}
   .brand svg{width:38px;height:38px}
+  .brand img{height:44px;width:auto;display:block}
+  .hero-logo{display:block;width:min(560px,100%);height:auto;margin:0 0 26px}
   nav a{color:#e9ddd0;text-decoration:none;font-weight:700;margin-left:22px;font-size:.95rem}
   nav a:hover{color:var(--clay-light)}
   @media(max-width:640px){nav a{margin-left:12px;font-size:.85rem} nav a.hide-sm{display:none}}
@@ -141,8 +143,7 @@
 <header>
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Stagger home">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2b2622"/><ellipse cx="32" cy="32" rx="22" ry="14" fill="none" stroke="#c8632b" stroke-width="7"/><circle cx="50" cy="26" r="4" fill="#f7efe4"/></svg>
-      Stagger
+      <img src="img/stagger-horizontal.png" alt="Stagger" width="106" height="44">
     </a>
     <nav>
       <a href="#guides">Guides</a>
@@ -161,6 +162,7 @@
     <ellipse cx="300" cy="180" rx="270" ry="150" fill="none" stroke="#f7efe4" stroke-width="2" stroke-dasharray="14 18"/>
   </svg>
   <div class="wrap">
+    <img class="hero-logo" src="img/stagger-logo.png" alt="Stagger: setup guides and race-day tools for dirt oval karts" width="960" height="360">
     <span class="kicker">For dirt oval kart racers</span>
     <h1>Faster on the <span>clay</span>, every Saturday night.</h1>
     <p class="lead">Setup guides and a race-day phone app for <b>every dirt kart class</b>, from Kid Karts to Champ Karts. Matched to the AKRA rules most dirt tracks run. Made by a racer who's in the pits every week.</p>
