@@ -31,6 +31,7 @@
   body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--cream);color:var(--body);font-size:16px;line-height:1.4}
   header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
   header svg{width:30px;height:30px;flex:none}
+  header img{width:30px;height:30px;flex:none;border-radius:7px}
   header h1{font-size:1.1rem;margin:0;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
   #hdr-more{margin-left:auto;background:none;border:0;font-size:1.5rem;cursor:pointer;padding:4px 6px}
   details.rule{background:var(--white);border:1px solid var(--sand);border-radius:14px;margin-bottom:10px;overflow:hidden}
@@ -237,7 +238,7 @@
 </head>
 <body>
 <header>
-  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2b2622"/><ellipse cx="32" cy="32" rx="22" ry="14" fill="none" stroke="#c8632b" stroke-width="7"/><circle cx="50" cy="26" r="4" fill="#f7efe4"/></svg>
+  <img src="icon-192.png" alt="" width="30" height="30">
   <h1>Stagger<small id="hdr-sub">Pit Notebook</small></h1>
   <div class="hdr-r"><span id="hdr-driver" class="hdr-driver" hidden></span><span id="hdr-plate" class="plate" hidden></span><button id="hdr-more" aria-label="Your data and settings">⚙️</button></div>
 </header>
@@ -256,7 +257,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 102; // keep in step with VERSION in sw.js
+const APP_VER = 103; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -3355,6 +3356,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 103, when: "December 2026", items: [
+    ["🏁", "New Stagger logo", "The app header and the app icon now use the new Stagger logo.", ""]
+  ] },
   { v: 102, when: "December 2026", items: [
     ["🏁", "Burg Raceway 2027 schedule", "34 race nights, March 20 to November 20. Pick Burg Raceway when you add a track, then tap Add to my calendar.", "tracks"]
   ] },
