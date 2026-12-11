@@ -19,19 +19,20 @@
 <link rel="icon" type="image/png" href="img/stagger-icon.png">
 <style>
   :root{
-    --clay:#c8632b; --clay-dark:#9c4718; --clay-light:#f0a46f;
-    --ink:#1d1a17; --ink-2:#2b2622; --cream:#f7efe4; --sand:#eadbc6;
-    --text:#2a2420; --muted:#6e6258; --white:#fff;
+    --clay:#fe5a03; --clay-dark:#c94400; --clay-light:#ff8a4c; --clay-text:#c94400; --blue:#0195f6; --blue-text:#0a6fb8;
+    --ink:#0a0a0a; --ink-2:#1e1e1e; --cream:#f6f6f6; --sand:#deddde;
+    --text:#111111; --muted:#5c5c5c; --white:#ffffff;
     --radius:14px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--text);background:var(--cream);line-height:1.55}
-  a{color:var(--clay-dark)}
+  a{color:var(--blue-text)}
   .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
   h1,h2,h3{line-height:1.1;margin:0 0 .5em;letter-spacing:-.01em}
   h2{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:900;text-transform:uppercase}
-  .kicker{display:inline-block;font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--clay)}
+  .kicker{display:inline-block;font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--clay-text)}
+  .hero .kicker,.app .kicker{color:var(--clay-light)}
 
   /* nav */
   header{background:var(--ink);color:var(--white);position:sticky;top:0;z-index:10}
@@ -40,26 +41,27 @@
   .brand svg{width:38px;height:38px}
   .brand img{height:44px;width:auto;display:block}
   .hero-logo{display:block;width:min(560px,100%);height:auto;margin:0 0 26px}
-  nav a{color:#e9ddd0;text-decoration:none;font-weight:700;margin-left:22px;font-size:.95rem}
-  nav a:hover{color:var(--clay-light)}
+  nav a{color:#e6e6e6;text-decoration:none;font-weight:700;margin-left:22px;font-size:.95rem}
+  nav a:hover{color:var(--blue)}
   @media(max-width:640px){nav a{margin-left:12px;font-size:.85rem} nav a.hide-sm{display:none}}
 
   /* hero */
   .hero{background:
-      radial-gradient(ellipse at 80% 120%, rgba(200,99,43,.55), transparent 60%),
+      radial-gradient(ellipse at 80% 120%, rgba(254,90,3,.5), transparent 60%),
+      radial-gradient(ellipse at 0% 0%, rgba(1,149,246,.35), transparent 50%),
       linear-gradient(160deg,var(--ink-2),var(--ink));
     color:var(--white);padding:84px 0 96px;position:relative;overflow:hidden}
   .hero .track{position:absolute;right:-140px;top:30px;width:620px;opacity:.22;pointer-events:none}
   .hero h1{font-size:clamp(2.4rem,7vw,4.4rem);font-weight:900;text-transform:uppercase;max-width:14ch}
   .hero h1 span{color:var(--clay-light)}
-  .hero p.lead{font-size:clamp(1.05rem,2.2vw,1.3rem);color:#e9ddd0;max-width:40ch;margin:0 0 28px}
+  .hero p.lead{font-size:clamp(1.05rem,2.2vw,1.3rem);color:#e6e6e6;max-width:40ch;margin:0 0 28px}
   .btn{display:inline-block;padding:14px 24px;border-radius:999px;font-weight:800;text-decoration:none;font-size:1rem;border:2px solid transparent}
-  .btn-clay{background:var(--clay);color:var(--white)}
+  .btn-clay{background:var(--clay);color:var(--ink)}
   .btn-clay:hover{background:var(--clay-dark)}
-  .btn-ghost{border-color:#e9ddd0;color:var(--white);margin-left:10px}
+  .btn-ghost{border-color:#e6e6e6;color:var(--white);margin-left:10px}
   .btn-ghost:hover{background:rgba(255,255,255,.08)}
   .hero .tags{margin-top:34px;display:flex;flex-wrap:wrap;gap:8px}
-  .tag{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#f3e7da;padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:600}
+  .tag{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#f2f2f2;padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:600}
 
   section{padding:76px 0}
   .intro{max-width:62ch;color:var(--muted);font-size:1.08rem;margin-bottom:36px}
@@ -68,8 +70,8 @@
   .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
   .card{background:var(--white);border-radius:var(--radius);padding:24px;border:1px solid var(--sand);display:flex;flex-direction:column;box-shadow:0 2px 0 var(--sand)}
   .card .cover{height:120px;border-radius:10px;margin:-8px -8px 18px;display:flex;align-items:flex-end;padding:14px;color:var(--white);font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-size:.9rem;
-    background:linear-gradient(135deg,var(--clay),var(--clay-dark))}
-  .card.c2 .cover{background:linear-gradient(135deg,#3e3630,var(--ink))}
+    background:linear-gradient(135deg,var(--clay-dark),#8a2e00)}
+  .card.c2 .cover{background:linear-gradient(135deg,#333333,var(--ink))}
   .card.c3 .cover{background:linear-gradient(135deg,#a8772e,#6f4a12)}
   .card.c4 .cover{background:linear-gradient(135deg,#5a6b4a,#2f3b26)}
   .card h3{font-size:1.2rem}
@@ -89,17 +91,17 @@
 
   /* app */
   .app{background:var(--ink);color:var(--white)}
-  .app .intro{color:#d8cabb}
+  .app .intro{color:#d0d0d0}
   .app-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
   @media(max-width:820px){.app-grid{grid-template-columns:1fr}}
   .features{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:480px){.features{grid-template-columns:1fr}}
   .feat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px}
   .feat b{display:block;color:var(--clay-light);margin-bottom:4px}
-  .feat span{color:#d8cabb;font-size:.92rem}
-  .phone{justify-self:center;width:270px;background:#0f0d0b;border-radius:38px;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 2px #3a332d}
+  .feat span{color:#d0d0d0;font-size:.92rem}
+  .phone{justify-self:center;width:270px;background:#0a0a0a;border-radius:38px;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 2px #333333}
   .screen{background:var(--cream);border-radius:28px;overflow:hidden;color:var(--text)}
-  .screen .top{background:var(--clay);color:#fff;padding:22px 16px 14px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+  .screen .top{background:#c8632b;color:#fff;padding:22px 16px 14px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
   .screen .top small{display:block;font-weight:600;text-transform:none;letter-spacing:0;opacity:.9}
   .screen .row{display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--sand);font-size:.86rem}
   .screen .row b{color:var(--ink)}
@@ -109,8 +111,8 @@
   .plans{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
   .plan{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px 20px}
   .plan .price{color:var(--white);font-size:1.6rem}
-  .plan small{color:#d8cabb}
-  .plan.best{border-color:var(--clay);background:rgba(200,99,43,.15)}
+  .plan small{color:#d0d0d0}
+  .plan.best{border-color:var(--clay);background:rgba(254,90,3,.15)}
 
   /* why */
   .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
@@ -123,7 +125,7 @@
   summary{font-weight:800;cursor:pointer}
   details p{color:var(--muted);margin:10px 0 0}
 
-  footer{background:var(--ink);color:#bfb1a3;padding:36px 0;font-size:.9rem}
+  footer{background:var(--ink);color:#b8b8b8;padding:36px 0;font-size:.9rem}
   footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
   footer .brand{font-size:1.05rem}
   footer a{color:var(--clay-light);text-decoration:none;font-weight:700}
@@ -158,8 +160,8 @@
 
 <section class="hero">
   <svg class="track" viewBox="0 0 600 360" aria-hidden="true">
-    <ellipse cx="300" cy="180" rx="270" ry="150" fill="none" stroke="#c8632b" stroke-width="46"/>
-    <ellipse cx="300" cy="180" rx="270" ry="150" fill="none" stroke="#f7efe4" stroke-width="2" stroke-dasharray="14 18"/>
+    <ellipse cx="300" cy="180" rx="270" ry="150" fill="none" stroke="#fe5a03" stroke-width="46"/>
+    <ellipse cx="300" cy="180" rx="270" ry="150" fill="none" stroke="#f6f6f6" stroke-width="2" stroke-dasharray="14 18"/>
   </svg>
   <div class="wrap">
     <img class="hero-logo" src="img/stagger-logo.png" alt="Stagger: setup guides and race-day tools for dirt oval karts" width="960" height="351" style="mix-blend-mode:lighten">
@@ -168,7 +170,7 @@
     <p class="lead">Setup guides and a race-day phone app for <b>every dirt kart class</b>, from Kid Karts to Champ Karts. Matched to the AKRA rules most dirt tracks run. Made by a racer who's in the pits every week.</p>
     <a class="btn btn-clay" href="app/">Open the app (free)</a>
     <a class="btn btn-ghost" href="#classes">Find your class</a>
-    <p style="margin:16px 0 0;color:#d8cabb;font-size:.95rem">No sign-up. Works with no signal at the track.</p>
+    <p style="margin:16px 0 0;color:#d0d0d0;font-size:.95rem">No sign-up. Works with no signal at the track.</p>
     <div class="tags">
       <span class="tag">Kid Kart</span><span class="tag">Rookie</span><span class="tag">Junior 1-2-3</span><span class="tag">Box Stock</span><span class="tag">Champ Karts</span><span class="tag">Predator &amp; 212</span><span class="tag">Methanol</span><span class="tag">Briggs</span>
     </div>
@@ -291,7 +293,7 @@
         <div class="feat"><b>No signal needed</b><span>Works offline in the pits once it's on your phone.</span></div>
       </div>
       <p style="margin-top:28px"><a class="btn btn-clay" href="app/">Open the app</a></p>
-      <p style="color:#d8cabb;margin-top:12px">Free right now. Works on any phone: open it, then add it to your home screen.</p>
+      <p style="color:#d0d0d0;margin-top:12px">Free right now. Works on any phone: open it, then add it to your home screen.</p>
     </div>
     <div class="phone" aria-label="Preview of the Stagger app">
       <div class="screen">
