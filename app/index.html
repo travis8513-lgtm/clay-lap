@@ -189,6 +189,10 @@
   .tiles button{background:var(--white);border:1.5px solid var(--sand);border-bottom:4px solid var(--clay);border-radius:14px;padding:12px 4px 10px;font-weight:800;font-size:.8rem;font-family:inherit;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
   .tiles button .ic{font-size:1.6rem;line-height:1;color:var(--clay-fg)}
   .tiles button:active{transform:scale(.97)}
+  .tabgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
+  .tabgrid button{min-width:0;min-height:66px;padding:9px 4px 8px;border-radius:14px;border-bottom:4px solid var(--clay);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.78rem;line-height:1.15;overflow-wrap:break-word}
+  .tabgrid button .ic{font-size:1.4rem;line-height:1}
+  html.th-sun .tabgrid button{border-width:2px}
   .att{padding:4px 0}
   .att-row{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px dashed var(--sand);padding:11px 14px;text-align:left;font:inherit;font-size:.92rem;color:var(--body);cursor:pointer}
   .att-row:last-child{border-bottom:0}
@@ -377,13 +381,14 @@ document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.da
 $("#hdr-more").onclick = () => go("more");
 let raceView = "check", toolView = "calc";
 function render() { if (!(tab === "race" && raceView === "timer")) releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, race: renderRace, tools: renderTools, rules: renderRules, more: renderMore, home: renderHome })[tab](); plateUpdate(); }
-function subNav(items, cur, pick) {
-  $("#main").innerHTML = `<div class="seg subnav" style="margin-bottom:12px">${items.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === cur ? "on" : ""}">${l}</button>`).join("")}</div><div id="sub"></div>`;
+function subNav(items, cur, pick, grid) { // grid: the tabs as boxes that fit the phone (Tools)
+  const tile = l => { const i = l.indexOf(" "); return i > 0 ? `<span class="ic">${l.slice(0, i)}</span><span>${l.slice(i + 1)}</span>` : l; };
+  $("#main").innerHTML = `<div class="seg subnav${grid ? " tabgrid" : ""}" style="margin-bottom:12px">${items.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === cur ? "on" : ""}">${grid ? tile(l) : l}</button>`).join("")}</div><div id="sub"></div>`;
   $("#main").querySelectorAll(".subnav button").forEach(b => b.onclick = () => { pick(b.dataset.v); track(tab + "-" + b.dataset.v); render(); window.scrollTo(0, 0); });
 }
 function renderRace() { $("#hdr-sub").textContent = "Race Day"; subNav([["check", "✅ Checklist"], ["timer", "⏱️ Timer"], ["prep", "🧪 Prep"], ["cal", "📅 Calendar"]], raceView, v => raceView = v);
   ({ check: renderCheck, timer: renderTimer, prep: renderPrep, cal: renderCal })[raceView](); }
-function renderTools() { $("#hdr-sub").textContent = "Tools"; subNav([["calc", "🧮 Calculators"], ["fix", "🔧 Quick fixes"], ["cost", "💵 Costs"], ["sponsors", "🤝 Sponsors"], ["sell", "🏷️ Sell"], ["gear", "🪖 Gear"], ["off", "🧊 Off-season"]], toolView, v => toolView = v);
+function renderTools() { $("#hdr-sub").textContent = "Tools"; subNav([["calc", "🧮 Calculators"], ["fix", "🔧 Quick fixes"], ["cost", "💵 Costs"], ["sponsors", "🤝 Sponsors"], ["sell", "🏷️ Sell"], ["gear", "🪖 Gear"], ["off", "🧊 Off-season"]], toolView, v => toolView = v, true);
   ({ calc: renderCalc, fix: renderFix, cost: renderCosts, sponsors: renderSponsors, sell: renderSell, gear: renderGear, off: renderOffSeason })[toolView](); }
 
 /* ---------- SETUPS ---------- */
