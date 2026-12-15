@@ -1313,7 +1313,11 @@ const SHOPS = [
   { key: "phantom", name: "Phantom Racing Chassis", short: "Phantom", place: "China Grove, NC", web: "https://www.shopphantomchassis.com",
     fb: "https://www.facebook.com/PRCNation89",
     sells: "Oval kart chassis · chassis parts",
-    blurb: "One of the biggest oval kart chassis builders in the world. New Phantom chassis and replacement parts from their online shop, or through a Phantom dealer near you." }];
+    blurb: "One of the biggest oval kart chassis builders in the world. New Phantom chassis and replacement parts from their online shop, or through a Phantom dealer near you." },
+  { key: "lak", name: "Live Auction Karting", short: "LAK", place: "Augusta, GA", web: "https://liveauctionkarting.com/",
+    fb: "https://www.facebook.com/profile.php?id=61596018575716",
+    sells: "Online auctions · engines, clutches, tires, seats & rims",
+    blurb: "Online auctions for kart racing parts and equipment: engines, clutches, tires, seats, rims and a few whole karts. Lots close at staggered times. They offer local pickup and shipping. Check the site for fees before you bid." }];
 const telOf = s => s.phone ? "+1" + s.phone.replace(/\D/g, "") : "";
 function nextRaceText() {
   const e = db.events.filter(x => x.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0]; if (!e) return "";
@@ -1348,7 +1352,7 @@ function shopWire(root, items) {
     }); });
 }
 function shopsHTML(items) {
-  const groups = [["🏎️ Chassis & bodies", ["phantom", "mm"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r", "mammaws"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac"]], ["⛽ Fuel & oil", ["renegade"]], ["🪖 Safety gear & suits", ["velocita"]],
+  const groups = [["🏎️ Chassis & bodies", ["phantom", "mm"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r", "mammaws"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac", "lak"]], ["⛽ Fuel & oil", ["renegade"]], ["🪖 Safety gear & suits", ["velocita"]],
     ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn", "kvtv", "hpm"]]];
   const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
   return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
@@ -2530,15 +2534,15 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/profile.php?id=61553657497206", schedule: [{ date: "2026-12-12", note: "91 Short Track: James & Gail May Memorial (Tru Stock Appearing, $250 to win)" }] },
   { key: "russindoors", name: "Russellville Indoors", place: "Russellville, KY", lat: 36.845, lon: -86.887, locName: "Russellville, KY", rules: "Track rules",
     notes: "Indoor kart race put on by Goddard Race Promotions and Burris Racing. Warm-up for the Jackie Finnell Tribute Race. Classes (weight): Jr 1 Red 250, Jr 2 Green 275, Jr 3 Purple 295, Jr 3 Pro Purple 310, Ducar 350 and 375 (open tire), Clone 325, 350, 375 and 410, Stock Appearing 365 (open tire), SBO 14.5 390 (open tire), RWYB (open tire). $25 gate, kids 6 and under $10 if not racing, $5 transponder fee.",
-    nights: "Jan 29–30, 2027. Friday: Ducar 375 night race, gates 5 PM. Saturday: gates 10 AM, registration 10:15–12:30, drivers' meeting 12:45, practice 1 PM, then qualifying and features.",
+    nights: "Jan 29–30, 2027. Friday: Ducar 375 night race, gates 5 PM. Saturday: gates 10 AM, registration 10:15–12:30, drivers' meeting 12:45, practice 1 PM, then qualifying and features. Feb 6, 2027 (Saturday): Jackie Finnell Tribute Race, gates 8 AM, practice 11 AM, Burris 33A tires in all classes, $25 gate and $5 transponder fee per class.",
     fb: "https://www.facebook.com/GoddardRacePromotions",
-    schedule: [{ date: "2027-01-29", time: "5:00 PM", note: "Russellville Indoors: Friday night Ducar 375 race (gates 5 PM)" }, { date: "2027-01-30", time: "10:00 AM", note: "Russellville Indoors: Jackie Finnell Tribute warm-up (gates 10 AM, practice 1 PM)" }] },
+    schedule: [{ date: "2027-01-29", time: "5:00 PM", note: "Russellville Indoors: Friday night Ducar 375 race (gates 5 PM)" }, { date: "2027-01-30", time: "10:00 AM", note: "Russellville Indoors: Jackie Finnell Tribute warm-up (gates 10 AM, practice 1 PM)" }, { date: "2027-02-06", time: "8:00 AM", note: "Russellville Indoors: Jackie Finnell Tribute Race (gates 8 AM, practice 11 AM, Burris 33A tires)" }] },
   { key: "triplet", name: "Triple T Raceway", place: "Saint Pauls, NC", lat: 34.807, lon: -78.971, locName: "Saint Pauls, NC", rules: "Track rules",
     notes: "Dirt oval kart track at 11 Raceway Drive, Saint Pauls, NC. Runs the winter Frostbite Series with Florence Kartway and other tracks: open tire on all clone classes, Reaper on all Ducars.",
-    nights: "Frostbite Series (winter): race #1 is Dec 19, 2026. No 2027 dates yet. Check their Facebook for more dates, classes and parking.",
-    fb: "https://www.facebook.com/tripletkartracing", schedule: [{ date: "2026-12-19", note: "Frostbite Series race #1 at Triple T Raceway" }] },
+    nights: "Frostbite Series (winter), 3 races: Dec 19, 2026 (race #1), Jan 16, 2027 (race #2) and Feb 6, 2027 (final race #3). Gates open 9 AM, practice begins 11 AM. Compete in all three and get one free entry to the final race ($50 value). All payouts guaranteed. Check their Facebook for classes and parking.",
+    fb: "https://www.facebook.com/tripletkartracing", schedule: [{ date: "2026-12-19", time: "9:00 AM", note: "Frostbite Series race #1 at Triple T Raceway (gates 9 AM, practice 11 AM)" }, { date: "2027-01-16", time: "9:00 AM", note: "Frostbite Series race #2 at Triple T Raceway (gates 9 AM, practice 11 AM)" }, { date: "2027-02-06", time: "9:00 AM", note: "Frostbite Series final race #3 at Triple T Raceway (gates 9 AM, practice 11 AM)" }] },
   { key: "burg", name: "Burg Raceway", place: "Greensburg, KY", lat: 37.261, lon: -85.499, locName: "Greensburg, KY", rules: "Track rules",
-    notes: "Kart track at 456 Thompson Rd, Greensburg, KY.", nights: "2027 season: 34 race nights, almost every Saturday from March 20 to November 20. Memorial Day race is Monday, May 31. Points nights: Apr 24, May 29, Jun 26, Jul 31, Aug 28, Sep 25 and Oct 30 (last points). Autism Awareness race Aug 7. Last race Nov 20. Dates are from their 2027 flyer. Check their Facebook for changes.",
+    notes: "Kart track at 456 Thompson Rd, Greensburg, KY. 2027 classes: Baby Burgs (79cc Predator; gear restriction and remote kill to be released later); Purestock 350 Tread (212 Predator unopened box and tread tires required; motor must have red fuel linkage and chain guard; motor stays at the track and can be redeemed at season end; motors and tires are numbered, and you draw for tires and motor each race); Clone 380 Tread (Clone Light, Medium, Heavy, Super Heavy, Sumo); Limited (370 OHV / 350 Flathead, run together); Flathead 360; Purestock 400; Junior Restricted; Purestock 350; RWYB. As of now the points race is Burris tires only, open tread.", nights: "2027 season: 34 race nights, almost every Saturday from March 20 to November 20. Memorial Day race is Monday, May 31. Points nights: Apr 24, May 29, Jun 26, Jul 31, Aug 28, Sep 25 and Oct 30 (last points). Autism Awareness race Aug 7. Last race Nov 20. Dates are from their 2027 flyer. Check their Facebook for changes.",
     fb: "https://www.facebook.com/profile.php?id=61565341769074", schedule: [
       { date: "2027-03-20", note: "Race night" },
       { date: "2027-03-27", note: "Race night" },
@@ -2588,9 +2592,9 @@ const TRACK_DIR = [
     nights: "Friday nights. The 2027 spring schedule isn't out yet (they aimed for late March or early April last year). Rules are on their Facebook page.",
     fb: "https://www.facebook.com/profile.php?id=61586871977123", schedule: [] },
   { key: "22a", name: "22A Speedway", place: "Luray, TN", lat: 35.591, lon: -88.576, locName: "Luray, TN", rules: "AKRA",
-    notes: "Dirt oval kart track at 455 Highway 22A, Luray, TN. Open tire rule, AKRA and NKA engine rules. Races spring through fall.",
-    nights: "Spring through fall. The 2027 dates aren't posted yet. Watch their Facebook page.",
-    fb: "https://www.facebook.com/22ASpeedway", schedule: [] },
+    notes: "Dirt oval kart track at 455 Highway 22A, Luray, TN. Open tire rule, AKRA and NKA engine rules. Races spring through fall. Classes for Dec 19, 2026: Juice Box; Rookie Red (235 lb, ages 4-7, 12-60 gear rule); Junior 1 Green (265 lb, ages 8-10); Junior 2 Purple (290 lb, ages 10-12); Junior 3 Blue (310 lb, ages 12-15); Clone Light (325 lb, ages 15+); Clone Medium (350 lb, ages 15+); Clone Heavy (375 lb, ages 15+); Clone Super Heavy (400 lb, ages 15+, driver minimum 200 lb); Clone Sumo Heavy (450 lb, ages 15+, driver minimum 225 lb); Clone Over 50 (350 lb, ages 50+); Senior Champ (410 lb, ages 15+); Small Block Open (375 lb, ages 18+).",
+    nights: "Spring through fall is the usual season. Dec 19, 2026 is set (Saturday, gates 10 AM, practice 11 AM). The 2027 dates aren't posted yet. Watch their Facebook page.",
+    fb: "https://www.facebook.com/22ASpeedway", schedule: [{ date: "2026-12-19", time: "10:00 AM", note: "Race day at 22A Speedway (gates 10 AM, practice 11 AM)" }] },
   { key: "butlerbanks", name: "Butler Banks Speedway", place: "Woodlawn, TN", lat: 36.544, lon: -87.511, locName: "Woodlawn, TN", rules: "Track rules",
     notes: "Go-kart track at 2697 Outlaw Rd, Woodlawn, TN (near Clarksville). Part of the Triple Crown Kart Series with Sleepy Hollow and Adjoining Hearts (Facebook group: Triple Crown Kart Series).", nights: "The 2027 dates aren't posted yet. Watch their Facebook page.",
     fb: "https://www.facebook.com/profile.php?id=61585965303922", schedule: [] },
@@ -2626,8 +2630,8 @@ const TRACK_DIR = [
       { date: "2027-02-12", note: "HRW Indoor weekend, day 1" }, { date: "2027-02-13", note: "HRW Indoor weekend, day 2" },
       { date: "2027-03-05", note: "HRW Indoor weekend, day 1" }, { date: "2027-03-06", note: "HRW Indoor weekend, day 2" }] },
   { key: "bellerive", name: "Belle Rive Speedway", place: "Belle Rive, IL", lat: 38.233, lon: -88.741, locName: "Belle Rive, IL", rules: "Track rules",
-    notes: "Dirt kart track at 9398 N Markham Lane, Belle Rive, IL.", nights: "Every Friday night, from the last Friday in April to the first weekend in October. No 2027 dates yet. Check their Facebook.",
-    fb: "https://www.facebook.com/BelleRiveSpeedway", schedule: [] },
+    notes: "Dirt kart track at 9398 N Markham Lane, Belle Rive, IL.", nights: "2027: 22 Friday nights, April 30 to October 1 (no races July 2). Racing starts 8:00 PM. Points run May 7 to Sept 24. Burris race nights: May 21, June 18, July 23, Aug 20, Sept 17. Aug 6 is a regular and watermelon race. Fall Classic on Oct 1 starts 7:00 PM (25 and 50 lap features). 2027 AKRA motor & track rules. Burris tire rule: slick or treads.",
+    fb: "https://www.facebook.com/BelleRiveSpeedway", schedule: [{ date: "2027-04-30", time: "8:00 PM", note: "Regular race" }, { date: "2027-05-07", time: "8:00 PM", note: "Regular race (points begin)" }, { date: "2027-05-14", time: "8:00 PM", note: "Regular race" }, { date: "2027-05-21", time: "8:00 PM", note: "Burris race" }, { date: "2027-05-28", time: "8:00 PM", note: "Regular race" }, { date: "2027-06-04", time: "8:00 PM", note: "Regular race" }, { date: "2027-06-11", time: "8:00 PM", note: "Regular race" }, { date: "2027-06-18", time: "8:00 PM", note: "Burris race" }, { date: "2027-06-25", time: "8:00 PM", note: "Regular race" }, { date: "2027-07-09", time: "8:00 PM", note: "Regular race" }, { date: "2027-07-16", time: "8:00 PM", note: "Regular race" }, { date: "2027-07-23", time: "8:00 PM", note: "Burris race" }, { date: "2027-07-30", time: "8:00 PM", note: "Regular race" }, { date: "2027-08-06", time: "8:00 PM", note: "Regular and watermelon race" }, { date: "2027-08-13", time: "8:00 PM", note: "Regular race" }, { date: "2027-08-20", time: "8:00 PM", note: "Burris race" }, { date: "2027-08-27", time: "8:00 PM", note: "Regular race" }, { date: "2027-09-03", time: "8:00 PM", note: "Regular race" }, { date: "2027-09-10", time: "8:00 PM", note: "Regular race" }, { date: "2027-09-17", time: "8:00 PM", note: "Burris race" }, { date: "2027-09-24", time: "8:00 PM", note: "Regular race (points end)" }, { date: "2027-10-01", time: "7:00 PM", note: "Fall Classic (25 and 50 lap features)" }] },
   { key: "buffalocreek", name: "Buffalo Creek Raceway", place: "Pioneer, TN", lat: 36.418, lon: -84.314, locName: "Pioneer, TN", size: "1/8 mile", rules: "AKRA",
     notes: "1/8-mile dirt oval at 2961 Jeffers Rd, Pioneer, TN. Turn 4 has added banking. AKRA engine rules. Tires: Burris SS33A slick; treaded classes Hoosier D20/D30 or Burris M33 (no prep, sipping or grooving; dirty tire rule, no washing after practice). Classes (2026): Clone Rookie Red 230, JR1 Green 265, JR2 Purple 290, JR3 Blue 320, Light 325, Medium 350, Heavy 375, Super Heavy 410 (200 lb driver) · Hoosier 350, 400, 425 · Predator 360 (5000 RPM), JR Predator 300, Rookie Predator 260 · Pro Predator (SS33A, 5500 RPM, $200 claim) · JR unrestricted tread 325 · Champ: Beginner 275, JR2 Sportsman 300, Junior 350, Senior Clone 425.",
     nights: "Mostly Friday nights (some Saturdays), about twice a month from March to November. 2027 dates will be on their Facebook page.",
@@ -2647,7 +2651,7 @@ const TRACK_DIR = [
   { key: "monticelloga", name: "Monticello Kart Racing", place: "Monticello, GA", lat: 33.305, lon: -83.683, locName: "Monticello, GA", rules: "Track rules",
     notes: "Non-profit dirt kart track at 500 Ted Sauls Rd, Monticello, GA, about 30 miles from Macon. Listed as $10 gate, $15 a class. Part of the Georgia Tread Challenge Series (GTCS), a new 7-race treaded kart series in 2027. Race director: Tony Pennington. Series page: facebook.com/profile.php?id=61592618551444.",
     nights: "Fridays. GTCS Round 3, the Shamrock Showdown: Saturday March 6, 2027. Check their Facebook for dates.",
-    schedule: [{ date: "2027-03-06", note: "GTCS Round 3: Shamrock Showdown" }] },
+    fb: "https://www.facebook.com/MonticelloKartRacing", schedule: [{ date: "2027-03-06", note: "GTCS Round 3: Shamrock Showdown" }] },
   { key: "bir", name: "B.I.R. Speedway", place: "Boaz, AL", lat: 34.201, lon: -86.166, locName: "Boaz, AL", rules: "Track rules",
     notes: "Dirt kart track in Boaz, AL. NKA clone rules (section 40.4) for the plate and beginner classes. Classes they've run: Beginner, Beginner A, Beginner K, Super Stock, Box Stock, B.I.R. Bellas (ladies), Red Plate, Blue Plate, Clone, RWYB, Southern Unlimited. Big race: the Rusty Nance Memorial.",
     nights: "No 2027 dates yet. Check their Facebook group (b.i.r speedway) for dates and events.",
@@ -2711,11 +2715,11 @@ const TRACK_DIR = [
     fb: "https://www.facebook.com/wkadirt",
     schedule: [{ date: "2026-12-26", note: "Daytona KartWeek: registration at the track" }, { date: "2026-12-27", note: "Daytona KartWeek Dirt, day 1: WKA Grand Nationals" },
       { date: "2026-12-28", note: "Daytona KartWeek Dirt, day 2" }, { date: "2026-12-29", note: "Daytona KartWeek Dirt, day 3: WKA All-Stars" }] },
-  { key: "m2w", name: "M2W Promotions (Burris Nationals)", place: "Races at Morrison (TN), The Farm Track (KY) & Tony Stewart Speedway (Columbus, IN)", lat: 39.201, lon: -85.921, locName: "Columbus, IN", rules: "Track rules",
+  { key: "m2w", name: "M2W Promotions (Burris Nationals)", place: "Races at Morrison (TN), The Farm Track (KY), Talladega Raceway Park (AL), Smoky Mountain Speedway (Maryville, TN) & Tony Stewart Speedway (Columbus, IN)", lat: 39.201, lon: -85.921, locName: "Columbus, IN", rules: "Track rules",
     notes: "\"Races for the racer, by racers.\" Promoter of big Burris-tire money races, including the Burris Nationals (451 entries in 18 classes in 2026, with National classes like Jr 1 Green, Jr 2 Purple, Jr 3 Blue, Clone Heavy, Super Heavy and Senior Champ). Contact: m2wpromotions@gmail.com.",
-    nights: "2027 locked-in dates: Mar 13 3rd Annual Spring Thaw (Morrison Speedway, TN), May 22 3rd Annual Haystack Hustle (The Farm Track, Science Hill, KY), Oct 2 14th Annual Burris Nationals (Tony Stewart Speedway, Columbus, IN). Two more big shows are coming; watch their Facebook page.",
+    nights: "2027 season: Mar 13 3rd Annual Spring Thaw (Morrison Speedway, TN), May 22 3rd Annual Haystack Hustle (The Farm Track, Science Hill, KY), Jul 31 Burris Bash (Talladega Raceway Park, AL), Aug 28 The Colossal (Smoky Mountain Speedway, Maryville, TN), Oct 2 14th Annual Burris Nationals (Tony Stewart Speedway, Columbus, IN).",
     fb: "https://www.facebook.com/profile.php?id=61571312739580",
-    schedule: [{ date: "2027-03-13", note: "M2W Spring Thaw at Morrison Speedway" }, { date: "2027-05-22", note: "M2W Haystack Hustle at The Farm Track" },
+    schedule: [{ date: "2027-03-13", note: "M2W Spring Thaw at Morrison Speedway" }, { date: "2027-05-22", note: "M2W Haystack Hustle at The Farm Track" }, { date: "2027-07-31", note: "M2W Burris Bash at Talladega Raceway Park" }, { date: "2027-08-28", note: "M2W The Colossal at Smoky Mountain Speedway (Maryville, TN)" },
       { date: "2027-10-02", note: "14th Annual Burris Nationals at Tony Stewart Speedway (Columbus, IN)" }] },
   { key: "farmtrack", name: "The Farm Track", place: "Science Hill, KY", lat: 37.177, lon: -84.636, locName: "Science Hill, KY", size: "1/5 mile", rules: "Track rules",
     notes: "1/5-mile dirt kart track at 1446 Surber Road, Science Hill, KY. Family fun. Big race: the Doodle Tribute in October, a big-money spec-tire race (Burris M-33 treads bought at the track, no tire modifications, dirty tire rule) with a Friday powder puff and buddy race. Parking and questions: call or text Jojo at (606) 271-1433.",
@@ -2729,7 +2733,46 @@ const TRACK_DIR = [
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. No 2027 dates yet. Check their Facebook for dates, which are subject to rain-outs.",
-    fb: "https://www.facebook.com/593Club", schedule: [{ date: "2026-12-12", note: "593 Winter Points Series, night 17" }] }];
+    fb: "https://www.facebook.com/593Club", schedule: [{ date: "2026-12-12", note: "593 Winter Points Series, night 17" }] }, { key: "talladega", name: "Talladega Raceway Park", place: "Eastaboga, AL", lat: 33.606, lon: -86.021, locName: "Eastaboga, AL", rules: "Track rules", notes: "Kart racing track in Eastaboga, AL. Track website: talladegaracewaypark.com.", nights: "2027 schedule posted by the track: Saturdays from March 6 to November 13. 2026 track champion banquet: Saturday, February 13, 2027.", fb: "https://www.facebook.com/talladegaracewaypark", schedule: [{ date: "2027-03-06", note: "2027 Frostbuster" }, { date: "2027-04-03", note: "Spring Break Bash" }, { date: "2027-04-17", note: "2027 Maxx Daddy" }, { date: "2027-06-12", note: "June Jam" }, { date: "2027-07-17", note: "TRP Summer Sizzler" }, { date: "2027-07-31", note: "M2W Promotions event" }, { date: "2027-08-21", note: "Back to School Bash" }, { date: "2027-09-04", note: "Fall Classic" }, { date: "2027-09-18", note: "September Stampede" }, { date: "2027-10-09", note: "Alabama Kart Nationals" }, { date: "2027-10-23", note: "Halloween Havoc" }, { date: "2027-11-13", note: "2028 Frostbuster Qualifier" }] },
+  { key: "smokymountainspeedway", name: "Smoky Mountain Speedway", place: "Maryville, TN", lat: 35.756, lon: -83.970, locName: "Maryville, TN", rules: "Track rules",
+    notes: "Smoky Mountain Speedway, Maryville, TN. Dirt oval. Track website: smokymountainspeedway.com.", nights: "The only 2027 date we have so far: M2W Promotions' The Colossal on Aug 28. Check the track's website for its own schedule.",
+    fb: "https://www.facebook.com/SmokyMtnSpeed", schedule: [{ date: "2027-08-28", note: "M2W The Colossal at Smoky Mountain Speedway" }] },
+  { key: "tonystewartspeedway", name: "Tony Stewart Speedway", place: "Columbus, IN", lat: 39.201, lon: -85.921, locName: "Columbus, IN", rules: "Track rules",
+    notes: "Tony Stewart Speedway at the Bartholomew County 4-H Fairgrounds, Columbus, IN.", nights: "The only 2027 date we have so far: M2W Promotions' 14th Annual Burris Nationals on Oct 2. Check their Facebook for more dates.",
+    fb: "https://www.facebook.com/tonystewartspeedway", schedule: [{ date: "2027-10-02", note: "14th Annual Burris Nationals (M2W Promotions)" }] },
+  { key: "sugartit", name: "Sugartit Speedway", place: "Greer, SC", lat: 34.938, lon: -82.227, locName: "Greer, SC", rules: "Track rules",
+    notes: "Kart track in Greer, SC.", nights: "2027 season: 12 dates from their 2027 schedule flyer, Feb 20 to Dec 11. Schedule is subject to change, so check their Facebook page for updates.",
+    fb: "https://www.facebook.com/profile.php?id=61595683500749", schedule: [
+      { date: "2027-02-20", note: "No Prep race day" },
+      { date: "2027-03-13", note: "Slicks" },
+      { date: "2027-04-10", note: "CZ Promotions" },
+      { date: "2027-05-22", note: "No Prep race night" },
+      { date: "2027-06-05", note: "Slicks" },
+      { date: "2027-06-26", note: "Stars & Stripes" },
+      { date: "2027-07-24", note: "No Prep race night" },
+      { date: "2027-08-21", note: "Slicks" },
+      { date: "2027-09-25", note: "No Prep race night" },
+      { date: "2027-10-23", note: "Breast Cancer/Ironman" },
+      { date: "2027-11-20", note: "No Prep race day" },
+      { date: "2027-12-11", note: "Holiday Classic" }
+    ] },
+  { key: "sweetwaterkart", name: "Sweet Water Kart Track", place: "Niota, TN", lat: 35.51646, lon: -84.54755, locName: "Niota, TN", rules: "Track rules",
+    notes: "Kart track at 1791 SR-68, Niota, TN 37826.", nights: "No 2027 dates are posted yet. Check their Facebook page for race nights.",
+    fb: "https://www.facebook.com/profile.php?id=61570966714796", schedule: [] },
+  { key: "penton", name: "Penton Karting Track", place: "Lafayette, AL", lat: 33.00566, lon: -85.46731, locName: "Lafayette, AL", rules: "Track rules",
+    notes: "Kart track at 5252 County Road 114, Lafayette, AL 36862.", nights: "No 2027 dates are posted yet. Check their Facebook page for race nights.",
+    fb: "https://www.facebook.com/profile.php?id=100063506622061", schedule: [] },
+  { key: "senoia", name: "Senoia Karting Complex", place: "Senoia, GA", lat: 33.27, lon: -84.57, locName: "Senoia, GA", rules: "Track rules",
+    notes: "Kart track in Senoia, GA.", nights: "2027 winter season: 4 dates from their winter schedule flyer, Jan 2 to Feb 13. Schedule is subject to change, so check their Facebook page for updates.",
+    fb: "https://www.facebook.com/profile.php?id=61559552529601", schedule: [
+      { date: "2027-01-02", note: "Regular show" },
+      { date: "2027-01-16", note: "Regular show" },
+      { date: "2027-01-30", note: "Regular show" },
+      { date: "2027-02-13", note: "3rd Annual Cabin Fever" }
+    ] },
+  { key: "swainsboro", name: "Swainsboro Raceway Kart Track", place: "Swainsboro, GA", lat: 32.59, lon: -82.33, locName: "Swainsboro, GA", rules: "Track rules",
+    notes: "Dedicated dirt kart track at 586 Modoc Road, Swainsboro, GA 30401.", nights: "No 2027 dates are posted yet, and the schedule is still being finalized. The 2026 season ran on Saturdays, April 25 to November 21. Check their website or Facebook page for updates.",
+    fb: "https://www.facebook.com/swainsbororaceway", schedule: [] }];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
