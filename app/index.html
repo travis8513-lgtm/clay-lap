@@ -207,6 +207,9 @@
   .nd b{display:block;font-size:.75rem;text-transform:uppercase;color:var(--clay-light)}
   .nd span{font-size:1.25rem;font-weight:900}
   .tipcard{border-left:6px solid var(--clay-light)}
+  .trackmap{height:300px;border-radius:12px;overflow:hidden;background:var(--sand)}
+  .bigrow{width:100%;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:8px 0}
+  .bigrow .chev{margin-left:auto;color:var(--muted);font-size:1.3rem}
   .upd-bar{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;background:var(--clay);color:var(--on-clay);border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}
   /* ---- night mode ---- */
   html.th-night{--cream:#121010;--white:#1e1a17;--sand:#3a322b;--muted:#b0a294;--txt:#f4eadf;--body:#e6dbcf;--field:#191512;--panel:#050404;--ink:#050404;--good:#6cc070;--bad:#ff7a6e;color-scheme:dark}
@@ -249,6 +252,7 @@
 <main id="main"></main>
 <nav class="tabs" id="tabs">
   <button data-tab="home"><span class="ic">🏠</span>Home</button>
+  <button data-tab="start"><span class="ic">🚦</span>Start</button>
   <button data-tab="setups"><span class="ic">📋</span>Setups</button>
   <button data-tab="tracks"><span class="ic">🏁</span>Tracks</button>
   <button data-tab="karts"><span class="ic">🏎️</span>Karts</button>
@@ -261,7 +265,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 104; // keep in step with VERSION in sw.js
+const APP_VER = 105; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [], gear: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -380,7 +384,7 @@ function go(t) { tab = t; track(t); document.querySelectorAll("#tabs button").fo
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.tab));
 $("#hdr-more").onclick = () => go("more");
 let raceView = "check", toolView = "calc";
-function render() { if (!(tab === "race" && raceView === "timer")) releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, race: renderRace, tools: renderTools, rules: renderRules, more: renderMore, home: renderHome })[tab](); plateUpdate(); }
+function render() { if (!(tab === "race" && raceView === "timer")) releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, race: renderRace, tools: renderTools, rules: renderRules, more: renderMore, home: renderHome, start: renderStart })[tab](); plateUpdate(); }
 function subNav(items, cur, pick, grid) { // grid: the tabs as boxes that fit the phone (Tools)
   const tile = l => { const i = l.indexOf(" "); return i > 0 ? `<span class="ic">${l.slice(0, i)}</span><span>${l.slice(i + 1)}</span>` : l; };
   $("#main").innerHTML = `<div class="seg subnav${grid ? " tabgrid" : ""}" style="margin-bottom:12px">${items.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === cur ? "on" : ""}">${grid ? tile(l) : l}</button>`).join("")}</div><div id="sub"></div>`;
@@ -2536,11 +2540,11 @@ const TRACK_DIR = [
     notes: "Indoor kart race put on by Goddard Race Promotions and Burris Racing. Warm-up for the Jackie Finnell Tribute Race. Classes (weight): Jr 1 Red 250, Jr 2 Green 275, Jr 3 Purple 295, Jr 3 Pro Purple 310, Ducar 350 and 375 (open tire), Clone 325, 350, 375 and 410, Stock Appearing 365 (open tire), SBO 14.5 390 (open tire), RWYB (open tire). $25 gate, kids 6 and under $10 if not racing, $5 transponder fee.",
     nights: "Jan 29–30, 2027. Friday: Ducar 375 night race, gates 5 PM. Saturday: gates 10 AM, registration 10:15–12:30, drivers' meeting 12:45, practice 1 PM, then qualifying and features. Feb 6, 2027 (Saturday): Jackie Finnell Tribute Race, gates 8 AM, practice 11 AM, Burris 33A tires in all classes, $25 gate and $5 transponder fee per class.",
     fb: "https://www.facebook.com/GoddardRacePromotions",
-    schedule: [{ date: "2027-01-29", time: "5:00 PM", note: "Russellville Indoors: Friday night Ducar 375 race (gates 5 PM)" }, { date: "2027-01-30", time: "10:00 AM", note: "Russellville Indoors: Jackie Finnell Tribute warm-up (gates 10 AM, practice 1 PM)" }, { date: "2027-02-06", time: "8:00 AM", note: "Russellville Indoors: Jackie Finnell Tribute Race (gates 8 AM, practice 11 AM, Burris 33A tires)" }] },
+    schedule: [{ date: "2027-01-29", time: "5:00 PM", note: "Russellville Indoors: Friday night Ducar 375 race (gates 5 PM)" }, { date: "2027-01-30", time: "10:00 AM", note: "Russellville Indoors: Jackie Finnell Tribute warm-up (gates 10 AM, practice 1 PM)" }, { date: "2027-02-06", time: "8:00 AM", note: "Russellville Indoors: Jackie Finnell Tribute Race (gates 8 AM, practice 11 AM, Burris 33A tires)", big: true }] },
   { key: "triplet", name: "Triple T Raceway", place: "Saint Pauls, NC", lat: 34.807, lon: -78.971, locName: "Saint Pauls, NC", rules: "Track rules",
     notes: "Dirt oval kart track at 11 Raceway Drive, Saint Pauls, NC. Runs the winter Frostbite Series with Florence Kartway and other tracks: open tire on all clone classes, Reaper on all Ducars.",
     nights: "Frostbite Series (winter), 3 races: Dec 19, 2026 (race #1), Jan 16, 2027 (race #2) and Feb 6, 2027 (final race #3). Gates open 9 AM, practice begins 11 AM. Compete in all three and get one free entry to the final race ($50 value). All payouts guaranteed. Check their Facebook for classes and parking.",
-    fb: "https://www.facebook.com/tripletkartracing", schedule: [{ date: "2026-12-19", time: "9:00 AM", note: "Frostbite Series race #1 at Triple T Raceway (gates 9 AM, practice 11 AM)" }, { date: "2027-01-16", time: "9:00 AM", note: "Frostbite Series race #2 at Triple T Raceway (gates 9 AM, practice 11 AM)" }, { date: "2027-02-06", time: "9:00 AM", note: "Frostbite Series final race #3 at Triple T Raceway (gates 9 AM, practice 11 AM)" }] },
+    fb: "https://www.facebook.com/tripletkartracing", schedule: [{ date: "2026-12-19", time: "9:00 AM", note: "Frostbite Series race #1 at Triple T Raceway (gates 9 AM, practice 11 AM)" }, { date: "2027-01-16", time: "9:00 AM", note: "Frostbite Series race #2 at Triple T Raceway (gates 9 AM, practice 11 AM)" }, { date: "2027-02-06", time: "9:00 AM", note: "Frostbite Series final race #3 at Triple T Raceway (gates 9 AM, practice 11 AM)", big: true }] },
   { key: "burg", name: "Burg Raceway", place: "Greensburg, KY", lat: 37.261, lon: -85.499, locName: "Greensburg, KY", rules: "Track rules",
     notes: "Kart track at 456 Thompson Rd, Greensburg, KY. 2027 classes: Baby Burgs (79cc Predator; gear restriction and remote kill to be released later); Purestock 350 Tread (212 Predator unopened box and tread tires required; motor must have red fuel linkage and chain guard; motor stays at the track and can be redeemed at season end; motors and tires are numbered, and you draw for tires and motor each race); Clone 380 Tread (Clone Light, Medium, Heavy, Super Heavy, Sumo); Limited (370 OHV / 350 Flathead, run together); Flathead 360; Purestock 400; Junior Restricted; Purestock 350; RWYB. As of now the points race is Burris tires only, open tread.", nights: "2027 season: 34 race nights, almost every Saturday from March 20 to November 20. Memorial Day race is Monday, May 31. Points nights: Apr 24, May 29, Jun 26, Jul 31, Aug 28, Sep 25 and Oct 30 (last points). Autism Awareness race Aug 7. Last race Nov 20. Dates are from their 2027 flyer. Check their Facebook for changes.",
     fb: "https://www.facebook.com/profile.php?id=61565341769074", schedule: [
@@ -2554,7 +2558,7 @@ const TRACK_DIR = [
       { date: "2027-05-08", note: "Race night" },
       { date: "2027-05-15", note: "Race night" },
       { date: "2027-05-29", note: "Points race" },
-      { date: "2027-05-31", note: "Memorial Day race" },
+      { date: "2027-05-31", note: "Memorial Day race", big: true },
       { date: "2027-06-05", note: "Race night" },
       { date: "2027-06-12", note: "Race night" },
       { date: "2027-06-19", note: "Race night" },
@@ -2619,7 +2623,7 @@ const TRACK_DIR = [
   { key: "morrison", name: "Morrison Speedway", place: "Morrison, TN", lat: 35.603, lon: -85.920, locName: "Morrison, TN", rules: "AKRA",
     notes: "2138 Smoot Rd, Morrison, TN. Clone classes run AKRA or NKA engine rules, Burris tires in most classes, AKTPA insurance. Classes (2025): kid plate classes Beginner Red 235, Red 250, Green 275, Purple 285, Blue 300, JR Clone 325 · Clone Lite 325, Medium 350, Heavy 375, Super Heavy 425, Sumo 450 · Tru Box Medium 350, Heavy 375, Super Heavy 425 · JR Predator 325 · DUCAR 375 · Stock Flathead 365 · Super Box 365 · 14.5 Small Block Open 365 · RWYB. Kids 15 and up may run adult classes. Leader starts inside the starting box; 1 restart allowed; 2 cautions or 2 laps down = black flag.",
     nights: "Saturdays, about twice a month from late February to October, with lots of money races (Graveyard 100, UAS Grand Nationals). Big race: the 4th Annual Nathan Chappell Top Gun Shootout, Saturday April 24, 2027 (Goddard Race Promotions). 2027 dates go up on their Facebook page.",
-    fb: "https://www.facebook.com/profile.php?id=100063598399750", schedule: [{ date: "2027-03-13", note: "M2W 3rd Annual Spring Thaw (Burris)" }, { date: "2027-04-24", note: "4th Annual Nathan Chappell Top Gun Shootout" }] },
+    fb: "https://www.facebook.com/profile.php?id=100063598399750", schedule: [{ date: "2027-03-13", note: "M2W 3rd Annual Spring Thaw (Burris)" }, { date: "2027-04-24", note: "4th Annual Nathan Chappell Top Gun Shootout", big: true }] },
   { key: "hrw", name: "HRW Indoor National Series", place: "Greenville, KY", lat: 37.237, lon: -87.159, locName: "Greenville, KY", size: "Indoor", rules: "Track rules",
     notes: "Indoor winter kart racing at Greenville, KY (3705 State Route 1380, Powderly, KY). Two-day race weekends, November to March.",
     nights: "Winter 2026–27: two-day weekends, Fri & Sat (Christmas weekend is Sat practice, Sun racing). Times and classes are on their Facebook page.",
@@ -2643,15 +2647,15 @@ const TRACK_DIR = [
   { key: "221speedway", name: "221 Speedway", place: "Wrens, GA", lat: 33.208, lon: -82.392, locName: "Wrens, GA", rules: "Track rules",
     notes: "Dirt kart track in Wrens, GA (Jefferson County), reopened in 2026 under new owner Josh Antley. Classes from age 5 to adults. Part of the Georgia Tread Challenge Series (GTCS), a new 7-race treaded kart series in 2027. Race director: Tony Pennington. Series page: facebook.com/profile.php?id=61592618551444.",
     nights: "GTCS Round 1, the New Year's Derby: Saturday January 16, 2027 (moved from Jan 9). GTCS Round 7 (season finale), the Never Forget Classic: Saturday September 11, 2027. Other race dates are on the track's and the series' Facebook pages.",
-    fb: "https://www.facebook.com/profile.php?id=61592618551444", schedule: [{ date: "2027-01-16", note: "GTCS Round 1: New Year's Derby" }, { date: "2027-09-11", note: "GTCS Round 7 (finale): Never Forget Classic at 221 Speedway" }] },
+    fb: "https://www.facebook.com/profile.php?id=61592618551444", schedule: [{ date: "2027-01-16", note: "GTCS Round 1: New Year's Derby", big: true }, { date: "2027-09-11", note: "GTCS Round 7 (finale): Never Forget Classic at 221 Speedway" }] },
   { key: "sidetrack", name: "Side Track Speedway", place: "Keysville, GA", lat: 33.234, lon: -82.232, locName: "Keysville, GA", rules: "Track rules",
     notes: "Dirt kart track at 1765 Side Track Rd, Keysville, GA 30816. Part of the Georgia Tread Challenge Series (GTCS), a new 7-race treaded kart series in 2027. Race director: Tony Pennington. Series page: facebook.com/profile.php?id=61592618551444.",
     nights: "GTCS Round 2, the Cupid Clash: Saturday February 13, 2027. Other race dates are on their Facebook page.",
-    fb: "https://www.facebook.com/profile.php?id=100087524291754", schedule: [{ date: "2027-02-13", note: "GTCS Round 2: Cupid Clash" }] },
+    fb: "https://www.facebook.com/profile.php?id=100087524291754", schedule: [{ date: "2027-02-13", note: "GTCS Round 2: Cupid Clash", big: true }] },
   { key: "monticelloga", name: "Monticello Kart Racing", place: "Monticello, GA", lat: 33.305, lon: -83.683, locName: "Monticello, GA", rules: "Track rules",
     notes: "Non-profit dirt kart track at 500 Ted Sauls Rd, Monticello, GA, about 30 miles from Macon. Listed as $10 gate, $15 a class. Part of the Georgia Tread Challenge Series (GTCS), a new 7-race treaded kart series in 2027. Race director: Tony Pennington. Series page: facebook.com/profile.php?id=61592618551444.",
     nights: "Fridays. GTCS Round 3, the Shamrock Showdown: Saturday March 6, 2027. Check their Facebook for dates.",
-    fb: "https://www.facebook.com/MonticelloKartRacing", schedule: [{ date: "2027-03-06", note: "GTCS Round 3: Shamrock Showdown" }] },
+    fb: "https://www.facebook.com/MonticelloKartRacing", schedule: [{ date: "2027-03-06", note: "GTCS Round 3: Shamrock Showdown", big: true }] },
   { key: "bir", name: "B.I.R. Speedway", place: "Boaz, AL", lat: 34.201, lon: -86.166, locName: "Boaz, AL", rules: "Track rules",
     notes: "Dirt kart track in Boaz, AL. NKA clone rules (section 40.4) for the plate and beginner classes. Classes they've run: Beginner, Beginner A, Beginner K, Super Stock, Box Stock, B.I.R. Bellas (ladies), Red Plate, Blue Plate, Clone, RWYB, Southern Unlimited. Big race: the Rusty Nance Memorial.",
     nights: "No 2027 dates yet. Check their Facebook group (b.i.r speedway) for dates and events.",
@@ -2688,7 +2692,7 @@ const TRACK_DIR = [
     notes: "1/4-mile clay dirt oval kart track in East Tennessee, home of the East Tennessee Championship Series. Runs HBM Reaper tires (switched from Burris a couple of years ago). Classes include Clone 375, Ducar 385, 100cc and RWYB. Contact Sarah: ashwayspeedway2022@gmail.com or (865) 388-4030.",
     nights: "2027 East Tennessee Championship Series points races (Saturdays): Mar 27, Apr 17, May 15, Jun 19, Jul 17, Aug 21. Rain dates Sep 11, Oct 9, Oct 16, Nov 6. Special events: Summer Shootout May 8, September Sizzler Sep 4, The Giveback (M2W) Sep 18, Cancer Benefit Oct 23, Toys for Tots Nov 13.",
     fb: "https://www.facebook.com/AshwaySpeedway",
-    schedule: [{ date: "2027-03-27", note: "Ashway: ETCS points race #1" }, { date: "2027-04-17", note: "Ashway: ETCS points race #2" }, { date: "2027-05-08", note: "Ashway: Summer Shootout" },
+    schedule: [{ date: "2027-03-27", note: "Ashway: ETCS points race #1" }, { date: "2027-04-17", note: "Ashway: ETCS points race #2" }, { date: "2027-05-08", note: "Ashway: Summer Shootout", big: true },
       { date: "2027-05-15", note: "Ashway: ETCS points race #3" }, { date: "2027-06-19", note: "Ashway: ETCS points race #4" }, { date: "2027-07-17", note: "Ashway: ETCS points race #5" },
       { date: "2027-08-21", note: "Ashway: ETCS points race #6" }, { date: "2027-09-04", note: "Ashway: September Sizzler" }, { date: "2027-09-18", note: "Ashway: The Giveback (M2W)" },
       { date: "2027-10-23", note: "Ashway: Cancer Benefit race" }, { date: "2027-11-13", note: "Ashway: Toys for Tots race" }] },
@@ -2698,12 +2702,12 @@ const TRACK_DIR = [
     rulesUrl: "https://floridakartingseries.com/Classes.html", rulesLabel: "FKS classes & rules",
     fb: "https://www.facebook.com/VegaDirtSeriesFL",
     schedule: [{ date: "2027-01-23", note: "Florida Karting Series Race 1 (The Speedway Park)" }, { date: "2027-02-27", note: "Florida Karting Series Race 2 (Callahan Speedway)" },
-      { date: "2027-04-02", note: "JK79 Jason Kimball Memorial, day 1 (Cross Roads Motorplex, Jasper FL)" }, { date: "2027-04-03", note: "JK79 Jason Kimball Memorial 79, day 2" },
+      { date: "2027-04-02", note: "JK79 Jason Kimball Memorial, day 1 (Cross Roads Motorplex, Jasper FL)", big: true }, { date: "2027-04-03", note: "JK79 Jason Kimball Memorial 79, day 2", big: true },
       { date: "2027-04-24", note: "Florida Karting Series Race 4 (The Speedway Park)" }, { date: "2027-05-22", note: "Florida Karting Series Race 5 (Callahan Speedway)" }] },
   { key: "burbank", name: "Burbank Speedway", place: "Fort McCoy, FL", lat: 29.361, lon: -81.981, locName: "Fort McCoy, FL", rules: "Track rules",
     notes: "Dirt kart track at 9680 NE 100th Ave, Fort McCoy, FL (near Ocala). Open karts need a transponder pouch on the front steering column. Juice Box races at intermission. No animals allowed on the property. Bring bug spray! Phone (352) 427-2944. Big race: the Lil Shane Memorial for Open karts in October.",
     nights: "Friday nights. 2027: Mar 12 & 26 (Paul Zackery Memorial on the 26th), Apr 9 & 23, May 7 & 21, Jun 4 & 18, Jul 2, Aug 27, Sep 10 & 24, Oct 8 & 24 (Lil Shane Memorial), Nov 5 & 19.",
-    fb: "https://www.facebook.com/BurbankSpeedway", schedule: [{ date: "2027-03-12", note: "Burbank Speedway" }, { date: "2027-03-26", note: "Burbank Speedway · Paul Zackery Memorial" }, { date: "2027-04-09", note: "Burbank Speedway" }, { date: "2027-04-23", note: "Burbank Speedway" }, { date: "2027-05-07", note: "Burbank Speedway" }, { date: "2027-05-21", note: "Burbank Speedway" }, { date: "2027-06-04", note: "Burbank Speedway" }, { date: "2027-06-18", note: "Burbank Speedway" }, { date: "2027-07-02", note: "Burbank Speedway" }, { date: "2027-08-27", note: "Burbank Speedway" }, { date: "2027-09-10", note: "Burbank Speedway" }, { date: "2027-09-24", note: "Burbank Speedway" }, { date: "2027-10-08", note: "Burbank Speedway" }, { date: "2027-10-24", note: "Burbank Speedway · Lil Shane Memorial (posted as Oct 24, a Sunday; check their page)" }, { date: "2027-11-05", note: "Burbank Speedway" }, { date: "2027-11-19", note: "Burbank Speedway" }] },
+    fb: "https://www.facebook.com/BurbankSpeedway", schedule: [{ date: "2027-03-12", note: "Burbank Speedway" }, { date: "2027-03-26", note: "Burbank Speedway · Paul Zackery Memorial", big: true }, { date: "2027-04-09", note: "Burbank Speedway" }, { date: "2027-04-23", note: "Burbank Speedway" }, { date: "2027-05-07", note: "Burbank Speedway" }, { date: "2027-05-21", note: "Burbank Speedway" }, { date: "2027-06-04", note: "Burbank Speedway" }, { date: "2027-06-18", note: "Burbank Speedway" }, { date: "2027-07-02", note: "Burbank Speedway" }, { date: "2027-08-27", note: "Burbank Speedway" }, { date: "2027-09-10", note: "Burbank Speedway" }, { date: "2027-09-24", note: "Burbank Speedway" }, { date: "2027-10-08", note: "Burbank Speedway" }, { date: "2027-10-24", note: "Burbank Speedway · Lil Shane Memorial (posted as Oct 24, a Sunday; check their page)" }, { date: "2027-11-05", note: "Burbank Speedway" }, { date: "2027-11-19", note: "Burbank Speedway" }] },
   { key: "paradise", name: "Paradise Raceway", place: "Sellers, SC", lat: 34.284, lon: -79.474, locName: "Sellers, SC", rules: "Track rules",
     notes: "Dirt kart track at 1518 Paradise Dr, Sellers, SC (between Sellers and Latta). Hosts WKA Dirt Series races and its own Triple Crown. Big race: the Wayne Poole Memorial ($10,092 to win in 2026, pays top 10, livestreamed on RevX TV) during the two-day Thanksgiving in Paradise.",
     nights: "The 2027 schedule isn't posted yet. Thanksgiving in Paradise (Wayne Poole Memorial) is Thanksgiving weekend each year. Watch their Facebook page.",
@@ -2713,8 +2717,8 @@ const TRACK_DIR = [
     nights: "53rd Daytona KartWeek Dirt Championships at the Daytona International Speedway Flat Track: registration at the track Dec 26, racing Dec 27 (Grand Nationals), Dec 28 and Dec 29 (WKA All-Stars), rain date Dec 30, 2026. Pre-entry (optional, saves money) closes Dec 18 at raceselect.com. Parking questions: Savanna, 704-914-5550. The 2027 series schedule isn't out yet.",
     rulesUrl: "https://www.worldkarting.com/series/speedway-dirt/", rulesLabel: "WKA dirt rules & eligibility",
     fb: "https://www.facebook.com/wkadirt",
-    schedule: [{ date: "2026-12-26", note: "Daytona KartWeek: registration at the track" }, { date: "2026-12-27", note: "Daytona KartWeek Dirt, day 1: WKA Grand Nationals" },
-      { date: "2026-12-28", note: "Daytona KartWeek Dirt, day 2" }, { date: "2026-12-29", note: "Daytona KartWeek Dirt, day 3: WKA All-Stars" }] },
+    schedule: [{ date: "2026-12-26", note: "Daytona KartWeek: registration at the track" }, { date: "2026-12-27", note: "Daytona KartWeek Dirt, day 1: WKA Grand Nationals", big: true },
+      { date: "2026-12-28", note: "Daytona KartWeek Dirt, day 2" }, { date: "2026-12-29", note: "Daytona KartWeek Dirt, day 3: WKA All-Stars", big: true }] },
   { key: "m2w", name: "M2W Promotions (Burris Nationals)", place: "Races at Morrison (TN), The Farm Track (KY), Talladega Raceway Park (AL), Smoky Mountain Speedway (Maryville, TN) & Tony Stewart Speedway (Columbus, IN)", lat: 39.201, lon: -85.921, locName: "Columbus, IN", rules: "Track rules",
     notes: "\"Races for the racer, by racers.\" Promoter of big Burris-tire money races, including the Burris Nationals (451 entries in 18 classes in 2026, with National classes like Jr 1 Green, Jr 2 Purple, Jr 3 Blue, Clone Heavy, Super Heavy and Senior Champ). Contact: m2wpromotions@gmail.com.",
     nights: "2027 season: Mar 13 3rd Annual Spring Thaw (Morrison Speedway, TN), May 22 3rd Annual Haystack Hustle (The Farm Track, Science Hill, KY), Jul 31 Burris Bash (Talladega Raceway Park, AL), Aug 28 The Colossal (Smoky Mountain Speedway, Maryville, TN), Oct 2 14th Annual Burris Nationals (Tony Stewart Speedway, Columbus, IN).",
@@ -2725,7 +2729,7 @@ const TRACK_DIR = [
     notes: "1/5-mile dirt kart track at 1446 Surber Road, Science Hill, KY. Family fun. Big race: the Doodle Tribute in October, a big-money spec-tire race (Burris M-33 treads bought at the track, no tire modifications, dirty tire rule) with a Friday powder puff and buddy race. Parking and questions: call or text Jojo at (606) 271-1433.",
     nights: "2027: M2W Promotions' 3rd Annual Haystack Hustle on Saturday May 22. The Doodle Tribute is in October. Other dates are posted on their Facebook page.",
     fb: "https://www.facebook.com/profile.php?id=100089965664766",
-    schedule: [{ date: "2027-05-22", note: "M2W Haystack Hustle at The Farm Track" }] },
+    schedule: [{ date: "2027-05-22", note: "M2W Haystack Hustle at The Farm Track", big: true }] },
   { key: "champion", name: "Champion Speedway Kartway", place: "Nichols, NY", lat: 42.021, lon: -76.367, locName: "Nichols, NY", rules: "Track rules",
     notes: "Dirt kart track at 227 Old Narrows Road, Nichols, NY 13812. Phone (585) 739-9612, eastcoastspeedway@hotmail.com, championkartway.com. Classes (2025 rules): DXMP Jr. 1, 2 and 3 (box stock Predator 212 with restrictor plates), Peewee and Jr Ghost, AKRA/NKA Clone (375 lb), Xtreme Budget Treadators, Ghost 360/410 and Hobby stock. Box stock Predator classes are claimer classes ($160 claim). Helmet, neck brace, jacket and gloves required; junior karts need a labeled remote kill switch.",
     nights: "The 2027 schedule isn't posted yet. Watch their Facebook page.",
@@ -2733,7 +2737,7 @@ const TRACK_DIR = [
   { key: "593", name: "593 Motorsports", place: "Centreville, MS", lat: 31.090, lon: -91.068, locName: "Centreville, MS", rules: "Track rules",
     notes: "Dirt kart track at 1585 Ash Rd, Centreville, MS (Baton Rouge area). Their 2026 rule book is linked on their Facebook page.",
     nights: "Saturdays, about twice a month, with a Winter Points Series from late October to December. No 2027 dates yet. Check their Facebook for dates, which are subject to rain-outs.",
-    fb: "https://www.facebook.com/593Club", schedule: [{ date: "2026-12-12", note: "593 Winter Points Series, night 17" }] }, { key: "talladega", name: "Talladega Raceway Park", place: "Eastaboga, AL", lat: 33.606, lon: -86.021, locName: "Eastaboga, AL", rules: "Track rules", notes: "Kart racing track in Eastaboga, AL. Track website: talladegaracewaypark.com.", nights: "2027 schedule posted by the track: Saturdays from March 6 to November 13. 2026 track champion banquet: Saturday, February 13, 2027.", fb: "https://www.facebook.com/talladegaracewaypark", schedule: [{ date: "2027-03-06", note: "2027 Frostbuster" }, { date: "2027-04-03", note: "Spring Break Bash" }, { date: "2027-04-17", note: "2027 Maxx Daddy" }, { date: "2027-06-12", note: "June Jam" }, { date: "2027-07-17", note: "TRP Summer Sizzler" }, { date: "2027-07-31", note: "M2W Promotions event" }, { date: "2027-08-21", note: "Back to School Bash" }, { date: "2027-09-04", note: "Fall Classic" }, { date: "2027-09-18", note: "September Stampede" }, { date: "2027-10-09", note: "Alabama Kart Nationals" }, { date: "2027-10-23", note: "Halloween Havoc" }, { date: "2027-11-13", note: "2028 Frostbuster Qualifier" }] },
+    fb: "https://www.facebook.com/593Club", schedule: [{ date: "2026-12-12", note: "593 Winter Points Series, night 17" }] }, { key: "talladega", name: "Talladega Raceway Park", place: "Eastaboga, AL", lat: 33.606, lon: -86.021, locName: "Eastaboga, AL", rules: "Track rules", notes: "Kart racing track in Eastaboga, AL. Track website: talladegaracewaypark.com.", nights: "2027 schedule posted by the track: Saturdays from March 6 to November 13. 2026 track champion banquet: Saturday, February 13, 2027.", fb: "https://www.facebook.com/talladegaracewaypark", schedule: [{ date: "2027-03-06", note: "2027 Frostbuster", big: true }, { date: "2027-04-03", note: "Spring Break Bash", big: true }, { date: "2027-04-17", note: "2027 Maxx Daddy", big: true }, { date: "2027-06-12", note: "June Jam", big: true }, { date: "2027-07-17", note: "TRP Summer Sizzler" }, { date: "2027-07-31", note: "M2W Promotions event" }, { date: "2027-08-21", note: "Back to School Bash" }, { date: "2027-09-04", note: "Fall Classic" }, { date: "2027-09-18", note: "September Stampede" }, { date: "2027-10-09", note: "Alabama Kart Nationals" }, { date: "2027-10-23", note: "Halloween Havoc" }, { date: "2027-11-13", note: "2028 Frostbuster Qualifier" }] },
   { key: "smokymountainspeedway", name: "Smoky Mountain Speedway", place: "Maryville, TN", lat: 35.756, lon: -83.970, locName: "Maryville, TN", rules: "Track rules",
     notes: "Smoky Mountain Speedway, Maryville, TN. Dirt oval. Track website: smokymountainspeedway.com.", nights: "The only 2027 date we have so far: M2W Promotions' The Colossal on Aug 28. Check the track's website for its own schedule.",
     fb: "https://www.facebook.com/SmokyMtnSpeed", schedule: [{ date: "2027-08-28", note: "M2W The Colossal at Smoky Mountain Speedway" }] },
@@ -3495,6 +3499,27 @@ function homeNews() {
   const all = []; TRACK_DIR.forEach(d => (d.schedule || []).filter(x => x.date >= t0 && x.date <= lim).forEach(x => all.push({ x, d })));
   return { mine: false, list: all.sort((a, b) => a.x.date.localeCompare(b.x.date)).slice(0, 5) };
 }
+// Start tab: the three steps for a new racer. Each step ticks off once it is done.
+function renderStart() {
+  $("#hdr-sub").textContent = "Start";
+  const m = $("#main"), kd = db.karts.length > 0, td = db.tracks.length > 0, sd = db.setups.length > 0;
+  const needN = db.parts.filter(p => p.list === "need" && !p.got).length;
+  const tiles = [["setup", "＋", "New setup"], ["timer", "⏱️", "Lap timer"], ["calc", "🧮", "Gear calc"], ["parts", "🛒", "Parts list" + (needN ? ` (${needN})` : "")], ["check", "✅", "Checklist"], ["rules", "📖", "Rules"]];
+  m.innerHTML = `<h2>Start here</h2>
+    <p class="muted">Three quick steps to get going. Your setups stay on your phone unless you send them. No sign-up.</p>
+    <div class="card"><div class="title">${kd ? "✅ " : ""}1 · Add your kart</div><p class="muted">Class, chassis, engine and tires.</p>
+      <button class="btn sm ${kd ? "ghost" : ""}" id="st-s1">${kd ? "＋ Add another kart" : "＋ Add your kart"}</button></div>
+    <div class="card"><div class="title">${td ? "✅ " : ""}2 · Add your track</div><p class="muted">Every setup is saved to a track, because what works at one track won't work at another.</p>
+      <button class="btn sm ${td ? "ghost" : ""}" id="st-s2">${td ? "＋ Add another track" : "＋ Add your track"}</button></div>
+    <div class="card"><div class="title">${sd ? "✅ " : ""}3 · Save your first setup</div><p class="muted">Stagger, pressures, gear, weights, and how it handled.</p>
+      <button class="btn sm ${sd ? "ghost" : ""}" id="st-s3">＋ Save a setup</button></div>
+    <h2>Quick tools</h2>
+    <div class="tiles">${tiles.map(([v, ic, l]) => `<button type="button" data-hgo="${v}"><span class="ic">${ic}</span>${esc(l)}</button>`).join("")}</div>`;
+  $("#st-s1").onclick = () => kartForm();
+  $("#st-s2").onclick = () => trackForm();
+  $("#st-s3").onclick = () => setupForm(null, {});
+  m.querySelectorAll("[data-hgo]").forEach(b => b.onclick = () => homeGo(b.dataset.hgo));
+}
 function renderHome() {
   $("#hdr-sub").textContent = "Pit Notebook";
   const m = $("#main"), R = homeRacer(), t0 = today();
@@ -3502,11 +3527,8 @@ function renderHome() {
   const newbie = !db.karts.length && !db.setups.length;
   // racer greeting
   let hero;
-  if (newbie) hero = `<div class="hero"><div class="hero-txt"><div class="hi">Welcome to Stagger</div><div class="sub2">Your pit notebook for dirt oval karts. Three quick steps to get going:</div></div></div>
-    <div class="card"><div class="steps3">
-      <button class="btn ${db.karts.length ? "ghost" : ""}" id="hm-s1">1 · Add your kart</button>
-      <button class="btn ${db.tracks.length ? "ghost" : ""}" id="hm-s2">2 · Add your track</button>
-      <button class="btn ghost" id="hm-s3">3 · Save your first setup</button></div>
+  if (newbie) hero = `<div class="hero"><div class="hero-txt"><div class="hi">Welcome to Stagger</div><div class="sub2">Your pit notebook for dirt oval karts. Three quick steps get you going.</div></div></div>
+    <div class="card"><button class="btn full" data-hgo="start">🚦 Start here</button>
       <p class="hint" style="margin-top:8px">Your setups stay on your phone unless you send them. No sign-up.</p></div>`;
   else { const k = R && R.k, d = R && R.d, a = d ? seasonAge(d.birth, seasonYear()) : null;
     hero = `<div class="hero">${d && d.photo ? `<img id="hm-photo" alt="" hidden>` : `<div class="hero-ph">${k && k.number ? esc(k.number) : "🏁"}</div>`}
@@ -3525,9 +3547,6 @@ function renderHome() {
   else next = `<div class="card nextrace"><div class="nr-top"><span class="nr-lbl">🏁 Next race</span></div>
       <div class="sub" style="margin:4px 0 8px">No race nights on your calendar yet. Add one and you'll get a countdown and the race-night weather right here.</div>
       <button class="btn sm" data-hgo="cal">📅 Add a race night</button></div>`;
-  // shortcuts
-  const needN = db.parts.filter(p => p.list === "need" && !p.got).length;
-  const tiles = [["setup", "＋", "New setup"], ["timer", "⏱️", "Lap timer"], ["calc", "🧮", "Gear calc"], ["parts", "🛒", "Parts list" + (needN ? ` (${needN})` : "")], ["check", "✅", "Checklist"], ["rules", "📖", "Rules"]];
   // attention
   const att = homeAttention();
   // season
@@ -3535,8 +3554,8 @@ function renderHome() {
   // news
   const N = homeNews();
   const tip = TIPS[(dayNum() + tipShift) % TIPS.length];
-  m.innerHTML = `${hero}${next}
-    <div class="tiles">${tiles.map(([v, ic, l]) => `<button type="button" data-hgo="${v}"><span class="ic">${ic}</span>${esc(l)}</button>`).join("")}</div>
+  const bigCard = homeBigCard(), mapCard = homeMapCard();
+  m.innerHTML = `${hero}${next}${bigCard}${mapCard}
     ${newbie ? "" : `<h2>Needs attention</h2>
     ${att.length ? `<div class="card att">${att.map(([lvl, txt, act]) => `<button type="button" class="att-row att-${lvl}" data-hgo="${esc(act)}"><span class="dot"></span><span>${esc(txt)}</span><span class="chev">›</span></button>`).join("")}</div>`
       : `<div class="card"><div class="title">✅ All caught up</div><div class="sub">Nothing due on your karts, no parts to buy, no sponsors waiting on a thank-you.</div></div>`}
@@ -3557,7 +3576,6 @@ function renderHome() {
     <div class="card tipcard"><div class="title">💡 Tip of the day</div><p style="margin:6px 0 8px">${esc(tip)}</p><button class="btn sm ghost" id="hm-tip">Next tip</button></div>
     <div class="row" style="justify-content:center;margin-top:6px"><button class="btn sm ghost" id="hm-look">🎨 Change the look</button></div>`;
   // wiring
-  if (newbie) { $("#hm-s1").onclick = () => kartForm(); $("#hm-s2").onclick = () => trackForm(); $("#hm-s3").onclick = () => setupForm(null, {}); }
   m.querySelectorAll("[data-hgo]").forEach(b => b.onclick = () => homeGo(b.dataset.hgo));
   m.querySelectorAll("[data-hk]").forEach(b => b.onclick = () => { look().homeKart = b.dataset.hk; save(); applyLook(); renderHome(); });
   m.querySelectorAll("[data-addev]").forEach(b => b.onclick = () => { const [tid, date] = b.dataset.addev.split("|"), t = trackById(tid), d = dirFor(t), x = d && d.schedule.find(y => y.date === date);
@@ -3565,8 +3583,82 @@ function renderHome() {
     save(); toast("Added to your calendar ✓"); renderHome(); });
   $("#hm-tip").onclick = () => { tipShift++; renderHome(); };
   $("#hm-look").onclick = lookForm;
+  m.querySelectorAll("[data-dir]").forEach(b => b.onclick = () => dirSheet(b.dataset.dir));
+  const mapEl = $("#hm-map"); if (mapEl) drawTrackMap(mapEl);
   if (nx) fillForecasts([nx]);
   const img = $("#hm-photo"); if (img && R && R.d) photoGet(R.d.photo).then(b => { if (b && document.body.contains(img)) { img.src = URL.createObjectURL(b); img.hidden = false; } else if (document.body.contains(img)) img.outerHTML = `<div class="hero-ph">🏁</div>`; }).catch(() => {});
+}
+// ---------- HOME: BIG RACES AND TRACK MAP ----------
+// Big races: race days the directory marks big: true, for the next six months, soonest first.
+function bigRaces() {
+  const t0 = today(), lim = dayShift(t0, 183), out = [];
+  TRACK_DIR.forEach(d => (d.schedule || []).forEach(x => { if (x.big && x.date >= t0 && x.date <= lim) out.push({ x, d }); }));
+  return out.sort((a, b) => a.x.date.localeCompare(b.x.date));
+}
+function homeBigCard() {
+  const B = bigRaces();
+  return `<h2>Big races coming up</h2><div class="card" style="max-height:380px;overflow:auto">${B.length ? B.map(o => {
+      const dt = new Date(o.x.date + "T12:00");
+      return `<button type="button" class="news bigrow" data-dir="${esc(o.d.key)}"><div class="nd"><b>${dt.toLocaleDateString(undefined, { month: "short" })}</b><span>${dt.getDate()}</span></div>
+        <div style="flex:1;min-width:0"><div class="title" style="font-size:.95rem">${esc(o.x.note)}</div><div class="sub">${esc(o.d.name)}${o.d.place ? " · " + esc(o.d.place) : ""}</div></div><span class="chev">›</span></button>`;
+    }).join("") : `<div class="sub">No big races posted yet.</div>`}
+    <p class="hint" style="margin-top:8px">From each track's schedule. Tap a race for the track's details. Always check the track's page for rainouts.</p></div>`;
+}
+function homeMapCard() {
+  const n = TRACK_DIR.filter(d => typeof d.lat === "number" && typeof d.lon === "number").length;
+  return `<h2>Track map</h2><div class="card"><div id="hm-map" class="trackmap"><div class="sub" style="padding:14px">Loading the map…</div></div>
+    <p class="hint" style="margin-top:8px">${n} tracks. Tap a pin for the track's details. The map needs an internet connection.</p></div>`;
+}
+// A track from the directory: everything we have for it (dates, rules, notes, links). Opened from the big races and the map.
+function dirSheet(key) {
+  const d = TRACK_DIR.find(x => x.key === key); if (!d) return;
+  const dt = x => new Date(x.date + "T12:00");
+  const sched = (d.schedule || []).filter(x => x.date >= today()).sort((a, b) => a.date.localeCompare(b.date)), next = sched[0];
+  const rows = sched.map(x => `<div class="news"><div class="nd"><b>${dt(x).toLocaleDateString(undefined, { month: "short" })}</b><span>${dt(x).getDate()}</span></div>
+      <div style="flex:1;min-width:0"><div class="title" style="font-size:.95rem">${esc(x.note || "Race night")}</div><div class="sub">${esc([x.time || d.time, x.big ? "Big race" : ""].filter(Boolean).join(" · "))}</div></div></div>`).join("");
+  sheet(`<h2>${esc(d.name)} <button class="x" data-close>×</button></h2>
+    <p class="muted">${esc([d.place, d.size].filter(Boolean).join(" · "))}</p>
+    ${next ? `<div class="card"><div class="title">🏁 Next race</div><div class="sub">${esc(evDate(next.date))}${(next.time || d.time) ? " · " + esc(next.time || d.time) : ""}</div><div class="sub">${esc(next.note || "")}</div></div>` : ""}
+    ${sched.length > 1 ? `<h3>Upcoming dates</h3><div class="card" style="max-height:320px;overflow:auto">${rows}</div>` : ""}
+    ${d.rulesNote ? `<p><b>Rules:</b> ${esc(d.rulesNote)}</p>` : ""}
+    ${d.notes ? `<p>${esc(d.notes)}</p>` : ""}
+    ${d.nights ? `<p class="muted"><b>Race nights:</b> ${esc(d.nights)}</p>` : ""}
+    <div class="row" style="margin-top:10px">${d.fb ? `<a class="btn sm" href="${esc(d.fb)}" target="_blank" rel="noopener">Facebook</a>` : ""}<a class="btn sm ghost" href="https://travis8513-lgtm.github.io/clay-lap/tracks/${esc(d.key)}/" target="_blank" rel="noopener">Track page</a></div>`);
+}
+// The track map. Leaflet and the OpenStreetMap tiles come from the internet, the first time the map opens.
+const MAP_LIB = { css: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css", cssSri: "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=",
+  js: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", jsSri: "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" };
+let mapLib = null, homeMap = null;
+function loadMapLib() {
+  if (window.L) return Promise.resolve(window.L);
+  if (!mapLib) mapLib = new Promise((resolve, reject) => {
+    const css = document.createElement("link"), s = document.createElement("script");
+    const fail = () => { css.remove(); s.remove(); mapLib = null; reject(new Error("map library")); };
+    css.rel = "stylesheet"; css.href = MAP_LIB.css; css.integrity = MAP_LIB.cssSri; css.crossOrigin = "anonymous";
+    s.src = MAP_LIB.js; s.integrity = MAP_LIB.jsSri; s.crossOrigin = "anonymous";
+    s.onload = () => (window.L ? resolve(window.L) : fail()); s.onerror = fail;
+    document.head.appendChild(css); document.head.appendChild(s);
+  });
+  return mapLib;
+}
+function drawTrackMap(el) {
+  loadMapLib().then(L => {
+    if (!document.body.contains(el)) return;               // Home was redrawn while the map loaded
+    if (homeMap) { homeMap.remove(); homeMap = null; }
+    el.innerHTML = "";
+    const map = homeMap = L.map(el, { scrollWheelZoom: false }).setView([36.6, -86.6], 5);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
+    const pts = [];
+    TRACK_DIR.forEach(d => {
+      if (typeof d.lat !== "number" || typeof d.lon !== "number") return;
+      pts.push([d.lat, d.lon]);
+      const next = (d.schedule || []).filter(x => x.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0];
+      L.circleMarker([d.lat, d.lon], { radius: 7, color: "#0a0a0a", weight: 2, fillColor: "#fe5a03", fillOpacity: 1 }).addTo(map)
+        .bindPopup(`<b>${esc(d.name)}</b><br>${esc(d.place || "")}${next ? `<br>Next race: ${esc(evDate(next.date))}` : ""}<br><button type="button" class="btn sm" data-dir="${esc(d.key)}" style="margin-top:6px">Details</button>`);
+    });
+    map.on("popupopen", e => { const b = e.popup.getElement().querySelector("[data-dir]"); if (b) b.onclick = () => { map.closePopup(); dirSheet(b.dataset.dir); }; });
+    if (pts.length) map.fitBounds(pts, { padding: [24, 24] });
+  }, () => { if (document.body.contains(el)) el.innerHTML = `<div class="sub" style="padding:14px">The map needs an internet connection. Try again when you're online.</div>`; });
 }
 function homeGo(a) {
   const [w, x, y] = a.split(":");
@@ -3582,11 +3674,17 @@ function homeGo(a) {
   if (w === "calc" || w === "sponsors" || w === "off") { toolView = w; return go("tools"); }
   if (w === "parts") { kartView = "parts"; return go("karts"); }
   if (w === "rules") return go("rules");
+  if (w === "start") return go("start");
 }
 
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 105, when: "December 2026", items: [
+    ["🗺️", "Track map and big races", "The Home tab shows every track on a map, and the big races coming up. Tap a pin or a race to see that track's details.", "home"],
+    ["🚦", "Start tab", "Start has the three first steps: add your kart, add your track, and save your first setup. Quick tools are right under them.", ""],
+    ["📋", "Track details", "Track details show the rules note, race nights, upcoming dates with the big races marked, and notes.", "tracks"]
+  ] },
   { v: 104, when: "December 2026", items: [
     ["🎨", "New colors and app icon", "Stagger now uses the new orange, black and silver, with the new app icon.", ""],
     ["🧭", "Directions on each track page", "Tap Apple Maps or Google Maps on a track page for directions.", "tracks"],

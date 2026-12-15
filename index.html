@@ -137,6 +137,23 @@
   h1,h2{font-style:italic;letter-spacing:.01em}
   footer{position:relative}
   footer::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/12px 12px}
+  /* track map and big races */
+  .tracks-grid{display:grid;gap:24px;grid-template-columns:1.25fr .85fr;align-items:start}
+  @media(max-width:860px){.tracks-grid{grid-template-columns:1fr}}
+  .sitemap{height:360px;border-radius:var(--radius);overflow:hidden;background:var(--sand);border:1px solid var(--sand)}
+  @media(max-width:640px){.sitemap{height:300px}}
+  .mapnote{color:var(--muted);font-size:.92rem;margin:10px 0 0}
+  .bigbox{max-height:440px;overflow:auto}
+  .bigrow{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--text);padding:12px 4px 12px 0;border-bottom:1px solid var(--sand)}
+  .bigrow:last-child{border-bottom:0}
+  .bigrow:hover .bigt{color:var(--clay-dark)}
+  .bigdate{flex:0 0 54px;text-align:center;background:var(--ink);color:var(--white);border-radius:10px;padding:6px 0;line-height:1.1}
+  .bigdate b{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--clay-light)}
+  .bigdate i{display:block;font-style:normal;font-size:1.3rem;font-weight:900}
+  .bigtxt{flex:1;min-width:0;display:flex;flex-direction:column}
+  .bigt{font-weight:800;line-height:1.25}
+  .bigs{color:var(--muted);font-size:.9rem}
+  .bigchev{color:var(--muted);font-size:1.3rem}
 </style>
 <script data-goatcounter="https://staggerkarts.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -173,6 +190,25 @@
     <p style="margin:16px 0 0;color:#d0d0d0;font-size:.95rem">No sign-up. Works with no signal at the track.</p>
     <div class="tags">
       <span class="tag">Kid Kart</span><span class="tag">Rookie</span><span class="tag">Junior 1-2-3</span><span class="tag">Box Stock</span><span class="tag">Champ Karts</span><span class="tag">Predator &amp; 212</span><span class="tag">Methanol</span><span class="tag">Briggs</span>
+    </div>
+  </div>
+</section>
+
+<section id="tracks">
+  <div class="wrap">
+    <span class="kicker">Tracks</span>
+    <h2>Track map &amp; big races</h2>
+    <p class="intro">Every dirt track in Stagger is on this map, with the big races coming up beside it. Tap a pin to open that track's page.</p>
+    <div class="tracks-grid">
+      <div>
+        <div id="site-map" class="sitemap" role="region" aria-label="Map of dirt tracks"><p class="mapnote" style="padding:16px">Loading the map&hellip;</p></div>
+        <p class="mapnote" id="site-map-note">The map needs an internet connection.</p>
+      </div>
+      <div class="card">
+        <h3>Big races coming up</h3>
+        <div id="site-big" class="bigbox"><p class="mapnote">Loading&hellip;</p></div>
+        <p class="mapnote">Dates come from each track's schedule. Always check the track's page for rainouts.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -348,5 +384,153 @@
   </div>
 </footer>
 
+<!-- MAP-DATA:START (written by tools/sync_site_map.py from app/index.html; do not edit by hand) -->
+<script>
+// Generated from the app's track directory. Re-run tools/sync_site_map.py after changing tracks or big-race dates.
+const SITE_TRACKS = [
+  {"key": "camden", "name": "Camden Kart Racing", "place": "Camden, TN", "lat": 36.059, "lon": -88.097},
+  {"key": "41a", "name": "41A Speedway", "place": "Pleasant View, TN", "lat": 36.394, "lon": -87.037},
+  {"key": "jkc", "name": "Jonesboro Karting Complex", "place": "Bono, AR", "lat": 35.909, "lon": -90.803},
+  {"key": "91st", "name": "91 Short Track", "place": "Hanceville, AL", "lat": 34.061, "lon": -86.768},
+  {"key": "russindoors", "name": "Russellville Indoors", "place": "Russellville, KY", "lat": 36.845, "lon": -86.887},
+  {"key": "triplet", "name": "Triple T Raceway", "place": "Saint Pauls, NC", "lat": 34.807, "lon": -78.971},
+  {"key": "burg", "name": "Burg Raceway", "place": "Greensburg, KY", "lat": 37.261, "lon": -85.499},
+  {"key": "liberty", "name": "Liberty Indoors", "place": "Liberty, KY", "lat": 37.318, "lon": -84.939},
+  {"key": "benton", "name": "Benton Speedway", "place": "Benton, MO", "lat": 37.098, "lon": -89.563},
+  {"key": "corbin", "name": "Corbin Kart Track", "place": "Corbin, KY", "lat": 36.949, "lon": -84.097},
+  {"key": "22a", "name": "22A Speedway", "place": "Luray, TN", "lat": 35.591, "lon": -88.576},
+  {"key": "butlerbanks", "name": "Butler Banks Speedway", "place": "Woodlawn, TN", "lat": 36.544, "lon": -87.511},
+  {"key": "adjhearts", "name": "Adjoining Hearts Raceway", "place": "Woodlawn, TN", "lat": 36.544, "lon": -87.511},
+  {"key": "sleepyhollow", "name": "Sleepy Hollow Speedway", "place": "Indian Mound, TN", "lat": 36.501, "lon": -87.694},
+  {"key": "triplefive", "name": "Jamee's Triple Five Raceway", "place": "Benton, KY", "lat": 36.857, "lon": -88.35},
+  {"key": "atoka", "name": "Atoka Raceway Park", "place": "Brighton, TN", "lat": 35.481, "lon": -89.725},
+  {"key": "spoonriver", "name": "Spoon River Speedway", "place": "Lewistown, IL", "lat": 40.393, "lon": -90.155},
+  {"key": "pandg", "name": "P and G Speedway", "place": "Cullman, AL", "lat": 34.175, "lon": -86.844},
+  {"key": "morrison", "name": "Morrison Speedway", "place": "Morrison, TN", "lat": 35.603, "lon": -85.92},
+  {"key": "hrw", "name": "HRW Indoor National Series", "place": "Greenville, KY", "lat": 37.237, "lon": -87.159},
+  {"key": "bellerive", "name": "Belle Rive Speedway", "place": "Belle Rive, IL", "lat": 38.233, "lon": -88.741},
+  {"key": "buffalocreek", "name": "Buffalo Creek Raceway", "place": "Pioneer, TN", "lat": 36.418, "lon": -84.314},
+  {"key": "tripled", "name": "Triple D Speedway", "place": "Russellville, KY", "lat": 36.845, "lon": -86.887},
+  {"key": "221speedway", "name": "221 Speedway", "place": "Wrens, GA", "lat": 33.208, "lon": -82.392},
+  {"key": "sidetrack", "name": "Side Track Speedway", "place": "Keysville, GA", "lat": 33.234, "lon": -82.232},
+  {"key": "monticelloga", "name": "Monticello Kart Racing", "place": "Monticello, GA", "lat": 33.305, "lon": -83.683},
+  {"key": "bir", "name": "B.I.R. Speedway", "place": "Boaz, AL", "lat": 34.201, "lon": -86.166},
+  {"key": "dawgwood", "name": "Dawgwood Speedway", "place": "Chatsworth, GA", "lat": 34.766, "lon": -84.77},
+  {"key": "countyline", "name": "County Line Speedway", "place": "New Berlin, IL", "lat": 39.725, "lon": -89.911},
+  {"key": "k3", "name": "K3 Karting", "place": "Kankakee, IL", "lat": 41.12, "lon": -87.861},
+  {"key": "dirtona", "name": "Dirtona Kart Track", "place": "Marbury, AL", "lat": 32.701, "lon": -86.471},
+  {"key": "onikc", "name": "National Indoor Kart Championship (ONIKC)", "place": "Batesville, MS", "lat": 34.311, "lon": -89.944},
+  {"key": "springwater", "name": "Spring Water Kartway", "place": "Monticello, KY", "lat": 36.83, "lon": -84.849},
+  {"key": "skinnypedal", "name": "Skinny Pedal Speedway", "place": "Shelby, AL", "lat": 33.112, "lon": -86.585},
+  {"key": "ashway", "name": "Ashway Speedway", "place": "East Tennessee (Knoxville area)", "lat": 35.961, "lon": -83.921},
+  {"key": "fks", "name": "Florida Karting Series", "place": "Florida (Bushnell, FL)", "lat": 28.665, "lon": -82.113},
+  {"key": "burbank", "name": "Burbank Speedway", "place": "Fort McCoy, FL", "lat": 29.361, "lon": -81.981},
+  {"key": "paradise", "name": "Paradise Raceway", "place": "Sellers, SC", "lat": 34.284, "lon": -79.474},
+  {"key": "wkadirt", "name": "WKA Dirt Series (Daytona KartWeek)", "place": "Daytona Beach, FL (series runs at many tracks)", "lat": 29.185, "lon": -81.07},
+  {"key": "m2w", "name": "M2W Promotions (Burris Nationals)", "place": "Races at Morrison (TN), The Farm Track (KY), Talladega Raceway Park (AL), Smoky Mountain Speedway (Maryville, TN) & Tony Stewart Speedway (Columbus, IN)", "lat": 39.201, "lon": -85.921},
+  {"key": "farmtrack", "name": "The Farm Track", "place": "Science Hill, KY", "lat": 37.177, "lon": -84.636},
+  {"key": "champion", "name": "Champion Speedway Kartway", "place": "Nichols, NY", "lat": 42.021, "lon": -76.367},
+  {"key": "593", "name": "593 Motorsports", "place": "Centreville, MS", "lat": 31.09, "lon": -91.068},
+  {"key": "talladega", "name": "Talladega Raceway Park", "place": "Eastaboga, AL", "lat": 33.606, "lon": -86.021},
+  {"key": "smokymountainspeedway", "name": "Smoky Mountain Speedway", "place": "Maryville, TN", "lat": 35.756, "lon": -83.97},
+  {"key": "tonystewartspeedway", "name": "Tony Stewart Speedway", "place": "Columbus, IN", "lat": 39.201, "lon": -85.921},
+  {"key": "sugartit", "name": "Sugartit Speedway", "place": "Greer, SC", "lat": 34.938, "lon": -82.227},
+  {"key": "sweetwaterkart", "name": "Sweet Water Kart Track", "place": "Niota, TN", "lat": 35.51646, "lon": -84.54755},
+  {"key": "penton", "name": "Penton Karting Track", "place": "Lafayette, AL", "lat": 33.00566, "lon": -85.46731},
+  {"key": "senoia", "name": "Senoia Karting Complex", "place": "Senoia, GA", "lat": 33.27, "lon": -84.57},
+  {"key": "swainsboro", "name": "Swainsboro Raceway Kart Track", "place": "Swainsboro, GA", "lat": 32.59, "lon": -82.33},
+];
+const SITE_BIG = [
+  {"date": "2026-12-27", "note": "Daytona KartWeek Dirt, day 1: WKA Grand Nationals", "key": "wkadirt", "name": "WKA Dirt Series (Daytona KartWeek)", "place": "Daytona Beach, FL (series runs at many tracks)"},
+  {"date": "2026-12-29", "note": "Daytona KartWeek Dirt, day 3: WKA All-Stars", "key": "wkadirt", "name": "WKA Dirt Series (Daytona KartWeek)", "place": "Daytona Beach, FL (series runs at many tracks)"},
+  {"date": "2027-01-16", "note": "GTCS Round 1: New Year's Derby", "key": "221speedway", "name": "221 Speedway", "place": "Wrens, GA"},
+  {"date": "2027-02-06", "note": "Russellville Indoors: Jackie Finnell Tribute Race (gates 8 AM, practice 11 AM, Burris 33A tires)", "key": "russindoors", "name": "Russellville Indoors", "place": "Russellville, KY"},
+  {"date": "2027-02-06", "note": "Frostbite Series final race #3 at Triple T Raceway (gates 9 AM, practice 11 AM)", "key": "triplet", "name": "Triple T Raceway", "place": "Saint Pauls, NC"},
+  {"date": "2027-02-13", "note": "GTCS Round 2: Cupid Clash", "key": "sidetrack", "name": "Side Track Speedway", "place": "Keysville, GA"},
+  {"date": "2027-03-06", "note": "GTCS Round 3: Shamrock Showdown", "key": "monticelloga", "name": "Monticello Kart Racing", "place": "Monticello, GA"},
+  {"date": "2027-03-06", "note": "2027 Frostbuster", "key": "talladega", "name": "Talladega Raceway Park", "place": "Eastaboga, AL"},
+  {"date": "2027-03-26", "note": "Burbank Speedway · Paul Zackery Memorial", "key": "burbank", "name": "Burbank Speedway", "place": "Fort McCoy, FL"},
+  {"date": "2027-04-02", "note": "JK79 Jason Kimball Memorial, day 1 (Cross Roads Motorplex, Jasper FL)", "key": "fks", "name": "Florida Karting Series", "place": "Florida (Bushnell, FL)"},
+  {"date": "2027-04-03", "note": "JK79 Jason Kimball Memorial 79, day 2", "key": "fks", "name": "Florida Karting Series", "place": "Florida (Bushnell, FL)"},
+  {"date": "2027-04-03", "note": "Spring Break Bash", "key": "talladega", "name": "Talladega Raceway Park", "place": "Eastaboga, AL"},
+  {"date": "2027-04-17", "note": "2027 Maxx Daddy", "key": "talladega", "name": "Talladega Raceway Park", "place": "Eastaboga, AL"},
+  {"date": "2027-04-24", "note": "4th Annual Nathan Chappell Top Gun Shootout", "key": "morrison", "name": "Morrison Speedway", "place": "Morrison, TN"},
+  {"date": "2027-05-08", "note": "Ashway: Summer Shootout", "key": "ashway", "name": "Ashway Speedway", "place": "East Tennessee (Knoxville area)"},
+  {"date": "2027-05-22", "note": "M2W Haystack Hustle at The Farm Track", "key": "farmtrack", "name": "The Farm Track", "place": "Science Hill, KY"},
+  {"date": "2027-05-31", "note": "Memorial Day race", "key": "burg", "name": "Burg Raceway", "place": "Greensburg, KY"},
+  {"date": "2027-06-12", "note": "June Jam", "key": "talladega", "name": "Talladega Raceway Park", "place": "Eastaboga, AL"},
+];
+</script>
+<!-- MAP-DATA:END -->
+<script>
+(function () {
+  var MAP_LIB = {
+    css: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",
+    cssSri: "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=",
+    js: "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",
+    jsSri: "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+  };
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function isoDay(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function addDays(iso, n) {
+    var p = iso.split("-");
+    return isoDay(new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n));
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function drawBigRaces() {
+    var box = document.getElementById("site-big");
+    var from = isoDay(new Date()), to = addDays(from, 183);   // same six-month window as the app
+    var rows = SITE_BIG.filter(function (b) { return b.date >= from && b.date <= to; });
+    if (!rows.length) { box.innerHTML = '<p class="mapnote">No big races posted yet.</p>'; return; }
+    box.innerHTML = rows.map(function (b) {
+      var dt = new Date(b.date + "T12:00");
+      return '<a class="bigrow" href="tracks/' + encodeURIComponent(b.key) + '/">' +
+        '<span class="bigdate"><b>' + esc(dt.toLocaleDateString(undefined, { month: "short" })) + '</b><i>' + dt.getDate() + '</i></span>' +
+        '<span class="bigtxt"><span class="bigt">' + esc(b.note) + '</span><span class="bigs">' + esc(b.name + (b.place ? " · " + b.place : "")) + '</span></span>' +
+        '<span class="bigchev" aria-hidden="true">›</span></a>';
+    }).join("");
+  }
+  var mapLib = null;
+  function loadMapLib() {
+    if (window.L) return Promise.resolve(window.L);
+    if (!mapLib) mapLib = new Promise(function (resolve, reject) {
+      var css = document.createElement("link"), js = document.createElement("script");
+      function fail() { css.remove(); js.remove(); mapLib = null; reject(new Error("map library")); }
+      css.rel = "stylesheet"; css.href = MAP_LIB.css; css.integrity = MAP_LIB.cssSri; css.crossOrigin = "anonymous";
+      js.src = MAP_LIB.js; js.integrity = MAP_LIB.jsSri; js.crossOrigin = "anonymous";
+      js.onload = function () { if (window.L) resolve(window.L); else fail(); };
+      js.onerror = fail;
+      document.head.appendChild(css); document.head.appendChild(js);
+    });
+    return mapLib;
+  }
+  function drawMap() {
+    var el = document.getElementById("site-map"), note = document.getElementById("site-map-note");
+    loadMapLib().then(function (L) {
+      el.innerHTML = "";
+      var map = L.map(el, { scrollWheelZoom: false }).setView([36.6, -86.6], 5);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18,
+        attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
+      var pts = [];
+      SITE_TRACKS.forEach(function (d) {
+        pts.push([d.lat, d.lon]);
+        L.circleMarker([d.lat, d.lon], { radius: 7, color: "#0a0a0a", weight: 2, fillColor: "#fe5a03", fillOpacity: 1 })
+          .addTo(map)
+          .bindPopup("<b>" + esc(d.name) + "</b><br>" + esc(d.place) + '<br><a href="tracks/' + encodeURIComponent(d.key) + '/">Open the track page</a>');
+      });
+      if (pts.length) map.fitBounds(pts, { padding: [24, 24] });
+      note.textContent = SITE_TRACKS.length + " tracks. Tap a pin to open that track's page. The map needs an internet connection.";
+    }, function () {
+      el.innerHTML = '<p class="mapnote" style="padding:16px">The map needs an internet connection. Try again when you\u2019re online.</p>';
+    });
+  }
+  drawBigRaces();
+  drawMap();
+})();
+</script>
 </body>
 </html>
