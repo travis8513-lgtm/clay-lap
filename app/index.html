@@ -3554,8 +3554,8 @@ function renderHome() {
   // news
   const N = homeNews();
   const tip = TIPS[(dayNum() + tipShift) % TIPS.length];
-  const bigCard = homeBigCard(), mapCard = homeMapCard();
-  m.innerHTML = `${hero}${next}${bigCard}${mapCard}
+  const bigCard = homeBigCard(), mapCard = homeMapCard(), guidesCard = homeGuidesCard();
+  m.innerHTML = `${hero}${next}${bigCard}${mapCard}${guidesCard}
     ${newbie ? "" : `<h2>Needs attention</h2>
     ${att.length ? `<div class="card att">${att.map(([lvl, txt, act]) => `<button type="button" class="att-row att-${lvl}" data-hgo="${esc(act)}"><span class="dot"></span><span>${esc(txt)}</span><span class="chev">›</span></button>`).join("")}</div>`
       : `<div class="card"><div class="title">✅ All caught up</div><div class="sub">Nothing due on your karts, no parts to buy, no sponsors waiting on a thank-you.</div></div>`}
@@ -3608,6 +3608,23 @@ function homeMapCard() {
   const n = TRACK_DIR.filter(d => typeof d.lat === "number" && typeof d.lon === "number").length;
   return `<h2>Track map</h2><div class="card"><div id="hm-map" class="trackmap"><div class="sub" style="padding:14px">Loading the map…</div></div>
     <p class="hint" style="margin-top:8px">${n} tracks. Tap a pin for the track's details. The map needs an internet connection.</p></div>`;
+}
+// Free guides: six PDFs on the Stagger website, open to everyone. Shown on Home and under More.
+function freeGuides() {
+  return [
+    ["dirt-kart-setup-guide.pdf", "Dirt Kart Setup Guide", "Baseline setups for every class, plus what to change when the kart is tight or loose."],
+    ["race-day-checklist-pack.pdf", "Race-Day Checklist Pack", "Printable checklists so nothing gets left at home and nothing gets missed between heats."],
+    ["dirt-tires-track-conditions.pdf", "Dirt Tires & Track Conditions", "How to read the track as it changes from hot laps to the feature, and what to do about it."],
+    ["kart-engine-care.pdf", "Kart Engine Care", "Keep the motor healthy and legal, whether it's a Clone, Predator, 212 or Briggs."],
+    ["junior-racer-parents-guide.pdf", "Junior Racer Parent's Guide", "For moms and dads new to the sport: how to get your kid racing safely without wasting money."],
+    ["pass-tech-every-time.pdf", "Pass Tech Every Time", "The things that get karts sent home at tech, and how to check them yourself first."]
+  ];
+}
+function guideRows() {
+  return freeGuides().map(([f, t, d]) => `<a class="news" href="../guides/${f}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="nd"><b>PDF</b><span>📘</span></div><div style="flex:1;min-width:0"><div class="title" style="font-size:.95rem">${esc(t)}</div><div class="sub">${esc(d)}</div></div><span class="chev">›</span></a>`).join("");
+}
+function homeGuidesCard() {
+  return `<h2>Free guides</h2><div class="card">${guideRows()}<p class="hint" style="margin-top:8px">Free to open, save and print. Each one is a PDF on the Stagger website.</p></div>`;
 }
 // A track from the directory: everything we have for it (dates, rules, notes, links). Opened from the big races and the map.
 function dirSheet(key) {
@@ -4578,15 +4595,9 @@ function renderMore() {
   <div class="card"><div class="title">📲 Put it on your home screen</div>
     <p class="muted"><b>iPhone:</b> in Safari, tap the Share button, then <b>Add to Home Screen</b>.<br><b>Android:</b> in Chrome, tap the ⋮ menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
     <p class="muted">After that it opens like any other app, even with no signal at the track.</p></div>
-  <h2 style="margin-top:22px">Stagger guides</h2>
-  <p class="muted">Printable PDF guides for dirt oval karts, every class. <b>Coming soon.</b></p>
-  ${[["Dirt Kart Setup Guide", "Baseline setups for every class, plus what to change when the kart is tight or loose."],
-    ["Race-Day Checklist Pack", "Printable checklists so nothing gets left at home and nothing gets missed between heats."],
-    ["Dirt Tires & Track Conditions", "How to read the track as it changes from hot laps to the feature, and what to do about it."],
-    ["Kart Engine Care", "Keep the motor healthy and legal, whether it's a Clone, Predator, 212 or Briggs."],
-    ["Junior Racer Parent's Guide", "For moms and dads new to the sport: how to get your kid racing safely without wasting money."],
-    ["Pass Tech Every Time", "The things that get karts sent home at tech, and how to check them yourself first."]]
-    .map(([t, d]) => `<div class="card" style="padding:10px 14px"><div class="title">📘 ${esc(t)}</div><div class="sub">${esc(d)}</div></div>`).join("")}
+  <h2 style="margin-top:22px">Free guides</h2>
+  <p class="muted">Printable PDF guides for dirt oval karts, every class. Free to open, save and print.</p>
+  <div class="card">${guideRows()}</div>
   <a class="btn ghost sm" href="../#guides">See the guides on the website</a>
   <h2 style="margin-top:22px">Questions</h2>
   ${[["Does it cost anything?", "The app is free right now. No sign-up."],
