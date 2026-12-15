@@ -1774,7 +1774,7 @@ function renderFix() {
     ${f ? `<div class="card fixbox" style="margin-top:14px;border-left:5px solid var(--clay)"><div class="title">${f[0]}: look at these first</div><ol style="margin:8px 0 0;padding-left:20px">${f[1].map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
     <div class="note"><b>The golden rules:</b> make <b>one change at a time</b>, in small steps, then go run it. Save a setup each time so you know what worked.</div>
     <div class="card" style="background:var(--ink);color:#fff;border:0"><div class="title" style="color:var(--clay-light)">📘 Want the full fix charts?</div>
-      <p style="color:#e6e6e6;margin:6px 0 10px">The <b>Stagger Dirt Kart Setup Guide</b> has the complete tight and loose charts in order, why each change works, what drivers say vs. what it means, and baseline setups for every class.</p>
+      <p style="color:#e6e6e6;margin:6px 0 10px">The <b>Stagger Dirt Kart Setup Guide</b> has the complete tight and loose charts in order, why each change works, what drivers say vs. what it means, and starting setups for every class.</p>
       <a class="btn sm" href="../#guides">See the Setup Guide</a></div>
     <p class="hint">Every track is different. These are places to start, not sure fixes.</p>`;
   m.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => { fixPick = fixPick === b.dataset.fx ? "" : b.dataset.fx; renderFix(); });
@@ -3612,7 +3612,7 @@ function homeMapCard() {
 // Free guides: six PDFs on the Stagger website, open to everyone. Shown on Home and under More.
 function freeGuides() {
   return [
-    ["dirt-kart-setup-guide.pdf", "Dirt Kart Setup Guide", "Baseline setups for every class, plus what to change when the kart is tight or loose."],
+    ["dirt-kart-setup-guide.pdf", "Dirt Kart Setup Guide", "Starting setups for every class, plus what to try when the kart is tight or loose."],
     ["race-day-checklist-pack.pdf", "Race-Day Checklist Pack", "Printable checklists so nothing gets left at home and nothing gets missed between heats."],
     ["dirt-tires-track-conditions.pdf", "Dirt Tires & Track Conditions", "How to read the track as it changes from hot laps to the feature, and what to do about it."],
     ["kart-engine-care.pdf", "Kart Engine Care", "Keep the motor healthy and legal, whether it's a Clone, Predator, 212 or Briggs."],
