@@ -4569,6 +4569,52 @@ function wireFeedback(root) {
     setTimeout(() => toast("No email app? Send it to " + FEEDBACK_TO), 1500);
   });
 }
+// Community rules for the Stagger Pro track board and track notes. Shown in More here, and on the track board sheet in Stagger Pro.
+const COMMUNITY_RULES_HTML = `
+<p class="muted" style="margin:0 0 8px">The track board and track notes are for racing talk. These rules keep them useful and safe for everyone, kids included. Stagger Pro is not on sale yet. These are the rules that will apply when it is. Last updated December 16, 2026.</p>
+<p style="margin:10px 0 4px"><b>Who can use it</b></p>
+<ul style="margin:0 0 8px;padding-left:20px">
+<li>To have a Stagger Pro account you must be 13 or older. Family seats follow the same rule.</li>
+<li>A parent or guardian can set up the pass.</li></ul>
+<p style="margin:10px 0 4px"><b>What the board is for</b></p>
+<ul style="margin:0 0 8px;padding-left:20px">
+<li><b>Track board:</b> questions and replies about one track. Only the pass holder can post. Every Stagger Pro racer can read and report posts, family seats included.</li>
+<li><b>Track notes:</b> short notes about one track, up to 280 characters, shown for 7 days. Only the pass holder can post a note. Every Stagger Pro racer can read and report notes.</li></ul>
+<p style="margin:10px 0 4px"><b>Keep it about racing</b></p>
+<ul style="margin:0 0 8px;padding-left:20px">
+<li>Talk about the track, the setup, the class, the conditions, the rules and the racing.</li>
+<li>Be respectful. No insults, name-calling, threats or attacks on any racer, family, driver, official, promoter, track, shop or sponsor.</li>
+<li>Only post what you know. If you are guessing, say so. Do not post made-up results, rules or track changes.</li>
+<li>Check your track's rule sheet. Do not post ways to get around tech inspection or a class rule.</li></ul>
+<p style="margin:10px 0 4px"><b>Keep kids and private things private</b></p>
+<ul style="margin:0 0 8px;padding-left:20px">
+<li>Kids come first. Do not post a child's name, photo, school, town or schedule.</li>
+<li>Do not post anyone's name, phone number, email address, street address or social media name. The app refuses phone numbers, email addresses and web links. Do not try to get around that.</li>
+<li>Do not post anyone else's private messages, texts or photos.</li></ul>
+<p style="margin:10px 0 4px"><b>No selling or spam</b></p>
+<ul style="margin:0 0 8px;padding-left:20px">
+<li>No ads, sales, shop promotions, sponsor pitches, fundraisers, giveaways or links to pay for anything.</li>
+<li>Do not post the same message again and again.</li></ul>
+<p style="margin:10px 0 4px"><b>Nicknames</b></p>
+<p style="margin:0 0 8px">Your nickname must be yours. Do not use a real person's name, a track, a team, a sponsor or a shop, and do not pretend to be someone else. Stagger can change a nickname that breaks this rule.</p>
+<p style="margin:10px 0 4px"><b>When something breaks the rules</b></p>
+<ul style="margin:0 0 8px;padding-left:20px">
+<li>Any Stagger Pro racer can report a post or a note. Six reports from six different Stagger Pro accounts hide it from everyone's board.</li>
+<li>If we hide your post or note, we'll email you to say which rule it broke. You can write back to ask us to look again.</li>
+<li>Stagger can hide, delete or change a post, and can close an account that keeps breaking these rules. Stagger decides each case.</li>
+<li>You can block a racer. Their posts then disappear from your board. You can undo a block at any time.</li></ul>
+<p style="margin:10px 0 4px"><b>Your posts</b></p>
+<ul style="margin:0 0 8px;padding-left:20px">
+<li>Board posts stay up for 90 days. Track notes stay up for 7 days.</li>
+<li>You can delete your own posts. Deleting a question also deletes its replies.</li></ul>
+<p style="margin:10px 0 4px"><b>Limits (so nobody floods the board)</b></p>
+<ul style="margin:0 0 8px;padding-left:20px">
+<li>Board posts: 500 characters. Track notes: 280 characters.</li>
+<li>5 board posts and 5 track notes a day, for each racer.</li></ul>
+<p style="margin:10px 0 4px"><b>Disclaimer</b></p>
+<p style="margin:0 0 8px">Posts come from racers, not from Stagger or the track. Check with your track before you race. Stagger does not check every post.</p>
+<p style="margin:10px 0 4px"><b>Problems and questions</b></p>
+<p style="margin:0 0 8px">Use the Report button on a post or note, or email <a href="mailto:staggerkarts2026@gmail.com?subject=Stagger%20community%20rules">staggerkarts2026@gmail.com</a>.</p>`;
 function renderMore() {
   $("#hdr-sub").textContent = "Your data & info";
   const m = $("#main");
@@ -4599,6 +4645,8 @@ function renderMore() {
   <p class="muted">Printable PDF guides for dirt oval karts, every class. Free to open, save and print.</p>
   <div class="card">${guideRows()}</div>
   <a class="btn ghost sm" href="../#guides">See the guides on the website</a>
+  <h2 style="margin-top:22px">Community rules</h2>
+  <details class="rule"><summary><span>📜 Track board and track notes rules</span></summary><div class="body">${COMMUNITY_RULES_HTML}</div></details>
   <h2 style="margin-top:22px">Questions</h2>
   ${[["Does it cost anything?", "The app is free right now. No sign-up."],
     ["Will this work for my class?", "Yes, if you race on a dirt oval: Kid Kart, Rookie, Junior 1, 2 and 3, every Clone weight class, Tru Box Stock, Modified Box Stock and Gulf Coast Predator, Champ Karts, Methanol and Briggs."],
