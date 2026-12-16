@@ -265,7 +265,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 105; // keep in step with VERSION in sw.js
+const APP_VER = 106; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [], gear: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2819,7 +2819,7 @@ function checkinWire() {
   $("#ci-go").onclick = () => checkinForm($("#ci-go").dataset.d);
   $("#ci-no").onclick = () => { (db.checkins = db.checkins || {})[$("#ci-no").dataset.d] = "skip"; save(); render(); };
 }
-const CI_USED = ["Drivers & age-up", "Sponsors", "Racing resume", "Swap & sell", "Photos & videos", "Saving setups", "Lap timer", "Checklists", "Rules", "Race-night forecast", "Nights like tonight", "What changed", "Cheat sheet", "Tire / engine logs", "Prep timers", "Calculators", "Printing"];
+const CI_USED = ["Drivers", "Sponsors", "Racing resume", "Swap & sell", "Photos & videos", "Saving setups", "Lap timer", "Checklists", "Rules", "Race-night forecast", "Nights like tonight", "What changed", "Cheat sheet", "Tire / engine logs", "Prep timers", "Calculators", "Printing"];
 function checkinForm(d) {
   let rate = 0;
   sheet(`<h2>Quick check-in <button class="x" data-close>×</button></h2>
@@ -2862,14 +2862,10 @@ async function addPhotos(input, list) {
   input.value = "";
 }
 
-/* ---------- DRIVERS: age-up, weight & lead helper, racing resume ---------- */
-// AKRA ages go by the driver's age on January 1st of that season. Tracks can use their own ages.
+/* ---------- DRIVERS: age groups, weight & lead helper, racing resume ---------- */
+// Age groups are the racing classes. A parent picks the group the driver races in, and moves them up when they're ready.
 const AGE_BANDS = [["Kid Kart (Comer 50cc)", 5, 7], ["Rookie / Red Plate (.375″)", 5, 8], ["Junior 1 / Green Plate (.425″)", 8, 10],
   ["Junior 2 / Purple Plate (.500″)", 10, 12], ["Junior 3 / Blue Plate (.550″)", 12, 15], ["Adult classes (Clone, Predator, Champ…)", 15, 99]];
-const seasonAge = (birth, year) => { if (!birth) return null; const [y, m, d] = birth.split("-").map(Number); return year - y - (m > 1 || d > 1 ? 1 : 0); };
-const nowAge = birth => { if (!birth) return null; const t = new Date(), b = new Date(birth + "T12:00"); let a = t.getFullYear() - b.getFullYear();
-  if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--; return a; };
-const bandsFor = age => age == null ? [] : AGE_BANDS.filter(([, lo, hi]) => age >= lo && age <= hi).map(b => b[0]);
 const seasonYear = () => { const t = new Date(); return t.getMonth() >= 9 ? t.getFullYear() + 1 : t.getFullYear(); }; // Oct–Dec: plan for next season
 const sameName = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
 const driverKarts = d => db.karts.filter(k => sameName(k.driver, d.name));
@@ -2883,14 +2879,14 @@ function leadLine(k, dw) {
     : `<span class="pill good">${(-diff).toFixed(1)} lbs over${-diff >= 2 ? " · you can pull lead" : ""}</span>`}</div>`;
 }
 function renderDrivers() {
-  const m = $("#sub"), sy = seasonYear(), add = driverNamesFromKarts();
+  const m = $("#sub"), add = driverNamesFromKarts();
   m.innerHTML = `<button class="btn full" id="dr-add">＋ Add driver</button>
     ${add.length ? `<div class="note">From your karts: ${add.map(n => `<button class="btn sm dark" data-dradd="${esc(n)}" style="margin:4px 4px 0 0">＋ ${esc(n)}</button>`).join("")}</div>` : ""}
-    ${db.drivers.length ? db.drivers.map(d => { const a = seasonAge(d.birth, sy), w = lastWt(d);
+    ${db.drivers.length ? db.drivers.map(d => { const w = lastWt(d);
       return `<div class="card" data-dr="${d.id}" style="cursor:pointer"><div class="title">🧑 ${esc(d.name)}${d.number ? " · #" + esc(d.number) : ""}</div>
-        <div class="sub">${a != null ? `${sy} racing age: <b>${a}</b> · ${esc(bandsFor(a).join(" or ") || "check your track's ages")}` : "Add a birthday to see which classes they can run by age"}</div>
+        ${d.ageGroup ? `<div class="sub">Class: <b>${esc(d.ageGroup)}</b></div>` : ""}
         <div class="sub muted">${w ? `${w.lbs} lbs in full gear · weighed ${fmtDate(w.date)}` : "No weight logged yet"}</div></div>`; }).join("")
-    : `<div class="empty"><div class="big">🧑</div>Add each driver to keep their weight, see which kid classes they can run by age, and make a racing resume for sponsors.</div>`}`;
+    : `<div class="empty"><div class="big">🧑</div>Add each driver to keep their weight and make a racing resume for sponsors.</div>`}`;
   $("#dr-add").onclick = () => driverForm();
   m.querySelectorAll("[data-dradd]").forEach(b => b.onclick = () => driverForm(null, b.dataset.dradd));
   m.querySelectorAll("[data-dr]").forEach(c => c.onclick = () => driverDetail(c.dataset.dr));
@@ -2901,9 +2897,9 @@ function driverForm(id, name) {
   sheet(`<h2>${id ? "Edit driver" : "Add driver"} <button class="x" data-close>×</button></h2>
     <div class="g2"><div><label>Name *</label><input id="dr-name" value="${esc(d.name)}" placeholder="e.g. Johnuh"></div>
     <div><label>Kart number</label><input id="dr-num" value="${esc(d.number || "")}" placeholder="e.g. 14"></div></div>
-    <div class="g2"><div><label>Birthday</label><input id="dr-birth" type="date" value="${esc(d.birth || "")}"></div>
+    <div class="g2"><div><label>Age group (class)</label><select id="dr-age"><option value="">Not set</option>${AGE_BANDS.map(([n, lo, hi]) => `<option value="${esc(n)}"${d.ageGroup === n ? " selected" : ""}>${esc(n)} · ages ${lo}${hi < 99 ? "–" + hi : " & up"}</option>`).join("")}</select></div>
     ${id ? "<div></div>" : `<div><label>Weight in full gear</label><input id="dr-wt" inputmode="decimal" placeholder="lbs"></div>`}</div>
-    <div class="hint">The birthday stays on this phone. It's used to work out their racing age (age on January 1st).</div>
+    <div class="hint">Pick the class they race in. When they're ready to move up, change it here.</div>
     <label>Hometown</label><input id="dr-town" value="${esc(d.town || "")}" placeholder="e.g. Camden, TN">
     <label>Photo (for the racing resume)</label><div class="thumbs" id="dr-ph"></div>
     <label class="btn sm ghost" style="display:inline-flex;margin-top:6px">📷 ${d.photo ? "Change" : "Add"} photo<input type="file" accept="image/*" id="dr-ph-in" hidden></label>
@@ -2917,7 +2913,7 @@ function driverForm(id, name) {
     $("#dr-save").onclick = () => {
       const nm = $("#dr-name").value.trim(); if (!nm) return toast("Type the driver's name");
       const o = id ? d : { id: uid(), weights: [] };
-      Object.assign(o, { name: nm, number: $("#dr-num").value.trim().replace(/^#/, ""), birth: $("#dr-birth").value, town: $("#dr-town").value.trim(),
+      Object.assign(o, { name: nm, number: $("#dr-num").value.trim().replace(/^#/, ""), town: $("#dr-town").value.trim(), ageGroup: $("#dr-age").value,
         bio: $("#dr-bio").value.trim(), pitch: $("#dr-pitch").value.trim(), contact: $("#dr-contact").value.trim(), photo: photo[0] || "" });
       const w = !id && num($("#dr-wt").value);
       if (w) { o.weights.push({ date: today(), lbs: w }); db.karts.filter(k => sameName(k.driver, nm)).forEach(k => k.driverWeight = String(w)); }
@@ -2928,22 +2924,12 @@ function driverForm(id, name) {
 }
 function driverDetail(id) {
   const d = db.drivers.find(x => x.id === id); if (!d) return;
-  const sy = seasonYear(), a1 = seasonAge(d.birth, sy), a2 = seasonAge(d.birth, sy + 1), ks = driverKarts(d), w = lastWt(d);
+  const ks = driverKarts(d), w = lastWt(d);
   const ws = (d.weights || []).slice().sort((a, b) => b.date.localeCompare(a.date));
-  const b1 = bandsFor(a1), b2 = bandsFor(a2), gain = b2.filter(b => !b1.includes(b)), lose = b1.filter(b => !b2.includes(b));
-  const kidRows = AGE_BANDS.map(([n, lo, hi]) => `<tr><td style="text-align:left">${esc(n)}<br><small class="muted">ages ${lo}${hi < 99 ? "–" + hi : " & up"}</small></td>
-    <td>${b1.includes(n) ? "✅" : ""}</td><td>${b2.includes(n) ? "✅" : ""}</td></tr>`).join("");
   sheet(`<h2>🧑 ${esc(d.name)}${d.number ? " · #" + esc(d.number) : ""} <button class="x" data-close>×</button></h2>
-    <p class="muted" style="margin-top:-6px">${esc([d.birth && "Age " + nowAge(d.birth) + " today", d.town].filter(Boolean).join(" · ")) || "Tap Edit to add a birthday and more"}</p>
+    <p class="muted" style="margin-top:-6px">${esc([d.ageGroup && "Class: " + d.ageGroup, d.town].filter(Boolean).join(" · ")) || "Tap Edit to add more"}</p>
     <div class="thumbs" id="dd-ph"></div>
     <div class="row"><button class="btn sm ghost" id="dd-edit">Edit</button><button class="btn sm dark" id="dd-res">📄 Racing resume</button></div>
-    <h3>🎂 Class by age</h3>
-    ${a1 == null ? `<p class="muted">Add a birthday (Edit) and Stagger works out which classes they can run each season.</p>` : `
-      <div class="calc-out">${sy} racing age: <b>${a1}</b> · ${sy + 1}: <b>${a2}</b></div>
-      ${gain.length ? `<div class="note">⬆️ <b>In ${sy + 1} they can move up to:</b> ${esc(gain.join(", "))}</div>` : ""}
-      ${lose.length ? `<div class="note">⚠️ <b>After ${sy} they age out of:</b> ${esc(lose.join(", "))}</div>` : ""}
-      <table class="mini"><tr><th style="text-align:left">AKRA class</th><th>${sy}</th><th>${sy + 1}</th></tr>${kidRows}</table>
-      <p class="hint">Racing age = their age on January 1st, and it stays the same all season. These are AKRA's ages; your track can be different, so check their rules (Rules tab).</p>`}
     <h3>⚖️ Weight</h3>
     <div class="row"><input id="dd-wt" inputmode="decimal" placeholder="lbs in full gear" style="flex:1;width:auto"><button class="btn sm" id="dd-wt-add">Log weight</button></div>
     ${ws.length ? `<div class="card" style="padding:4px 14px">${ws.slice(0, 8).map((x, i) => { const prev = ws[i + 1], ch = prev ? x.lbs - prev.lbs : 0;
@@ -2985,7 +2971,7 @@ async function printResume(id) {
       ${img ? `<img src="${img}" style="width:150px;height:150px;object-fit:cover;border-radius:14px">` : ""}
       <div><div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#c94400;font-weight:bold">Racing resume</div>
         <h1 style="font-size:30px">${esc(d.name)}${d.number ? " · #" + esc(d.number) : ""}</h1>
-        <p class="m" style="font-size:15px">${esc([r.classes.join(" / "), d.town, d.birth && "Age " + nowAge(d.birth)].filter(Boolean).join(" · ")) || "Dirt oval kart racer"}</p></div></div>
+        <p class="m" style="font-size:15px">${esc([r.classes.join(" / "), d.town].filter(Boolean).join(" · ")) || "Dirt oval kart racer"}</p></div></div>
     ${d.bio ? `<h2>About</h2><p style="font-size:15px;margin:0">${esc(d.bio)}</p>` : ""}
     ${r.rows.length ? `<h2>Season by season</h2><table><tr><th>Season</th><th>Feature starts</th><th>Feature wins</th><th>Top 3</th><th>Top 5</th><th>Heat wins</th></tr>
       ${r.rows.map(([y, f, h]) => `<tr><td>${y}</td><td>${f.starts}</td><td>${f.wins}</td><td>${f.top3}</td><td>${f.top5}</td><td>${h.wins}</td></tr>`).join("")}</table>` : ""}
@@ -3530,10 +3516,10 @@ function renderHome() {
   if (newbie) hero = `<div class="hero"><div class="hero-txt"><div class="hi">Welcome to Stagger</div><div class="sub2">Your pit notebook for dirt oval karts. Three quick steps get you going.</div></div></div>
     <div class="card"><button class="btn full" data-hgo="start">🚦 Start here</button>
       <p class="hint" style="margin-top:8px">Your setups stay on your phone unless you send them. No sign-up.</p></div>`;
-  else { const k = R && R.k, d = R && R.d, a = d ? seasonAge(d.birth, seasonYear()) : null;
+  else { const k = R && R.k, d = R && R.d;
     hero = `<div class="hero">${d && d.photo ? `<img id="hm-photo" alt="" hidden>` : `<div class="hero-ph">${k && k.number ? esc(k.number) : "🏁"}</div>`}
       <div class="hero-txt"><div class="hi">${greetWord()}${R && R.name ? ", " + esc(R.name.split(" ")[0]) : ""}!</div>
-        <div class="sub2">${esc([k && kartName(k), k && k.cls, a != null && seasonYear() + " racing age " + a].filter(Boolean).join(" · ")) || "Let's go racing."}</div></div></div>
+        <div class="sub2">${esc([k && kartName(k), k && k.cls].filter(Boolean).join(" · ")) || "Let's go racing."}</div></div></div>
       ${db.karts.length > 1 ? `<div class="kartsw" role="tablist" aria-label="Pick a kart">${db.karts.map(x => `<button type="button" data-hk="${x.id}" class="${k && x.id === k.id ? "on" : ""}"><b>${esc(x.number ? "#" + x.number : x.name || "Kart")}</b>${x.driver || (x.number && x.name) ? `<span>${esc(x.driver ? x.driver.split(" ")[0] : x.name)}</span>` : ""}</button>`).join("")}</div>` : ""}`; }
   // next race
   let next;
@@ -3697,6 +3683,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 106, when: "December 2026", items: [
+    ["🧑", "Drivers: pick an age group", "Stagger no longer asks for a driver's birthday. Pick the class they race in (for example Junior 1 / Green Plate), and change it when they move up. The class shows on the driver card and page.", "drivers"]
+  ] },
   { v: 105, when: "December 2026", items: [
     ["🗺️", "Track map and big races", "The Home tab shows every track on a map, and the big races coming up. Tap a pin or a race to see that track's details.", "home"],
     ["🚦", "Start tab", "Start has the three first steps: add your kart, add your track, and save your first setup. Quick tools are right under them.", ""],
