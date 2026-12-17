@@ -978,7 +978,7 @@ function tireDetail(tireId) {
     return { tr, n: ss.length, best: fin.length ? Math.min(...fin) : null, avgR }; }).filter(Boolean).sort((a, b) => b.avgR - a.avgR || (a.best || 99) - (b.best || 99));
   const last = st.ss.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
   sheet(`<h2>${esc(t.name)} <button class="x" id="td-x">×</button></h2>
-    <p class="muted" style="margin-top:-6px">${esc([k ? kartName(k) : "Team set", t.brand, t.compound, t.which].filter(Boolean).join(" · "))}${t.bought ? " · since " + fmtDate(t.bought) : ""}</p>
+    <p class="muted" style="margin-top:-6px">${esc([k ? kartName(k) : null, t.brand, t.compound, t.which].filter(Boolean).join(" · "))}${t.bought ? " · since " + fmtDate(t.bought) : ""}</p>
     <div class="kv"><div><b>${st.nights}</b><span>Nights</span></div><div><b>${st.ss.length}</b><span>Setups</span></div>
       <div><b>${byTrack.length}</b><span>Tracks</span></div><div><b>${t.retired ? "No" : "Yes"}</b><span>In use</span></div></div>
     ${last ? `<p class="muted">Last run ${fmtDate(last.date)} at ${esc((trackById(last.trackId) || {}).name || "")}</p>` : ""}
@@ -999,7 +999,7 @@ function renderTires() {
     <label style="font-weight:600;display:flex;gap:6px;align-items:center;margin:10px 0"><input type="checkbox" id="tr-old" style="width:auto" ${showOldTires ? "checked" : ""}> Show retired sets</label>
     ${sets.length ? sets.map(t => { const st = tireStats(t), k = kartById(t.kartId);
       return `<div class="card tap" data-tire="${t.id}" style="padding:10px 14px"><div class="top"><div><div class="title">${esc(t.name)}${t.retired ? ` <span class="pill">Retired</span>` : ""}</div>
-      <div class="sub">${esc([k ? kartName(k) : "Team set", t.brand, t.compound, t.which].filter(Boolean).join(" · "))}</div></div>
+      <div class="sub">${esc([k ? kartName(k) : null, t.brand, t.compound, t.which].filter(Boolean).join(" · "))}</div></div>
       <div style="text-align:right"><b>${st.nights}</b><div class="sub">night${st.nights === 1 ? "" : "s"}</div></div></div></div>`; }).join("")
       : `<div class="empty"><div class="big">🛞</div>No tire sets yet.</div>`}`;
   tireBack = null;
