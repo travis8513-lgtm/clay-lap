@@ -952,7 +952,7 @@ function tireForm(kartId, tireId) {
     <div><label>Nights already run</label><input id="ti-start" inputmode="numeric" value="${esc(t.startNights)}" placeholder="0"></div></div>
     <label>Notes</label><textarea id="ti-notes" placeholder="Cut, sipes, how they wore…">${esc(t.notes)}</textarea>
     <div class="row" style="margin-top:14px"><button class="btn full" id="ti-save">Save tire set</button></div>
-    ${tireId ? `<div class="row" style="margin-top:8px"><button class="btn ghost" id="ti-ret">${t.retired ? "Put back in use" : "Retire this set"}</button><button class="btn danger" id="ti-del">Delete</button></div>` : ""}`, () => {
+    ${tireId ? `<div class="row" style="margin-top:8px"><button class="btn ghost" id="ti-ret">${t.retired ? "Put back in use" : "Take out of use"}</button><button class="btn danger" id="ti-del">Delete</button></div>` : ""}`, () => {
     $("#ti-x").onclick = goTireBack;
     $("#ti-brand").onchange = () => { $("#ti-brand-other").style.display = $("#ti-brand").value === "__other" ? "" : "none"; };
     $("#ti-save").onclick = () => {
@@ -996,7 +996,7 @@ function renderTires() {
   const sets = db.tires.filter(t => showOldTires || !t.retired).sort((a, b) => (a.retired ? 1 : 0) - (b.retired ? 1 : 0) || a.name.localeCompare(b.name, undefined, { numeric: true }));
   m.innerHTML = `<p class="muted" style="margin-top:0">Name every set (Set A, Set B, Set #3…). Pick the set when you save a setup and the app counts its nights and remembers where it worked best.</p>
     <button class="btn full" id="tr-add">＋ Add tire set</button>
-    <label style="font-weight:600;display:flex;gap:6px;align-items:center;margin:10px 0"><input type="checkbox" id="tr-old" style="width:auto" ${showOldTires ? "checked" : ""}> Show retired sets</label>
+    <label style="font-weight:600;display:flex;gap:6px;align-items:center;margin:10px 0"><input type="checkbox" id="tr-old" style="width:auto" ${showOldTires ? "checked" : ""}> Show sets not in use</label>
     ${sets.length ? sets.map(t => { const st = tireStats(t), k = kartById(t.kartId);
       return `<div class="card tap" data-tire="${t.id}" style="padding:10px 14px"><div class="top"><div><div class="title">${esc(t.name)}${t.retired ? ` <span class="pill">This set is not in use anymore</span>` : ""}</div>
       <div class="sub">${esc([k ? kartName(k) : null, t.brand, t.compound, t.which].filter(Boolean).join(" · "))}</div></div>
@@ -1943,7 +1943,7 @@ function kartDetail(id) {
     ${techCard(k)}
     <h3>🛞 Tires</h3>
     ${tireList(k)}
-    <div class="row"><button class="btn sm ghost" id="kd-tire">＋ Add tire set</button><label style="margin:0;font-weight:600;display:flex;gap:6px;align-items:center"><input type="checkbox" id="kd-old" style="width:auto" ${showOldTires ? "checked" : ""}> Show retired</label></div>
+    <div class="row"><button class="btn sm ghost" id="kd-tire">＋ Add tire set</button><label style="margin:0;font-weight:600;display:flex;gap:6px;align-items:center"><input type="checkbox" id="kd-old" style="width:auto" ${showOldTires ? "checked" : ""}> Show sets not in use</label></div>
     <h3>🔧 Maintenance</h3>
     <div class="card" style="padding:4px 14px">
       <div class="mrow"><div><div class="nm">Race nights logged</div><div class="sub muted">${nights.length ? "Last: " + fmtDate(nights[nights.length - 1]) : "Saving a setup or timing laps counts the night."}</div></div>
