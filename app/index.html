@@ -927,7 +927,7 @@ function tireList(k) {
   const sets = db.tires.filter(t => (t.kartId === k.id || !t.kartId) && (showOldTires || !t.retired));
   if (!sets.length) return `<p class="muted">No tire sets yet. Give each set a name, like "Set A" or "New rights", then pick it when you save a setup.</p>`;
   return sets.map(t => { const st = tireStats(t);
-    return `<div class="card tap" data-tire="${t.id}" style="padding:10px 14px"><div class="top"><div><div class="title">${esc(t.name)}${t.retired ? ` <span class="pill">Retired</span>` : ""}</div>
+    return `<div class="card tap" data-tire="${t.id}" style="padding:10px 14px"><div class="top"><div><div class="title">${esc(t.name)}${t.retired ? ` <span class="pill">This set is not in use anymore</span>` : ""}</div>
       <div class="sub">${esc([t.brand, t.compound, t.which].filter(Boolean).join(" · "))}</div></div>
       <div style="text-align:right"><b>${st.nights}</b><div class="sub">night${st.nights === 1 ? "" : "s"}</div></div></div></div>`; }).join("");
 }
@@ -998,7 +998,7 @@ function renderTires() {
     <button class="btn full" id="tr-add">＋ Add tire set</button>
     <label style="font-weight:600;display:flex;gap:6px;align-items:center;margin:10px 0"><input type="checkbox" id="tr-old" style="width:auto" ${showOldTires ? "checked" : ""}> Show retired sets</label>
     ${sets.length ? sets.map(t => { const st = tireStats(t), k = kartById(t.kartId);
-      return `<div class="card tap" data-tire="${t.id}" style="padding:10px 14px"><div class="top"><div><div class="title">${esc(t.name)}${t.retired ? ` <span class="pill">Retired</span>` : ""}</div>
+      return `<div class="card tap" data-tire="${t.id}" style="padding:10px 14px"><div class="top"><div><div class="title">${esc(t.name)}${t.retired ? ` <span class="pill">This set is not in use anymore</span>` : ""}</div>
       <div class="sub">${esc([k ? kartName(k) : null, t.brand, t.compound, t.which].filter(Boolean).join(" · "))}</div></div>
       <div style="text-align:right"><b>${st.nights}</b><div class="sub">night${st.nights === 1 ? "" : "s"}</div></div></div></div>`; }).join("")
       : `<div class="empty"><div class="big">🛞</div>No tire sets yet.</div>`}`;
