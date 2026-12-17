@@ -933,12 +933,18 @@ function tireList(k) {
 }
 let tireBack = null; // where the X on a tire screen goes
 const goTireBack = () => { if (tireBack) tireBack(); else { closeSheet(); render(); } };
+// Brands for the "Tire brand and type" box. The type is in brackets, so a brand sold as both slick and treaded has two entries. "Other" takes any brand not on the list.
+const TIRE_BRANDS = ["Burris (slick)", "Burris (treaded)", "Cobra (slick)", "Hoosier (slick)", "Hoosier (treaded)", "Maxxis (slick)", "Maxxis (treaded)", "Reaper (slick)", "Unilli (slick)", "Vega (slick)", "Vega (treaded)"];
+// Which box entry a saved brand shows: its own entry, "__other" for a brand not on the list, or "" when there is none.
+function tireBrandPick(b) { return TIRE_BRANDS.includes(b) ? b : (b ? "__other" : ""); }
+// The brand that gets saved: the list pick, or the typed text when Other is picked.
+function tireBrandValue() { const pick = $("#ti-brand").value; return (pick === "__other" ? $("#ti-brand-other").value : pick).trim(); }
 function tireForm(kartId, tireId) {
   const t = tireId ? db.tires.find(x => x.id === tireId) : { name: "", kartId: kartId || "", brand: (kartById(kartId) || {}).tires || "", compound: "", which: "Full set", bought: today(), prep: "", startNights: "", notes: "" };
   sheet(`<h2>${tireId ? "Edit tire set" : "Add tire set"} <button class="x" id="ti-x">×</button></h2>
     <label>Name *</label><input id="ti-name" value="${esc(t.name)}" placeholder="e.g. Set A, Set #3, or New rights">
     <label>Kart</label><select id="ti-kart"><option value="">Any kart (team set)</option>${db.karts.map(k => `<option value="${k.id}" ${k.id === t.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("")}</select>
-    <div class="g2"><div><label>Brand / tire</label><input id="ti-brand" value="${esc(t.brand)}" placeholder="e.g. Unilli SL"></div>
+    <div class="g2"><div><label>Tire brand and type</label><select id="ti-brand"><option value="">Pick a brand</option>${TIRE_BRANDS.map(b => `<option value="${esc(b)}" ${b === tireBrandPick(t.brand) ? "selected" : ""}>${esc(b)}</option>`).join("")}<option value="__other" ${tireBrandPick(t.brand) === "__other" ? "selected" : ""}>Other (type it below)</option></select><input id="ti-brand-other" value="${tireBrandPick(t.brand) === "__other" ? esc(t.brand) : ""}" placeholder="e.g. Unilli SL" style="margin-top:6px;${tireBrandPick(t.brand) === "__other" ? "" : "display:none"}"></div>
     <div><label>Compound</label><input id="ti-comp" value="${esc(t.compound)}" placeholder="e.g. SS-33A"></div></div>
     <div class="g2"><div><label>Which tires</label><select id="ti-which">${["Full set", "Rears", "Fronts", "Right side", "Left side", "One tire"].map(x => `<option ${x === t.which ? "selected" : ""}>${x}</option>`).join("")}</select></div>
     <div><label>Bought / mounted</label><input id="ti-bought" type="date" value="${esc(t.bought)}"></div></div>
@@ -948,9 +954,10 @@ function tireForm(kartId, tireId) {
     <div class="row" style="margin-top:14px"><button class="btn full" id="ti-save">Save tire set</button></div>
     ${tireId ? `<div class="row" style="margin-top:8px"><button class="btn ghost" id="ti-ret">${t.retired ? "Put back in use" : "Retire this set"}</button><button class="btn danger" id="ti-del">Delete</button></div>` : ""}`, () => {
     $("#ti-x").onclick = goTireBack;
+    $("#ti-brand").onchange = () => { $("#ti-brand-other").style.display = $("#ti-brand").value === "__other" ? "" : "none"; };
     $("#ti-save").onclick = () => {
       const name = $("#ti-name").value.trim(); if (!name) return toast("Give the set a name");
-      Object.assign(t, { name, kartId: $("#ti-kart").value, brand: $("#ti-brand").value.trim(), compound: $("#ti-comp").value.trim(), which: $("#ti-which").value, bought: $("#ti-bought").value,
+      Object.assign(t, { name, kartId: $("#ti-kart").value, brand: tireBrandValue(), compound: $("#ti-comp").value.trim(), which: $("#ti-which").value, bought: $("#ti-bought").value,
         prep: $("#ti-prep").value.trim(), startNights: $("#ti-start").value.trim(), notes: $("#ti-notes").value.trim() });
       if (!tireId) { t.id = uid(); db.tires.push(t); }
       save(); goTireBack(); toast("Tire set saved ✓");
