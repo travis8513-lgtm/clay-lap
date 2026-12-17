@@ -3699,7 +3699,7 @@ function homeSeason(k) {
   const ks = all.filter(s => (s.date || "").startsWith(year)), nights = new Set(ks.map(s => s.date)).size;
   const r = ks.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0), fe = r.filter(s => s.session === "Feature");
   const fin = (fe.length ? fe : r).map(s => parseInt(s.finish));
-  const row = nights ? { k, nights, wins: fin.filter(n => n === 1).length, top5: fin.filter(n => n <= 5).length, best: fin.length ? Math.min(...fin) : null, feat: !!fe.length } : null;
+  const row = nights && k ? { k, nights, wins: fin.filter(n => n === 1).length, top5: fin.filter(n => n <= 5).length, best: fin.length ? Math.min(...fin) : null, feat: !!fe.length } : null;
   return { year, row, last: all.slice().sort(setupOrder).pop(), lastSeason: year < yNow };
 }
 function homeNews() {
