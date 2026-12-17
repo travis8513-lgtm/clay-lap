@@ -1229,6 +1229,10 @@ const SHOPS = [
     tracks: ["camden", "adjhearts", "butlerbanks", "sleepyhollow"],
     where: "At the track: Camden, Adjoining Hearts, Butler Banks and Sleepy Hollow",
     blurb: "Full-service race shop with 28 years in circle track racing, dirt and asphalt. Sells parts and Cobra tires at the track. Text your list before race night and pick it up at the track." },
+  { key: "alwaysslick", name: "Always Slick and More", short: "Always Slick", phone: "270-314-1430", logo: "shops/alwaysslick.jpg",
+    fb: "https://www.facebook.com/profile.php?id=61594761627526", web: "https://ctjkkb-0e.myshopify.com/",
+    sells: "Go-kart racing performance parts · AMSOIL racing oil · Maxxis racing tires · M&M plastic bodies · logo tees",
+    blurb: "Go-kart racing performance shop and official dealer for AMSOIL Racing Lubricants, Maxxis Racing Tires and M&M Plastic Bodies. Shop online at their store, or call or text." },
   { key: "bullet", name: "Bullet Racing Engines", short: "Bullet Racing", owner: "Cory Messick", place: "Homer, IL", phone: "765-230-0759",
     fb: "https://www.facebook.com/profile.php?id=61596545671711",
     sells: "Race engines · AirStrike cylinder heads & headers · Bullet Cuts tire cutting · kart graphics",
@@ -1363,7 +1367,7 @@ function shopWire(root, items) {
     }); });
 }
 function shopsHTML(items) {
-  const groups = [["🏎️ Chassis & bodies", ["phantom", "mm"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r", "mammaws"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac", "lak"]], ["⛽ Fuel & oil", ["renegade"]], ["🪖 Safety gear & suits", ["velocita"]],
+  const groups = [["🏎️ Chassis & bodies", ["phantom", "mm"]], ["🔧 Engines & carbs", ["bullet", "protech", "loosecannon", "ec", "bbc", "r2r", "mammaws"]], ["🛞 Parts, wheels & tires", ["waymaker", "bmi", "gps", "vank", "burris", "vega", "reaper", "tracktac", "lak", "alwaysslick"]], ["⛽ Fuel & oil", ["renegade"]], ["🪖 Safety gear & suits", ["velocita"]],
     ["🎨 Graphics & wraps", ["cage", "hpg"]], ["📊 Data, photos & video", ["kartspeed", "dkn", "kvtv", "hpm"]]];
   const known = groups.flatMap(g => g[1]), rest = SHOPS.filter(s => !known.includes(s.key));
   return `<h3>🛒 Parts &amp; shops</h3>${groups.map(([t, keys]) => { const list = SHOPS.filter(s => keys.includes(s.key));
