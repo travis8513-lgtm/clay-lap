@@ -3131,7 +3131,7 @@ function driverForm(id, name) {
         bio: $("#dr-bio").value.trim(), pitch: $("#dr-pitch").value.trim(), contact: $("#dr-contact").value.trim(), photo: photo[0] || "" });
       const w = !id && num($("#dr-wt").value);
       if (w) { o.weights.push({ date: today(), lbs: w }); db.karts.filter(k => sameName(k.driver, nm)).forEach(k => k.driverWeight = String(w)); }
-      if (!id) db.drivers.push(o); save(); toast("Driver saved ✓"); driverDetail(o.id); cleanPhotos();
+      if (!id) db.drivers.push(o); save(); render(); toast("Driver saved ✓"); driverDetail(o.id); cleanPhotos();
     };
     if (id) $("#dr-del").onclick = () => { if (confirm(`Delete ${d.name}? Their karts and setups stay.`)) { db.drivers = db.drivers.filter(x => x.id !== id); save(); closeSheet(); render(); cleanPhotos(); } };
   });
@@ -3157,10 +3157,10 @@ function driverDetail(id) {
     $("#dd-edit").onclick = () => driverForm(id);
     $("#dd-res").onclick = () => printResume(id);
     $("#dd-wt-add").onclick = () => { const v = num($("#dd-wt").value); if (!v || v < 20) return toast("Type their weight in lbs");
-      (d.weights = d.weights || []).push({ date: today(), lbs: v }); ks.forEach(k => k.driverWeight = String(v)); save();
+      (d.weights = d.weights || []).push({ date: today(), lbs: v }); ks.forEach(k => k.driverWeight = String(v)); save(); render();
       toast(ks.length ? `Saved ✓ Updated ${ks.map(kartName).join(", ")}` : "Weight saved ✓"); driverDetail(id); };
     document.querySelectorAll("[data-wdel]").forEach(b => b.onclick = () => { const [dt, lb] = b.dataset.wdel.split("|");
-      const i = d.weights.findIndex(x => x.date === dt && String(x.lbs) === lb); if (i >= 0) d.weights.splice(i, 1); save(); driverDetail(id); });
+      const i = d.weights.findIndex(x => x.date === dt && String(x.lbs) === lb); if (i >= 0) d.weights.splice(i, 1); save(); render(); driverDetail(id); });
   });
 }
 function resumeData(d) {
