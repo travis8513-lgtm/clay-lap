@@ -3001,7 +3001,37 @@ const TRACK_DIR = [
   { key: "dnq", name: "DNQ Karting Series", place: "Salisbury, NC", lat: 35.671, lon: -80.474, locName: "Salisbury, NC", rules: "Track rules",
     notes: "Adult kart racing series that races at Millbridge Speedway in Salisbury, NC.",
     nights: "No race dates in Stagger yet. Check their Facebook.",
-    fb: "https://www.facebook.com/DnqKartingSeries", schedule: [] }];
+    fb: "https://www.facebook.com/DnqKartingSeries", schedule: [] },
+  { key: "exit7", name: "Exit 7 Motorsports Park", place: "Colona, IL", lat: 41.476, lon: -90.349, locName: "Colona, IL", rules: "Track rules",
+    notes: "Track at 1325 Cleveland Road, Colona, IL 61241. RACEceiver mandatory. Driver entry $25, pit pass $20, transponder $10.",
+    nights: "2027 season: 24 race nights, Fridays and Saturdays from April 16 to October 9. Friday gates 4:00 PM, hot laps 6:15 PM. Saturday gates 3:00 PM, hot laps 5:15 PM. Racing to follow. Schedule subject to change. Dates are from their 2027 schedule poster. Check their Facebook page for changes.",
+    schedule: [
+      { date: "2027-04-16", time: "4:00 PM", note: "Ice Breaker" },
+      { date: "2027-04-23", time: "4:00 PM", note: "Season Points Opener" },
+      { date: "2027-04-30", time: "4:00 PM", note: "Points race" },
+      { date: "2027-05-07", time: "4:00 PM", note: "Mother's Day Race (points)" },
+      { date: "2027-05-14", time: "4:00 PM", note: "Points race" },
+      { date: "2027-05-21", time: "4:00 PM", note: "Points race" },
+      { date: "2027-05-28", time: "4:00 PM", note: "Salute to Veterans (points)" },
+      { date: "2027-06-04", time: "4:00 PM", note: "Points race" },
+      { date: "2027-06-11", time: "4:00 PM", note: "Points race" },
+      { date: "2027-06-18", time: "4:00 PM", note: "Father's Day Race (points)" },
+      { date: "2027-06-25", time: "4:00 PM", note: "Jake's Birthday Extravaganza (points)" },
+      { date: "2027-07-02", time: "4:00 PM", note: "Red White & Vroom, day 1" },
+      { date: "2027-07-03", time: "3:00 PM", note: "Red White & Vroom, day 2" },
+      { date: "2027-07-09", time: "4:00 PM", note: "Points race" },
+      { date: "2027-07-16", time: "4:00 PM", note: "Points race" },
+      { date: "2027-07-23", time: "4:00 PM", note: "Points race" },
+      { date: "2027-07-30", time: "4:00 PM", note: "Season Championship" },
+      { date: "2027-08-06", time: "4:00 PM", note: "Flat Kart Throwdown, day 1" },
+      { date: "2027-08-07", time: "3:00 PM", note: "Flat Kart Throwdown, day 2" },
+      { date: "2027-08-20", time: "4:00 PM", note: "Watermelon Crawl, Topless Wing Special" },
+      { date: "2027-09-11", time: "3:00 PM", note: "Race to Remember" },
+      { date: "2027-09-24", time: "4:00 PM", note: "Harvest Hustle, day 1" },
+      { date: "2027-09-25", time: "3:00 PM", note: "Harvest Hustle, day 2" },
+      { date: "2027-10-09", time: "3:00 PM", note: "Halloween Spooktacular" }
+    ] }
+];
 const dirFor = t => t && TRACK_DIR.find(d => d.key === t.dirKey || d.name.toLowerCase() === String(t.name || "").trim().toLowerCase());
 function dirPicker() {
   const left = TRACK_DIR.filter(d => !db.tracks.some(t => dirFor(t) === d)); if (!left.length) return "";
