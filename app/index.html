@@ -242,7 +242,16 @@
   .plate.plate-team{background:var(--clay);color:var(--on-clay)}
 </style>
 <script data-goatcounter="https://staggerkarts.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-</head>
+<style>
+#sub .pit button,.pit button{min-height:44px;white-space:normal}
+.pit{overflow-wrap:anywhere}.pit summary{cursor:pointer;padding:12px 0;font-weight:750}
+.pit .g2>*{min-width:0}.pit .card{margin-top:10px}
+.pit .pitLine{padding:10px 0;border-bottom:1px solid var(--line)}
+.pit .pitFlag{border-left:4px solid #df7a27;padding:8px 10px;margin:8px 0;background:var(--sand)}
+.pit select,.pit input,.pit textarea{font-size:16px;max-width:100%}
+.seg.subnav:has([data-v="pits"]){flex-wrap:wrap}
+.seg.subnav [data-v="pits"]{min-height:44px}
+</style></head>
 <body>
 <header>
   <img src="icon-192.png" alt="" width="30" height="30">
@@ -265,7 +274,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 108; // keep in step with VERSION in sw.js
+const APP_VER = 116; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [], gear: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -383,15 +392,15 @@ function track(name) { try { if (!name || _seen.has(name) || !window.goatcounter
 function go(t) { tab = t; track(t); document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); render(); window.scrollTo(0, 0); }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.tab));
 $("#hdr-more").onclick = () => go("more");
-let raceView = "check", toolView = "calc";
+let raceView = "pits", toolView = "calc";
 function render() { if (!(tab === "race" && raceView === "timer")) releaseWake(); ({ setups: renderSetups, tracks: renderTracks, karts: renderKarts, race: renderRace, tools: renderTools, rules: renderRules, more: renderMore, home: renderHome, start: renderStart })[tab](); plateUpdate(); }
 function subNav(items, cur, pick, grid) { // grid: the tabs as boxes that fit the phone (Tools)
   const tile = l => { const i = l.indexOf(" "); return i > 0 ? `<span class="ic">${l.slice(0, i)}</span><span>${l.slice(i + 1)}</span>` : l; };
   $("#main").innerHTML = `<div class="seg subnav${grid ? " tabgrid" : ""}" style="margin-bottom:12px">${items.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === cur ? "on" : ""}">${grid ? tile(l) : l}</button>`).join("")}</div><div id="sub"></div>`;
   $("#main").querySelectorAll(".subnav button").forEach(b => b.onclick = () => { pick(b.dataset.v); track(tab + "-" + b.dataset.v); render(); window.scrollTo(0, 0); });
 }
-function renderRace() { $("#hdr-sub").textContent = "Race Day"; subNav([["check", "✅ Checklist"], ["timer", "⏱️ Timer"], ["prep", "🧪 Prep"], ["cal", "📅 Calendar"]], raceView, v => raceView = v);
-  ({ check: renderCheck, timer: renderTimer, prep: renderPrep, cal: renderCal })[raceView](); }
+function renderRace() { $("#hdr-sub").textContent = "Race Day"; subNav([["pits","🏁 Pits"],["check", "✅ Checklist"], ["timer", "⏱️ Timer"], ["prep", "🧪 Prep"], ["cal", "📅 Calendar"]], raceView, v => raceView = v);
+  ({ pits: pitRender, check: renderCheck, timer: renderTimer, prep: renderPrep, cal: renderCal })[raceView](); }
 function renderTools() { $("#hdr-sub").textContent = "Tools"; subNav([["calc", "🧮 Calculators"], ["fix", "🔧 Quick fixes"], ["cost", "💵 Costs"], ["sponsors", "🤝 Sponsors"], ["sell", "🏷️ Sell"], ["gear", "🪖 Gear"], ["off", "🧊 Off-season"]], toolView, v => toolView = v, true);
   ({ calc: renderCalc, fix: renderFix, cost: renderCosts, sponsors: renderSponsors, sell: renderSell, gear: renderGear, off: renderOffSeason })[toolView](); }
 
@@ -450,11 +459,11 @@ function lastSetup(kartId, trackId) {
   return db.setups.filter(s => s.kartId === kartId && (!trackId || s.trackId === trackId))
     .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0))[0];
 }
-const SETUP_FIELDS = ["rStag", "fStag", "pLF", "pRF", "pLR", "pRR", "hLF", "hRF", "hLR", "hRR", "clutch", "axle",
+const SETUP_FIELDS = ["gridPos","grip","cycles","rollLF","rollRF","rollLR","rollRR","rStag", "fStag", "pLF", "pRF", "pLR", "pRR", "hLF", "hRF", "hLR", "hRR", "clutch", "axle",
   "wLF", "wRF", "wLR", "wRR", "seat", "caster", "camber", "toe", "rearWidth", "axleHubs", "tireCompound", "prep", "finish", "bestLap", "notes",
   "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps",
   "dLF", "dRF", "dLR", "dRR", "casLF", "casRF", "camLF", "camRF", "hubLF", "hubRF", "hubLR", "hubRR", "sTot", "sLeft", "sNose", "sCross", "tprep", "tprepNote", "condP", "condH", "condF", "cSpring", "cSprings", "cWeight", "cWeights", "cGrab", "nextTime", "tiLF", "tmLF", "toLF", "tiRF", "tmRF", "toRF", "tiLR", "tmLR", "toLR", "tiRR", "tmRR", "toRR"];
-const NO_COPY = ["finish", "bestLap", "notes", "nextTime", "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps", "dLF", "dRF", "dLR", "dRR", "tprep", "tprepNote", "condP", "condH", "condF", "tiLF", "tmLF", "toLF", "tiRF", "tmRF", "toRF", "tiLR", "tmLR", "toLR", "tiRR", "tmRR", "toRR"];
+const NO_COPY = ["gridPos","grip","cycles","rollLF","rollRF","rollLR","rollRR","hLF","hRF","hLR","hRR","finish", "bestLap", "notes", "nextTime", "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps", "dLF", "dRF", "dLR", "dRR", "tprep", "tprepNote", "condP", "condH", "condF", "tiLF", "tmLF", "toLF", "tiRF", "tmRF", "toRF", "tiLR", "tmLR", "toLR", "tiRR", "tmRR", "toRR"];
 // The "Start from last time" box. The note you left for next time shows at the top.
 function copyNoteHTML(src) { return `<div class="note">${src.nextTime ? `<div style="margin-bottom:6px"><b>Next time, go back to:</b><br><span style="white-space:pre-wrap">${esc(src.nextTime)}</span></div>` : ""}You've raced this kart here before. <button type="button" class="btn sm dark" id="copy-last">Start from last time (${fmtDate(src.date)})</button></div>`; }
 function tripNote(trackId) { const t = tripsFor(trackId)[0]; if (!t) return "";
@@ -471,6 +480,8 @@ function setupForm(id, preset = {}) {
   if (!db.tracks.length) { toast("Add a track first"); return trackForm(); }
   const ex = id ? db.setups.find(s => s.id === id) : null;
   let s = ex ? { ...ex } : { date: preset.date || today(), session: "", kartId: preset.kartId || db.karts[0].id, trackId: preset.trackId || db.tracks[0].id, photos: [] };
+  if (!ex && preset.restore) s = pitDraft(preset.restore, s.date);
+  if (!ex && preset.session) s.session = preset.session;
   const copyFrom = !ex && lastSetup(s.kartId, s.trackId);
   const f = (n, l, ph = "", type = "text", mode = "decimal") => `<div><label for="f-${n}">${l}</label><input id="f-${n}" name="${n}" type="${type}" inputmode="${mode}" placeholder="${esc(ph)}" value="${esc(s[n] ?? "")}"></div>`;
   sheet(`<h2>${ex ? "Edit setup" : "New setup"} <button class="x" data-close>×</button></h2>
@@ -483,6 +494,7 @@ function setupForm(id, preset = {}) {
     <div><label>Session</label><select id="f-session"><option value="">—</option>${SESSIONS.map(x => `<option ${x === s.session ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
     <fieldset><legend>The track</legend><div class="g2"><div><label>Track condition</label><select id="f-cond"><option value="">—</option>${CONDS.map(x => `<option ${x === s.cond ? "selected" : ""}>${x}</option>`).join("")}</select></div>
       <div><label>What the track crew did</label><select id="f-tprep"><option value="">—</option>${TPREP.map(x => `<option ${x === s.tprep ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+      <label>Grip</label><select id="f-grip">${pitOpts(["","Low","Medium","High"],s.grip)}</select>
       ${f("tprepNote", "Anything else about the track?", "e.g. wet early, dry & dusty by the feature", "text", "text")}
       <label>How the track changed tonight</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${condSel("condP", "Practice", s.condP)}${condSel("condH", "Heats", s.condH)}${condSel("condF", "Feature", s.condF)}</div></fieldset>
     <fieldset><legend>Weather</legend><div class="g4">${f("airTemp", "Air °F")}${f("humid", "Humid %")}${f("trackTemp", "Track °F")}${f("wind", "Wind mph")}</div>
@@ -495,6 +507,9 @@ function setupForm(id, preset = {}) {
       <label>Tire set</label><select id="f-tireSet">${tireOpts(s.kartId, s.tireSet)}</select>
       <div class="hint">Add tire sets on the Karts tab to track how many nights each set has run.</div>
       <div class="g2">${f("tireCompound", "Tire / compound", "e.g. Burris SS-33A", "text", "text")}${f("prep", "Tire prep", "what, which tires, how long on", "text", "text")}</div>
+      <details><summary>Rollout &amp; heat cycles</summary>
+      <div class="g4">${["LF","RF","LR","RR"].map(c=>f("roll"+c,c+" in")).join("")}</div>
+      ${f("cycles","Heat cycles added this session","0","text","numeric")}</details>
       <label>Durometer (duro) before the race</label><div class="g4">${f("dLF", "LF", "", "text", "numeric")}${f("dRF", "RF", "", "text", "numeric")}${f("dLR", "LR", "", "text", "numeric")}${f("dRR", "RR", "", "text", "numeric")}</div>
       <div class="hint">Lower duro = softer tire. Check it at the same tire temperature each time.</div></fieldset>
     <fieldset><legend>Tire temperature (°F, right after a run)</legend>
@@ -521,6 +536,8 @@ function setupForm(id, preset = {}) {
       <div class="g2">${f("toe", "Toe", "", "text", "text")}${f("axleHubs", "Axle / rear hub length", "", "text", "text")}</div></fieldset>
     <fieldset><legend>How did it go?</legend><label style="margin-top:4px">Handling</label>${segHTML("handling", HANDLING, s.handling)}
       <label>How well did this setup work?</label>${starHTML(s.rating)}
+      <div class="g2">${f("gridPos","Starting position","1","text","numeric")}<div><label>Result shortcut</label>
+      <select id="pit-result"><option value="">Place</option><option>DNS</option><option>DNF</option></select></div></div>
       <div class="g2">${f("finish", "Finish (place)", "e.g. 2", "text", "text")}${f("cars", "Karts in the race", "e.g. 14", "text", "numeric")}
       ${f("points", "Points (if your track gives them)", "", "text", "numeric")}${f("bestLap", "Best lap", "e.g. 14.38", "text", "decimal")}</div>
       <label>Photos</label><div class="thumbs" id="f-photos"></div>
@@ -552,7 +569,7 @@ function setupForm(id, preset = {}) {
       $("#scale-out").textContent = full ? "Filled in from your corner weights." : "Type the four corners and these fill in by themselves. Only have the percentages off the scale screen? Type those instead.";
     };
     root.querySelectorAll("input").forEach(i => i.addEventListener("input", upd)); upd();
-    if (!ex && !$("#f-bestLap").value) { const b = bestFromRuns($("#f-kartId").value, $("#f-trackId").value, $("#f-date").value); if (b) { $("#f-bestLap").value = b; } }
+    if (!ex && !preset.restore && !$("#f-bestLap").value) { const b = bestFromRuns($("#f-kartId").value, $("#f-trackId").value, $("#f-date").value); if (b) { $("#f-bestLap").value = b; } }
     const copyBtn = () => { const b = $("#copy-last"); if (b) b.onclick = () => {
       const src = lastSetup($("#f-kartId").value, $("#f-trackId").value); if (!src) return;
       SETUP_FIELDS.filter(n => !NO_COPY.includes(n)).forEach(n => { const el = $("#f-" + n); if (el) el.value = src[n] ?? ""; });
@@ -596,8 +613,21 @@ function setupForm(id, preset = {}) {
       p.readOnly = counts; if (counts) p.value = fin > 0 ? String(fin <= tb.length ? tb[fin - 1] : 0) : ""; };
     ["f-finish", "f-session", "f-trackId"].forEach(id => $("#" + id).addEventListener(id === "f-finish" ? "input" : "change", ptsCalc));
     ptsCalc();
+    const status = $("#pit-result"), finish = $("#f-finish");
+    const refreshStatus = () => status.value = ["DNS","DNF"].includes(pitResult(finish.value)) ? pitResult(finish.value) : "";
+    refreshStatus(); finish.addEventListener("input",refreshStatus);
+    status.onchange = () => { finish.value=status.value; ptsCalc(); if (!status.value) finish.focus(); };
     const doSave = goNext => {
+      for (const n of ["cycles","gridPos"]) {
+        const v=$("#f-"+n).value.trim();
+        if (v && (!pitWhole(v) || (n==="gridPos" && !+v))) return toast("Check heat cycles and starting position");
+      }
+      const laps=$("#f-engineLaps");
+      const value=pitGuard(laps.value,$("#f-kartId").value,$("#f-date").value||today(),$("#f-engineId").value,ex);
+      if (value===null) return;
+      laps.value=value;
       const o = ex || { id: uid(), created: Date.now() };
+      if (!ex && preset.restore) o.restoredFrom=preset.restore.id;
       o.kartId = $("#f-kartId").value; o.trackId = $("#f-trackId").value; o.date = $("#f-date").value || today();
       o.session = $("#f-session").value; o.cond = $("#f-cond").value; o.tireSet = $("#f-tireSet").value; o.engineId = $("#f-engineId").value;
       if (o.engineId) { const kk = kartById(o.kartId); if (kk) kk.engineId = o.engineId; }
@@ -606,7 +636,7 @@ function setupForm(id, preset = {}) {
       o.rating = +root.querySelector('.starpick').dataset.val || 0;
       o.photos = photos; o.videos = $("#f-videos").value.split(/\s+/).filter(v => /^https?:\/\//i.test(v));
       if (!ex) db.setups.push(o);
-      save(); closeSheet(); render(); cleanPhotos();
+      save(); pitPublish("Setup",o,[pitGear(o),["LF","RF","LR","RR"].map(c=>o["p"+c]||"—").join("/"),o.finish].filter(Boolean).join(" · ")); closeSheet(); render(); cleanPhotos();
       if (goNext) { const i = db.karts.findIndex(k => k.id === o.kartId), nk = db.karts[(i + 1) % db.karts.length];
         toast(`Saved ✓ Now ${kartName(nk)}`); setupForm(null, { kartId: nk.id, trackId: o.trackId, date: o.date }); }
       else toast("Setup saved ✓");
@@ -649,7 +679,7 @@ function setupDetail(id) {
     ${s.nextTime ? `<h3>Next time, go back to</h3><p style="white-space:pre-wrap;margin:0">${esc(s.nextTime)}</p>` : ""}
     <div class="row" style="margin-top:16px">
       <button class="btn" id="d-edit">Edit</button>
-      <button class="btn ghost" id="d-dup">Use as new setup</button>
+      <button class="btn ghost" id="d-dup">Preview &amp; restore as new setup</button>
       <button class="btn ghost" id="d-cmp">⇄ Compare</button>
       <button class="btn ghost" id="d-share">📤 Send to crew</button>
       <button class="btn ghost" id="d-send">📲 Send to their app</button>
@@ -663,10 +693,7 @@ function setupDetail(id) {
     $("#d-print").onclick = () => printSetup(s, rows);
     $("#d-recap").onclick = () => recapPicture(s);
     $("#d-edit").onclick = () => setupForm(id);
-    $("#d-dup").onclick = () => {
-      const o = { ...s, id: uid(), created: Date.now(), date: today(), rating: 0, handling: "", photos: [], videos: [] }; NO_COPY.forEach(n => o[n] = "");
-      db.setups.push(o); save(); setupForm(o.id); toast("Copied. Change what's different.");
-    };
+    $("#d-dup").onclick = () => pitRestore(s,today());
     $("#d-del").onclick = () => { if (confirm("Delete this setup? This can't be undone.")) { db.setups = db.setups.filter(x => x.id !== id); save(); closeSheet(); render(); toast("Deleted"); cleanPhotos(); } };
   });
 }
@@ -866,6 +893,15 @@ function logAllForm() {
     <div class="row" style="margin-top:14px"><button class="btn full" id="la-save">Log it</button></div>`, root => {
     $("#la-save").onclick = () => {
       const date = $("#la-date").value || today(), trackId = $("#la-track").value; let n = 0;
+      const choices=[];
+      for (const cb of root.querySelectorAll("[data-la]:checked")) {
+        const k=kartById(cb.dataset.la);if(!k)continue;const input=root.querySelector(`[data-laps="${k.id}"]`);
+        if (!input || !k.engineId) continue;
+        const value=pitGuard(input.value,k.id,date,k.engineId);
+        if (value===null) return;
+        choices.push([input,value]);
+      }
+      choices.forEach(([input,value])=>input.value=value);
       root.querySelectorAll("[data-la]").forEach(cb => { if (!cb.checked) return;
         const k = kartById(cb.dataset.la); if (!k) return; ensureMaint(k); n++;
         if (!k.nights.includes(date)) k.nights.push(date);
@@ -957,7 +993,7 @@ function tireBrandValue() { const pick = $("#ti-brand").value; return (pick === 
 function tireForm(kartId, tireId) {
   const t = tireId ? db.tires.find(x => x.id === tireId) : { name: "", kartId: kartId || "", brand: (kartById(kartId) || {}).tires || "", compound: "", which: "Full set", bought: today(), prep: "", startNights: "", notes: "" };
   sheet(`<h2>${tireId ? "Edit tire set" : "Add tire set"} <button class="x" id="ti-x">×</button></h2>
-    <label>Name *</label><input id="ti-name" value="${esc(t.name)}" placeholder="e.g. Set A, Set #3, or New rights">
+    <label>Purchase cost ($, optional)</label><input id="pit-price" type="number" min="0" step=".01" value="${esc(t.purchaseCost||"")}"><label>Name *</label><input id="ti-name" value="${esc(t.name)}" placeholder="e.g. Set A, Set #3, or New rights">
     <label>Kart</label><select id="ti-kart"><option value="">Any kart (team set)</option>${db.karts.map(k => `<option value="${k.id}" ${k.id === t.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("")}</select>
     <div class="g2"><div><label>Tire brand and type</label><select id="ti-brand"><option value="">Pick a brand</option>${TIRE_BRANDS.map(b => `<option value="${esc(b)}" ${b === tireBrandPick(t.brand) ? "selected" : ""}>${esc(b)}</option>`).join("")}<option value="__other" ${tireBrandPick(t.brand) === "__other" ? "selected" : ""}>Other (type it below)</option></select><input id="ti-brand-other" value="${tireBrandPick(t.brand) === "__other" ? esc(t.brand) : ""}" placeholder="e.g. Unilli SL" style="margin-top:6px;${tireBrandPick(t.brand) === "__other" ? "" : "display:none"}"></div>
     <div><label>Compound</label><input id="ti-comp" value="${esc(t.compound)}" placeholder="e.g. SS-33A"></div></div>
@@ -970,8 +1006,9 @@ function tireForm(kartId, tireId) {
     ${tireId ? `<div class="row" style="margin-top:8px"><button class="btn ghost" id="ti-ret">${t.retired ? "Put back in use" : "Take out of use"}</button><button class="btn danger" id="ti-del">Delete</button></div>` : ""}`, () => {
     $("#ti-x").onclick = goTireBack;
     $("#ti-brand").onchange = () => { $("#ti-brand-other").style.display = $("#ti-brand").value === "__other" ? "" : "none"; };
-    $("#ti-save").onclick = () => {
+    $("#ti-save").onclick = () => { if (!$("#pit-price").checkValidity()) return toast("Check purchase cost");
       const name = $("#ti-name").value.trim(); if (!name) return toast("Give the set a name");
+      t.purchaseCost=$("#pit-price").value;
       Object.assign(t, { name, kartId: $("#ti-kart").value, brand: tireBrandValue(), compound: $("#ti-comp").value.trim(), which: $("#ti-which").value, bought: $("#ti-bought").value,
         prep: $("#ti-prep").value.trim(), startNights: $("#ti-start").value.trim(), notes: $("#ti-notes").value.trim() });
       if (!tireId) { t.id = uid(); db.tires.push(t); }
@@ -992,7 +1029,7 @@ function tireDetail(tireId) {
     const rated = ss.filter(s => s.rating); const avgR = rated.length ? rated.reduce((a, s) => a + s.rating, 0) / rated.length : 0;
     return { tr, n: ss.length, best: fin.length ? Math.min(...fin) : null, avgR }; }).filter(Boolean).sort((a, b) => b.avgR - a.avgR || (a.best || 99) - (b.best || 99));
   const last = st.ss.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
-  sheet(`<h2>${esc(t.name)} <button class="x" id="td-x">×</button></h2>
+  sheet(`<h2>${esc(t.name)} <button class="x" id="td-x">×</button></h2>${pitTires(t)}
     <p class="muted" style="margin-top:-6px">${esc([k ? kartName(k) : null, t.brand, t.compound, t.which].filter(Boolean).join(" · "))}${t.bought ? " · since " + fmtDate(t.bought) : ""}</p>
     <div class="kv"><div><b>${st.nights}</b><span>Nights</span></div><div><b>${st.ss.length}</b><span>Setups</span></div>
       <div><b>${byTrack.length}</b><span>Tracks</span></div><div><b>${t.retired ? "No" : "Yes"}</b><span>In use</span></div></div>
@@ -1060,7 +1097,7 @@ function engMaintDue(e) {
     return { ...it, since: nights, state: !every ? "ok" : nights >= every ? "due" : (every > 1 && nights === every - 1) ? "soon" : "ok" };
   });
 }
-const maintPill = it => it.state === "due" ? `<span class="pill due">Due</span>` : it.state === "soon" ? `<span class="pill soon-p">Due next night</span>`
+const maintPill = it => it.state === "due" ? `<span class="pill due">Due</span>` : it.state === "soon" ? `<span class="pill soon-p">${kartSoonLabel(it)}</span>`
   : !+it.every ? `<span class="pill">${it.unit === "laps" ? it.since + " laps" : "—"}</span>` : `<span class="pill good">OK</span>`;
 function engMaintForm(engineId, itemId) {
   const e = engineById(engineId), it = itemId ? e.maint.find(x => x.id === itemId) : { name: "", every: 3, unit: "nights", last: "" };
@@ -1186,6 +1223,11 @@ function elogForm(engineId, type, logId) {
     $("#el-x").onclick = () => engineDetail(engineId);
     $("#el-save").onclick = () => {
       if (l.type === "work" && !$("#el-note").value.trim()) return toast("Say what was done");
+      if (l.type==="run") {
+        const input=$("#el-laps"), v=pitGuard(input.value,$("#el-kart").value,$("#el-date").value||today(),engineId,logId?l:null);
+        if (v===null) return;
+        input.value=v;
+      }
       Object.assign(l, { date: $("#el-date").value || today(), note: $("#el-note").value.trim() });
       if (l.type === "run") Object.assign(l, { trackId: $("#el-track").value, kartId: $("#el-kart").value, laps: $("#el-laps").value.trim() });
       if (!logId) { l.id = uid(); l.engineId = engineId; l.created = Date.now(); db.elog.push(l); }
@@ -1556,7 +1598,7 @@ function seasonSheet(kartId, year) {
   year = year || years[0] || today().slice(0, 4);
   const yr = races.filter(s => (s.date || "").startsWith(year)).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   const stat = list => { const f = list.map(s => parseInt(s.finish)).filter(n => n > 0);
-    return { starts: list.length, wins: f.filter(n => n === 1).length, top3: f.filter(n => n <= 3).length, top5: f.filter(n => n <= 5).length,
+    return { starts: list.filter(s=>pitStarted(s)).length, wins: f.filter(n => n === 1).length, top3: f.filter(n => n <= 3).length, top5: f.filter(n => n <= 5).length,
       avg: f.length ? (f.reduce((a, b) => a + b, 0) / f.length).toFixed(1) : "–" }; };
   const fe = stat(yr.filter(s => s.session === "Feature")), he = stat(yr.filter(s => s.session === "Heat"));
   const pts = yr.reduce((a, s) => a + (num(s.points) || 0), 0);
@@ -1991,7 +2033,7 @@ function kartDetail(id) {
     $("#kd-night").onclick = () => { if (!k.nights.includes(today())) k.nights.push(today()); save(); kartDetail(id); toast("Race night logged"); };
     root.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
       const it = k.maint.find(x => x.id === b.dataset.done); it.last = today(); k.log.push({ date: today(), item: it.name });
-      save(); kartDetail(id); toast(it.name + " ✓");
+      save(); pitPublish("Maintenance",{kartId:id},it.name+" done"); kartDetail(id); toast(it.name + " ✓");
     });
     root.querySelectorAll("[data-item]").forEach(b => b.onclick = () => maintItemForm(id, b.dataset.item));
     $("#kd-add").onclick = () => maintItemForm(id, null);
@@ -2079,7 +2121,7 @@ function renderTimer() {
       $("#rs-ok").onclick = () => {
         T.session = $("#rs-sess").value;
         db.runs.push({ id: uid(), created: Date.now(), date: $("#rs-date").value || today(), kartId: T.kartId, trackId: T.trackId, session: T.session, laps: T.laps.slice() });
-        T.laps = []; save(); saveT(); closeSheet(); renderTimer(); toast("Laps saved ✓ Best lap goes in your next setup.");
+        T.laps = []; save(); pitTiming(db.runs.at(-1)); saveT(); closeSheet(); renderTimer(); toast("Laps saved ✓ Best lap goes in your next setup.");
       };
     });
   };
@@ -3381,7 +3423,7 @@ async function shareText(text, files) {
   try { await navigator.clipboard.writeText(text); toast("Copied. Paste it in your post or text."); return true; }
   catch (e) { sheet(`<h2>Copy this <button class="x" data-close>×</button></h2><textarea style="min-height:220px">${esc(text)}</textarea><p class="hint">Press and hold to select it all, then Copy.</p>`); return true; }
 }
-const allPhotoIds = () => [...db.setups.flatMap(x => x.photos || []), ...db.sale.flatMap(x => x.photos || []),
+const allPhotoIds = () => [...(db.failures||[]).flatMap(x=>x.photos||[]),...db.setups.flatMap(x => x.photos || []), ...db.sale.flatMap(x => x.photos || []),
   ...db.drivers.map(d => d.photo), ...db.sponsors.map(s => s.logo)].filter(Boolean);
 async function addPhotos(input, list) {
   for (const file of input.files) { try { const pid = "ph" + uid(); await photoPut(pid, await shrinkPhoto(file)); list.push(pid); } catch (err) { toast("Couldn't add that photo"); } }
@@ -3478,11 +3520,11 @@ function driverDetail(id) {
 function resumeData(d) {
   const ids = driverKarts(d).map(k => k.id);
   const all = db.setups.filter(s => ids.includes(s.kartId));
-  const races = all.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0);
+  const races = all.filter(s => ["Heat", "Feature"].includes(s.session) && pitStarted(s));
   const years = [...new Set(races.map(s => (s.date || "").slice(0, 4)))].filter(Boolean).sort().reverse();
   const stat = list => { const f = list.map(s => parseInt(s.finish)); return { starts: f.length, wins: f.filter(n => n === 1).length, top3: f.filter(n => n <= 3).length, top5: f.filter(n => n <= 5).length }; };
   const rows = years.map(y => [y, stat(races.filter(s => s.session === "Feature" && s.date.startsWith(y))), stat(races.filter(s => s.session === "Heat" && s.date.startsWith(y)))]);
-  const best = races.filter(s => s.session === "Feature").sort((a, b) => parseInt(a.finish) - parseInt(b.finish) || (b.date || "").localeCompare(a.date || "")).slice(0, 6)
+  const best = races.filter(s => s.session === "Feature" && parseInt(s.finish)>0).sort((a, b) => parseInt(a.finish) - parseInt(b.finish) || (b.date || "").localeCompare(a.date || "")).slice(0, 6)
     .map(s => `${ordinal(parseInt(s.finish))}${s.cars ? " of " + s.cars : ""} · Feature · ${(trackById(s.trackId) || {}).name || ""} · ${fmtDate(s.date)}`);
   const tracks = [...new Set(all.map(s => (trackById(s.trackId) || {}).name).filter(Boolean))];
   const classes = [...new Set(driverKarts(d).map(k => k.cls).filter(Boolean))];
@@ -3648,7 +3690,7 @@ function seasonNums(kartId, year) {
   const race = yr.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0);
   const fe = race.filter(s => s.session === "Feature").map(s => parseInt(s.finish)), he = race.filter(s => s.session === "Heat").map(s => parseInt(s.finish));
   const pool = fe.length ? fe : he;
-  return { nights: new Set(yr.map(s => s.date)).size, fStarts: fe.length, fWins: fe.filter(n => n === 1).length, fTop5: fe.filter(n => n <= 5).length, best: pool.length ? Math.min(...pool) : null };
+  return { nights: new Set(yr.map(s => s.date)).size, fStarts: yr.filter(s=>s.session==="Feature" && pitStarted(s)).length, fWins: fe.filter(n => n === 1).length, fTop5: fe.filter(n => n <= 5).length, best: pool.length ? Math.min(...pool) : null };
 }
 // Fastest saved lap at a track in one year, in ms, or null.
 function bestLapAt(trackId, year, kartId) {
@@ -3702,7 +3744,7 @@ function goalForm(id, year) {
 }
 
 /* Season card: a picture of a kart's season with a thank-you for a sponsor, to share or save. */
-const seasonYears = () => [...new Set(db.setups.filter(s => s.date && ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0).map(s => s.date.slice(0, 4)))].sort().reverse();
+const seasonYears = () => [...new Set(db.setups.filter(s => s.date && ["Heat", "Feature"].includes(s.session) && pitStarted(s)).map(s => s.date.slice(0, 4)))].sort().reverse();
 function loadPhoto(pid) {
   return photoGet(pid).then(b => b ? new Promise(ok => { const u = URL.createObjectURL(b), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => { URL.revokeObjectURL(u); ok(null); }; im.src = u; }) : null).catch(() => null);
 }
@@ -4000,7 +4042,7 @@ function homeAttention() {
 }
 function homeSeason(k) {
   const all = db.setups.filter(s => !k || s.kartId === k.id);
-  const races = all.filter(s => ["Heat", "Feature"].includes(s.session) && parseInt(s.finish) > 0);
+  const races = all.filter(s => ["Heat", "Feature"].includes(s.session) && pitStarted(s));
   const yNow = today().slice(0, 4), years = [...new Set(races.map(s => (s.date || "").slice(0, 4)))].sort();
   const year = years.includes(yNow) ? yNow : (years.pop() || yNow);
   const ks = all.filter(s => (s.date || "").startsWith(year)), nights = new Set(ks.map(s => s.date)).size;
@@ -4073,7 +4115,7 @@ function renderHome() {
   const N = homeNews();
   const tip = TIPS[(dayNum() + tipShift) % TIPS.length];
   const bigCard = homeBigCard(), mapCard = homeMapCard(), guidesCard = homeGuidesCard();
-  m.innerHTML = `${hero}${next}${bigCard}${mapCard}${guidesCard}
+  m.innerHTML = `${hero}${newbie ? "" : '<button class="btn full" data-hgo="pits" style="margin-bottom:12px">🏁 Race Day · Open pits</button>'}${next}${bigCard}${mapCard}${guidesCard}
     ${newbie ? "" : `<h2>Needs attention</h2>
     ${att.length ? `<div class="card att">${att.map(([lvl, txt, act]) => `<button type="button" class="att-row att-${lvl}" data-hgo="${esc(act)}"><span class="dot"></span><span>${esc(txt)}</span><span class="chev">›</span></button>`).join("")}</div>`
       : `<div class="card"><div class="title">✅ All caught up</div><div class="sub">Nothing due on your karts, no parts to buy, no sponsors waiting on a thank-you.</div></div>`}
@@ -4196,6 +4238,7 @@ function drawTrackMap(el) {
   }, () => { if (document.body.contains(el)) el.innerHTML = `<div class="sub" style="padding:14px">The map needs an internet connection. Try again when you're online.</div>`; });
 }
 function homeGo(a) {
+  if (a === "pits") { raceView = "pits"; return go("race"); }
   const [w, x, y] = a.split(":");
   if (w === "setup") return setupForm(null, x ? { trackId: x } : {});
   if (w === "miss") return setupForm(null, { trackId: x, date: y });
@@ -4215,6 +4258,10 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 116, when: "December 2026", items: [
+    ["🏁","Race Day command center","Plan laps, review repairs, compare sessions and see what worked on this surface. Open Race Day → Pits.", "pits"],
+    ["🔧","More accurate counts","Review possible repeated laps. Record DNS and DNF separately from finishing places.", "pits"]
+  ] },
   { v: 108, when: "December 2026", items: [
     ["📍", "GPS lap timer (practice)", "On the Timer, pick 📍 GPS. Set the line once: hold still at each side for 5 seconds. Then press START and drive; the phone counts the laps. Keep the screen on and the phone in the kart. For practice, not official timing.", "race"]
   ] },
@@ -4345,6 +4392,7 @@ const WHATS_NEW = [
 function newsGo(w) {
   closeSheet();
   setTimeout(() => {
+    if (w === "pits") return homeGo("pits");
     if (w === "home") return go("home");
     if (w === "look") return lookForm();
     if (w === "drivers") { kartView = "drivers"; return go("karts"); }
@@ -4544,7 +4592,7 @@ function renderTimerMulti() {
       <div class="row" style="margin-top:14px"><button class="btn full" id="rs-ok">Save all</button></div>`, () => {
       $("#rs-ok").onclick = () => { T.session = $("#rs-sess").value; const date = $("#rs-date").value || today();
         withLaps.forEach(k => db.runs.push({ id: uid(), created: Date.now(), date, kartId: k.id, trackId: T.trackId, session: T.session, laps: st(k.id).laps.slice() }));
-        S.k = {}; S.hist = []; save(); saveT(); releaseWake(); closeSheet(); renderTimer(); toast(`Saved laps for ${withLaps.length} kart${withLaps.length === 1 ? "" : "s"} ✓`); };
+        S.k = {}; S.hist = []; save(); db.runs.slice(-withLaps.length).forEach(pitTiming); saveT(); releaseWake(); closeSheet(); renderTimer(); toast(`Saved laps for ${withLaps.length} kart${withLaps.length === 1 ? "" : "s"} ✓`); };
     });
   };
   wireTimerMode();
@@ -4737,10 +4785,12 @@ function mcReview(list, i) {
         laps: r.laps.filter((_, n) => use[n]), src: "mychron", file: f.name };
       if (st.length) run.stats = st.filter((_, n) => use[n]);
       if (r.names && r.names.temp) run.tempName = r.names.temp;
-      db.runs.push(run);
       const ee = engineById((kartById(run.kartId) || {}).engineId);
-      if (ee && $("#mc-eng").checked) db.elog.push({ id: uid(), type: "run", engineId: ee.id, date: run.date, trackId: run.trackId, kartId: run.kartId, laps: String(r.laps.length), note: "MyChron " + run.session, created: Date.now() });
-      save(); toast(`Saved ✓ Best ${fmtLap(Math.min(...run.laps))}`);
+      const logged=ee && $("#mc-eng").checked ? pitGuard(String(r.laps.length),run.kartId,run.date,ee.id) : "";
+      if (logged===null) return;
+      db.runs.push(run);
+      if (logged) db.elog.push({ id: uid(), type: "run", engineId: ee.id, date: run.date, trackId: run.trackId, kartId: run.kartId, laps: String(r.laps.length), note: "MyChron " + run.session, created: Date.now() });
+      save(); pitTiming(run); toast(`Saved ✓ Best ${fmtLap(Math.min(...run.laps))}`);
       if (i + 1 < list.length) mcReview(list, i + 1); else { closeSheet(); render(); }
     };
   });
@@ -5202,6 +5252,7 @@ function renderMore() {
     r.onload = async () => {
       try {
         const d = JSON.parse(r.result);
+        if(d && ((d.pitPlans && !Array.isArray(d.pitPlans)) || (d.failures && !Array.isArray(d.failures))))throw 0;
         if (!d || !Array.isArray(d.karts) || !Array.isArray(d.tracks) || !Array.isArray(d.setups)) throw 0;
         if (!confirm(`Replace what's on this phone with the backup (${d.karts.length} karts, ${d.tracks.length} tracks, ${d.setups.length} setups)?`)) return;
         for (const k of ["runs", "tires", "costs", "events", "engines", "elog", "trips", "parts", "prep", "drivers", "sponsors", "sale", "gear"]) if (!Array.isArray(d[k])) d[k] = [];
@@ -5214,6 +5265,324 @@ function renderMore() {
     r.readAsText(file);
   };
 }
+
+
+// Race Day · local records, no network unless a crew room is enabled.
+const pitOpts=(values,sel)=>values.map(x=>`<option value="${esc(x)}" ${x===sel?"selected":""}>${esc(x||"—")}</option>`).join("");
+const pitWhole=v=>/^\d+$/.test(v)&&Number.isSafeInteger(+v);
+const pitResult=v=>String(v||"").trim().toUpperCase();
+const pitStarted=s=>pitResult(s.finish)==="DNF"||parseInt(s.finish)>0;
+const pitAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const pitNum=(n,p=1)=>Number.isFinite(n)?n.toFixed(p):"—";
+const pitGear=s=>s.clutch&&s.axle?`${s.clutch}/${s.axle}`:"";
+const pitWhere=(s,k,d,t)=>s.kartId===k.id&&s.date===d&&s.trackId===t;
+function pitGuard(raw,k,date,engine,old){
+  const v=raw.trim();
+  if(!v) return "";
+  if(!pitWhole(v)){toast("Enter whole laps or leave blank");return null;}
+  if(!+v || (old && old.kartId===k && old.engineId===engine && old.date===date && +(old.engineLaps??old.laps)===+v)) return v;
+  const rows=[...db.setups,...db.elog.filter(x=>x.type==="run")].filter(x=>x!==old && x.date===date &&
+    ((k&&x.kartId===k)||(engine&&x.engineId===engine)) && +(x.engineLaps??x.laps)>0);
+  if(!rows.length)return v;
+  const detail=rows.map(x=>`${x.session||x.note||"Manual run"} · ${trackById(x.trackId)?.name||"No track"} · ${x.engineLaps??x.laps} laps`);
+  const ans=prompt(`Possible duplicate · ${kartById(k)?.name||"Engine"} · ${date}\nAlready saved for this kart or engine:\n${detail.join("\n")}\nType ADD for ${v} additional laps or KEEP to save without these laps. Cancel to review.`,"KEEP");
+  if(ans?.trim().toUpperCase()==="ADD")return v;
+  if(ans?.trim().toUpperCase()==="KEEP")return old && old.date===date && old.kartId===k && old.engineId===engine?String(old.engineLaps??old.laps??""):"";
+  return null;
+}
+function pitDraft(src,date){
+  const o={date,kartId:src.kartId,trackId:src.trackId,session:"",photos:[],videos:[],restoredFrom:src.id};
+  for(const key of [...SETUP_FIELDS,"engineId","tireSet"])if(!NO_COPY.includes(key))o[key]=src[key]??"";
+  return o;
+}
+function pitRestore(s,date){
+  const last=lastSetup(s.kartId,s.trackId);
+  const diff=last?setupChanges(last,pitDraft(s,date)).filter(([l])=>!/^Hot |^Duro |^Temp /.test(l)):[];
+  sheet(`<h2>Restore setup <button class="x" data-close>×</button></h2>
+  <b>${esc(kartName(kartById(s.kartId)||{}))} · ${esc(trackById(s.trackId)?.name)}</b>
+  <p>${esc(s.date)} · ${esc(s.session)} · ${esc(pitGear(s))}</p>
+  <h3>Latest → selected</h3>${diff.map(([key,a,b])=>`<p>${esc(key)} · ${esc(a)} → ${esc(b)}</p>`).join("")||"No differences in comparison fields."}
+  <p>Review engine and tires before saving. Times, weather, hot readings and results stay with the old session.</p>
+  <button class="btn full" id="pit-copy">Open new draft</button>`,()=>$("#pit-copy").onclick=()=>setupForm(null,{date,restore:s}));
+}
+function pitForecast(k,n){
+  const jobs=maintDue(k),e=engineById(k.engineId);
+  if(e){
+    const oil=engineOil(e);
+    jobs.push(...engMaintDue(e),{name:"Engine oil",unit:oil.unit,every:oil.every,since:oil.used});
+  }
+  return jobs.filter(it=>it.unit==="laps"&&+it.every>0&&it.since+n>=+it.every).map(it=>{
+    const left=+it.every-it.since;
+    return it.name+" · "+(left<=0?"already due":left===n?"due at finish":`${left} left · ${n-left} laps over at finish`);
+  });
+}
+function pitRank(rows,cond){
+  const groups=new Map();
+  for(const s of rows){
+    const ms=lapMs(s.bestLap);
+    if(!pitGear(s)&&!s.tireSet&&!s.tireCompound&&!s.rStag&&!s.pLF&&!s.pRF&&!s.pLR&&!s.pRR)continue;
+    if(!cond||s.cond!==cond||!ms||pitResult(s.finish)==="DNS")continue;
+    const key=JSON.stringify([pitGear(s),s.tireSet||s.tireCompound||"",s.rStag,...["LF","RF","LR","RR"].map(c=>s["p"+c])]);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(s);
+  }
+  return [...groups.values()].map(g=>{
+    g.sort((a,b)=>lapMs(a.bestLap)-lapMs(b.bestLap));
+    const m=g.length>>1;
+    return {s:g[0],spread:lapMs(g.at(-1).bestLap)-lapMs(g[0].bestLap),n:g.length,median:(lapMs(g[m].bestLap)+lapMs(g[(g.length-1)>>1].bestLap))/2};
+  }).sort((a,b)=>(b.n>=2)-(a.n>=2)||a.median-b.median);
+}
+function pitStats(rows,runs,failures){
+  const races=rows.filter(s=>["Heat","Feature"].includes(s.session)&&(pitStarted(s)||pitResult(s.finish)==="DNS"));
+  const starts=races.filter(pitStarted), placed=starts.filter(s=>parseInt(s.finish)>0);
+  const grid=starts.filter(s=>+s.gridPos>0), paired=grid.filter(s=>parseInt(s.finish)>0);
+  const delta=[];
+  for(const s of placed.filter(s=>s.session==="Feature")){
+    const heat=placed.filter(h=>h.session==="Heat"&&h.date===s.date&&h.trackId===s.trackId&&h.kartId===s.kartId).sort(setupOrder).pop();
+    if(heat)delta.push(parseInt(heat.finish)-parseInt(s.finish));
+  }
+  const pct=(x,y)=>y?Math.round(100*x/y)+"%":"—";
+  const times=runs.flatMap(r=>(r.laps||[]).filter(x=>Number.isFinite(x)&&x>0));
+  const mean=pitAvg(times),sd=times.length>1?Math.sqrt(pitAvg(times.map(t=>(t-mean)**2))):null;
+  const days=new Set(starts.map(s=>s.date)),broken=new Set(failures.filter(f=>days.has(f.date)).map(f=>f.date));
+  return `<b>${starts.length} starts · ${placed.length} classified</b>
+  <p>Avg grid ${pitNum(pitAvg(grid.map(s=>+s.gridPos)))} · Finish ${pitNum(pitAvg(placed.map(s=>parseInt(s.finish))))}<br>
+  Avg places gained ${pitNum(pitAvg(paired.map(s=>+s.gridPos-parseInt(s.finish))))} · Heat to feature gain ${pitNum(pitAvg(delta))}<br>
+  DNS ${pct(races.length-starts.length,races.length)} of entries · DNF ${pct(starts.length-placed.length,starts.length)} of starts</p>
+  <p>Failure-free race dates ${pct(days.size-broken.size,days.size)} · ${failures.length} issues logged<br>
+  ${times.length} timed laps · Mean ${pitNum(mean===null?null:mean/1000,3)} s · Std dev ${pitNum(sd===null?null:sd/1000,3)} s</p>`;
+}
+function pitTires(t){
+  const rows=tireStats(t).ss.slice().sort(setupOrder), laps=rows.reduce((n,s)=>n+(+s.engineLaps||0),0);
+  const corners=["LF","RF","LR","RR"], seen=new Map(), best=new Map();
+  const history=rows.map(s=>{
+    const ms=lapMs(s.bestLap), key=JSON.stringify([s.kartId,s.trackId,s.cond]),ref=seen.get(key);
+    if(ms&&!ref)seen.set(key,ms);
+    const track=trackById(s.trackId)?.name||"No track", name=track+" · "+(s.cond||"Unspecified");
+    if(ms&&(!best.has(name)||best.get(name)>ms))best.set(name,ms);
+    return `<div class="pitLine"><b>${esc(s.date)} · ${esc(s.session)}</b><br>${esc(name)} · ${fmtLap(ms)}
+    ${ms&&ref?` · Δ ${pitNum((ms-ref)/1000,3)} s vs first match`:""}<br>
+    ${corners.map(c=>{const p=num(s["p"+c]),h=num(s["h"+c]);
+      return `${c} · Δ psi ${p!=null&&h!=null?pitNum(h-p,2):"—"} · duro ${esc(s["d"+c]||"—")} · ${esc(s["roll"+c]||"—")} in`;}).join("<br>")}
+    <br>Prep · ${esc(s.prep||"—")} · Cycles added ${esc(s.cycles||"—")}</div>`;
+  });
+  return `<details class="pit"><summary>Tire history · ${laps} setup laps</summary>
+  ${rows.reduce((n,s)=>n+(+s.cycles||0),0)} logged cycles · ${laps&&t.purchaseCost?"$"+pitNum(+t.purchaseCost/laps,2)+" / setup lap":"Add cost and setup laps for cost per lap"}
+  <p>Fastest by surface and track</p>${[...best].map(([k,v])=>esc(k)+" · "+fmtLap(v)).join("<br>")}
+  ${history.reverse().join("")||"Save a setup with this set first."}</details>`;
+}
+
+function pitWrite(fn){
+  const before=JSON.stringify(db);
+  try{fn();save();return true;}
+  catch(e){db=JSON.parse(before);toast("Could not save. Check free space and retry.");return false;}
+}
+function pitRecord(f,part){
+  db.failures ||= [];
+  const index=db.failures.findIndex(x=>x.id===f.id);
+  if(index<0)db.failures.push(f);else db.failures[index]=f;
+  if(part)db.parts.push({id:uid(),name:part,qty:"1",where:"",list:"need",got:false,price:"",note:f.component,kartId:f.kartId,created:Date.now(),failureId:f.id});
+  const cost=db.costs.find(x=>x.failureId===f.id);
+  if(+f.cost>0){
+    const entry={date:f.date,amount:+f.cost,cat:"Parts",type:"cost",kartId:f.kartId,note:f.component+" repair",failureId:f.id};
+    if(cost)Object.assign(cost,entry);else db.costs.push({...entry,id:uid()});
+  }else if(cost)db.costs=db.costs.filter(x=>x!==cost);
+  const k=kartById(f.kartId);ensureMaint(k);
+  k.log=k.log.filter(x=>x.failureId!==f.id);
+  if(f.state==="Repaired")k.log.push({date:f.fixed,item:f.component+" · "+(f.repair||"Repaired"),failureId:f.id});
+  if(f.state!=="Repaired")for(const plan of db.pitPlans||[])if(plan.kartId===k.id)plan.ready=false;
+}
+function pitIssue(k,d,t,existing){
+  const f=existing?{...existing,photos:[...(existing.photos||[])]}:{id:uid(),kartId:k.id,date:d,trackId:t,engineId:k.engineId||"",photos:[],state:"Inspect"};
+  const field=(id,name,type="text")=>`<label>${name}<input type="${type}" id="issue-${id}" value="${esc(f[id]??"")}"></label>`;
+  sheet(`<div class="pit"><h2>${esc(kartName(k))} · Repair <button class="x" data-close>×</button></h2>
+    ${esc(trackById(f.trackId)?.name)} · ${esc(f.date)}
+    <label>Engine<select id="issue-engineId">${engineOpts(f.engineId)}</select></label>
+    <div class="g2"><label>Session<select id="issue-session">${pitOpts(SESSIONS,f.session)}</select></label>
+    <label>Impact<select id="issue-impact">${pitOpts(["","DNS","DNF"],f.impact)}</select></label></div>
+    <p class="hint">Record the official finish separately in the setup.</p>
+    ${field("component","Component or failure *")}${field("cause","Suspected cause")}${field("repair","Repair and parts used")}
+    <label>State<select id="issue-state">${pitOpts(["Inspect","Repair needed","Repaired"],f.state)}</select></label>
+    ${field("fixed","Repair date (defaults to today)","date")}
+    ${field("cost","Total to post to expenses ($)")}${field("part","Add a new item to Parts needed")}
+    <p class="hint">The total updates one linked expense. Clear it to remove that expense. Don’t expense the same part twice.</p>
+    <div class="thumbs" id="issue-images"></div><label>Add photos<input type="file" id="issue-photo" multiple accept="image/*"></label>
+    <button id="issue-save" class="btn full">Save repair record</button></div>`,()=>{
+    const btn=$("#issue-save"),draw=()=>showThumbs($("#issue-images"),f.photos,id=>{f.photos=f.photos.filter(p=>p!==id);draw();});
+    draw();$("#issue-photo").onchange=async e=>{btn.disabled=true;try{await addPhotos(e.target,f.photos);draw();}finally{btn.disabled=false;}};
+    btn.onclick=()=>{
+      for(const n of ["engineId","session","impact","component","cause","repair","state","fixed","cost"])f[n]=$("#issue-"+n).value.trim();
+      if(!f.component)return toast("Enter a component");
+      if(f.cost&&!/^\d{1,8}(\.\d{1,2})?$/.test(f.cost))return toast("Check the dollar amount");
+      if(f.state==="Repaired"){f.fixed||=today();if(f.fixed<f.date)return toast("Check repair date");}
+      if(pitWrite(()=>pitRecord(f,$("#issue-part").value.trim()))){pitPublish("Repair",f,f.component+" · "+f.state); closeSheet();render();cleanPhotos();toast("Repair saved");}
+    };
+  });
+}
+let pitTrack="",pitDay="",pitCond="";
+function pitRender(){
+  const m=$("#sub");
+  if(!db.tracks.length||!db.karts.length){
+    m.innerHTML=`<div class="card"><h2>Set up your pit</h2><button class="btn" id="pit-first">${db.karts.length?"Add a track":"Add a kart"}</button></div><div id="crew"></div>`;
+    $("#pit-first").onclick=()=>db.karts.length?trackForm():kartForm();pitCrew();return;
+  }
+  const d=pitDay||today(),t=pitTrack=trackById(pitTrack)?.id||db.events.find(e=>e.date===d&&trackById(e.trackId))?.trackId||db.tracks[0].id;
+  const year=d.slice(0,4),night=db.setups.filter(s=>s.date===d&&s.trackId===t).sort(setupOrder);
+  const cond=pitCond||night.filter(s=>s.cond).at(-1)?.cond||"";
+  const display=night.map(s=>`<div class="pitLine">${esc(kartName(kartById(s.kartId)||{}))} · ${esc(s.session||"Run")}<br><b>${esc(s.cond||"—")}</b> · Grip ${esc(s.grip||"—")} · ${esc(s.trackTemp||"—")} °F · ${esc(s.bestLap||"—")}</div>`);
+  const buttons=[];
+  const action=(label,fn,style="ghost")=>`<button class="btn sm ${style}" data-pit="${buttons.push(fn)-1}">${esc(label)}</button>`;
+  const card=(k,i)=>{
+    const here=night.filter(s=>s.kartId===k.id),last=here.at(-1),heat=here.filter(s=>s.session==="Heat").at(-1);
+    const plan=(db.pitPlans||[]).find(x=>pitWhere(x,k,d,t))||{date:d,kartId:k.id,trackId:t,next:"Heat",laps:0};
+    const issues=(db.failures||[]).filter(f=>f.kartId===k.id), open=issues.filter(f=>f.state!=="Repaired");
+    const history=db.setups.filter(x=>x.trackId===t&&x.kartId===k.id&&x.date<=d).sort(setupOrder).reverse();
+    const ranks=pitRank(history,cond), warnings=pitForecast(k,+plan.laps);
+    const season=x=>x.kartId===k.id&&x.trackId===t&&x.date?.startsWith(year);
+    const comparable=history.filter(x=>cond&&x.cond===cond&&lapMs(x.bestLap)&&pitResult(x.finish)!=="DNS").sort(setupOrder);
+    const changes=comparable.slice(1).flatMap((x,j)=>{
+      const prior=comparable[j],delta=lapMs(x.bestLap)-lapMs(prior.bestLap);
+      const parts=setupChanges(prior,x).filter(([name])=>["Gear","Rear stagger","Cold LF","Cold RF","Cold LR","Cold RR","Tire set"].includes(name));
+      if(!parts.length||!delta)return [];
+      return [`<div class="pitLine">${esc(prior.date)} → ${esc(x.date)} · ${pitNum(Math.abs(delta)/1000,3)} s ${delta<0?"faster":"slower"}<br>${parts.map(([l,a,b])=>esc(l+" "+a+" → "+b)).join("<br>")}</div>`];
+    });
+    const best=[...here.map(s=>lapMs(s.bestLap)),...db.runs.filter(r=>pitWhere(r,k,d,t)).flatMap(r=>r.laps)].filter(n=>n>0);
+    const edit=()=>setupForm(null,{kartId:k.id,trackId:t,date:d,session:plan.next});
+    const change=ready=>{
+      const v=$("#laps-"+i).value;
+      if(v&&!pitWhole(v))return toast("Use whole laps");
+      if(ready&&open.length)return toast("Review open repairs first");
+      if(pitWrite(()=>{
+        db.pitPlans ||= [];if(!db.pitPlans.includes(plan))db.pitPlans.push(plan);
+        Object.assign(plan,{next:$("#next-"+i).value,laps:+v,ready});
+      })){pitPublish("Plan",plan,plan.next+" · "+plan.laps+" laps · "+(ready?"Ready":"Check"));pitRender();}
+    };
+    return `<section class="card"><div class="top"><div><div class="title">${esc(kartName(k))}</div>${esc(k.cls||"")}</div>
+      <span class="pill ${open.length?"due":plan.ready?"good":"soon-p"}">${open.length?"Repair":plan.ready?"Ready":"Check"}</span></div>
+      <p>Heat <b>${esc(heat?.finish||"—")}</b> · Best <b>${best.length?fmtLap(Math.min(...best)):"—"}</b> · Gear <b>${esc(last&&pitGear(last)||"—")}</b></p>
+      <div class="g2"><label>Next session<select id="next-${i}">${pitOpts(SESSIONS,plan.next)}</select></label>
+      <label>Planned laps<input inputmode="numeric" id="laps-${i}" value="${esc(plan.laps||"")}"></label></div>
+      <div class="g2">${action("Save plan",()=>change(false))}${action(plan.ready?"Clear ready":"Mark ready",()=>change(!plan.ready),"dark")}</div>
+      ${warnings.map(w=>`<div class="pitFlag">${esc(w)}</div>`).join("")}
+      ${open.map(f=>`<div class="pitFlag">${action(f.state+" · "+f.component,()=>pitIssue(k,d,t,f))}</div>`).join("")}
+      <div class="g2">${action("New setup",edit,"")}${action("Pressures",()=>{edit();$("#f-pLF")?.focus();})}
+      ${action("Report issue",()=>pitIssue(k,d,t))}${action("Maintenance",()=>kartDetail(k.id))}</div>
+      <details><summary>Past sessions · Restore</summary>
+      ${history.map(s=>`<div class="pitLine">${esc([s.date,s.session,pitGear(s),s.bestLap].filter(Boolean).join(" · "))}<div class="row">${action("Open",()=>setupDetail(s.id))}${action("Restore",()=>pitRestore(s,d))}</div></div>`).join("")||"Save a setup at this track first."}</details>
+      <details><summary>What worked · ${esc(cond||"Select surface")}</summary>
+      <p class="hint">Same kart, track and surface through ${esc(d)}. Repeated combinations first, then lowest median best lap. One run is only a reference.</p>
+      ${ranks.slice(0,3).map(({s,n,median,spread})=>`<div class="pitLine"><b>${fmtLap(median)} median · ${n} run${n===1?"":"s"}</b><br>
+      ${n>1?"Best-lap range "+pitNum(spread/1000,3)+" s · ":""}Gear ${esc(pitGear(s)||"—")} · ${esc(tireName(s.tireSet)||s.tireCompound||"No set")} · Rear stagger ${esc(s.rStag||"—")}<br>
+      Cold LF/RF/LR/RR · ${esc(["LF","RF","LR","RR"].map(c=>s["p"+c]||"—").join(" / "))}<br>${action("Review fastest example",()=>setupDetail(s.id))}</div>`).join("")||"No matching timed setups."}
+      ${changes.length?"<h3>Recent changes</h3><p>Other conditions may have affected these times.</p>"+changes.slice(-3).reverse().join(""):""}</details>
+      <details><summary>${esc(year)} · Track performance</summary>${pitStats(db.setups.filter(season),db.runs.filter(season),issues.filter(season))}</details>
+      <details><summary>All repairs · ${issues.length}</summary>${issues.slice().reverse().map(f=>action([f.date,f.component,f.impact,f.state].filter(Boolean).join(" · "),()=>pitIssue(k,d,t,f))).join("")||"No issues recorded."}</details>
+      <details><summary>Tire sets</summary>${db.tires.filter(x=>!x.kartId||x.kartId===k.id).map(x=>action(x.name,()=>tireDetail(x.id))).join("")||"Add sets in Karts."}</details>
+    </section>`;
+  };
+  m.innerHTML=`<div class="pit"><h2>Race Day</h2><label>Track<select id="pit-track">${db.tracks.map(x=>`<option value="${esc(x.id)}" ${x.id===t?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>
+    <div class="g2"><label>Date<input type="date" value="${esc(d)}" id="pit-date"></label>
+    <label>Surface to match<select id="pit-cond">${pitOpts(CONDS,cond)}</select></label></div>
+    <div class="g2">${action("Lap timer",()=>homeGo("timer"),"dark")}${action("Checklist",()=>homeGo("check"),"dark")}</div>
+    <details><summary>Surface through the night · ${night.length}</summary>${display.join("")||"Log surface, grip and temperature in each setup."}</details>
+    <div id="crew"></div>${db.karts.map(card).join("")}</div>`;
+  m.querySelectorAll("[data-pit]").forEach(b=>b.onclick=buttons[b.dataset.pit]);
+  $("#pit-track").onchange=e=>{pitTrack=e.target.value;pitCond="";pitRender();};
+  $("#pit-date").onchange=e=>{pitDay=e.target.value;pitCond="";pitRender();};
+  $("#pit-cond").onchange=e=>{pitCond=e.target.value;pitRender();};
+  pitCrew();
+}
+
+const pitRoomKey="stagger.room.v1";
+let pitRoom=null,pitBusy=false;
+try{const r=JSON.parse(localStorage.getItem(pitRoomKey));if(r&&Array.isArray(r.messages)&&Array.isArray(r.queue)&&new URL(r.url).protocol==="https:")pitRoom=r;}catch{}
+function pitPublish(kind,x,body){
+  if(!pitRoom?.auto)return;
+  try{
+    const k=kartById(x.kartId),label=k?.number?"#"+k.number:"Kart";
+    const text=[label,x.date||today(),x.session,body].filter(Boolean).join(" · ").slice(0,800);
+    const msg={id:crypto.randomUUID(),kind,text,when:Date.now(),author:pitRoom.author};
+    const next={...pitRoom,queue:[...pitRoom.queue,msg]};
+    pitRoomSave(next);pitRoom.queue=next.queue;pitFeed();pitSync();
+  }catch{toast("Saved locally. Could not queue crew update.");}
+}
+function pitTiming(r){if(r?.laps?.length)pitPublish("Timing",r,r.laps.length+" laps · best "+fmtLap(Math.min(...r.laps)));}
+function pitRoomSave(r){localStorage.setItem(pitRoomKey,JSON.stringify(r));}
+function pitFeed(){
+  const el=$("#pit-messages"),r=pitRoom;
+  if(!el||!r)return;
+  el.innerHTML=`<p class="hint">${r.queue.length} waiting · ${esc(r.status||"Connecting")}</p>`+
+  [...r.messages,...r.queue].slice(-60).reverse().map(x=>`<div class="pitLine"><b>${esc(x.author)} · ${esc(x.kind)}</b><br>${esc(x.text)}<br><small>${esc(new Date(x.when).toLocaleString())}</small></div>`).join("");
+}
+async function pitSync(){
+  const r=pitRoom;
+  if(!r||pitBusy)return;
+  pitBusy=true;
+  try{
+    const batch=r.queue.slice(0,20);
+    const res=await fetch(r.url,{method:"POST",redirect:"error",credentials:"omit",cache:"no-store",
+      signal:AbortSignal.timeout(12000),headers:{Authorization:"Bearer "+r.key,"Content-Type":"application/json"},
+      body:JSON.stringify({events:batch})});
+    if(!res.ok)throw Error(res.status);
+    const {messages}=await res.json();
+    if(r!==pitRoom||!Array.isArray(messages))return;
+    const sent=new Set(batch.map(x=>x.id));
+    r.messages=messages;r.queue=r.queue.filter(x=>!sent.has(x.id));r.status="Synced "+new Date().toLocaleTimeString();
+    pitRoomSave(r);
+  }catch(e){r.status="Waiting for connection or valid room settings";}
+  finally{pitBusy=false;pitFeed();}
+}
+function pitSnapshot(k,kind){
+  const match=x=>pitWhere(x,k,pitDay||today(),pitTrack);
+  const s=db.setups.filter(match).sort(setupOrder).pop(),run=db.runs.filter(match).sort(setupOrder).pop();
+  const label=[kartName(k),trackById(pitTrack)?.name,pitDay||today()].join(" · ");
+  if(kind==="Setup"&&s)return `${label} · ${s.session} · gear ${pitGear(s)} · cold LF/RF/LR/RR ${["LF","RF","LR","RR"].map(c=>s["p"+c]||"—").join("/")} · ${s.cond||"—"}`;
+  if(kind==="Timing"&&run?.laps?.length)return `${label} · ${run.session} · ${run.laps.length} laps · best ${fmtLap(Math.min(...run.laps))}`;
+  if(kind==="Maintenance")return label+" · "+[...kartAttn(k,true),...(db.failures||[]).filter(f=>f.kartId===k.id&&f.state!=="Repaired").map(f=>f.component+" "+f.state)].join(" · ");
+  return label+" · ";
+}
+function pitCrew(){
+  const host=$("#crew");if(!host)return;
+  host.innerHTML=`<details class="pit"><summary>Crew feed · ${pitRoom?"Room configured":"Optional"}</summary>
+    ${pitRoom?`<div class="g2"><select aria-label="Kart" id="crew-k">${db.karts.map(k=>`<option value="${esc(k.id)}">${esc(kartName(k))}</option>`).join("")}</select>
+    <select aria-label="Update type" id="crew-type">${pitOpts(["Feedback","Setup","Timing","Maintenance","Ready","Repair"])}</select></div>
+    <button class="btn sm ghost" id="crew-fill">Insert latest details</button>
+    <label><input type="checkbox" id="crew-auto" style="width:auto" ${pitRoom.auto?"checked":""}> Auto-share new saves from all karts</label>
+    <p class="hint">Includes kart number, date, session, gearing, pressures, finish, saved timing summaries, readiness, repair component and service completions. No photos, costs or private notes. Updates appear in this feed only.</p>
+    <label>Message preview<textarea maxlength="800" id="crew-text"></textarea></label>
+    <div class="row"><button class="btn" id="crew-post">Share with crew</button><button class="btn ghost" id="crew-leave">Disconnect</button></div>
+    <div id="pit-messages"></div>`:`<p>Use your team’s trusted server. The room key and messages stay on this phone until disconnected. Everyone with the key can read and post. Keep private data out.</p>
+    <label>HTTPS sync URL<input id="crew-url" placeholder="https://crew.example.org/sync"></label>
+    <label>Room key<input id="crew-key" type="password" autocomplete="off"></label>
+    <label>Display name<input maxlength="40" id="crew-author"></label>
+    <button id="crew-join" class="btn">Join room</button>`}</details>`;
+  function redraw(){pitCrew();host.querySelector("details").open=true;}
+  if(!pitRoom){
+    $("#crew-join").onclick=()=>{
+      const key=$("#crew-key").value.trim(),author=$("#crew-author").value.trim();
+      let url;try{url=new URL($("#crew-url").value);}catch{return toast("Check server URL");}
+      if(url.protocol!=="https:"||url.username||url.password||url.search||url.hash||url.pathname!=="/sync"||!author||key.length<32)return toast("Use HTTPS /sync, name and a 32+ character key");
+      const r={key,author,url:url.href,queue:[],messages:[],auto:false};pitRoomSave(r);pitRoom=r;redraw();
+    };return;
+  }
+  $("#crew-auto").onchange=e=>{pitRoom.auto=e.target.checked;pitRoomSave(pitRoom);};
+  $("#crew-fill").onclick=()=>{
+    const k=kartById($("#crew-k").value);if(!k)return toast("Pick a kart");
+    const input=$("#crew-text");input.value=pitSnapshot(k,$("#crew-type").value);input.focus();
+  };
+  $("#crew-post").onclick=()=>{
+    const input=$("#crew-text"),text=input.value.trim();if(!text||text.length>800)return toast("Use 1–800 characters");
+    const r=pitRoom;
+    r.queue.push({author:r.author,id:crypto.randomUUID(),text,kind:$("#crew-type").value,when:Date.now()});
+    try{pitRoomSave(r);}catch{r.queue.pop();return toast("Storage full. Message not queued");}
+    input.value="";pitFeed();pitSync();
+  };
+  $("#crew-leave").onclick=()=>{if(confirm("Clear this phone’s feed, key and unsent updates?")){localStorage.removeItem(pitRoomKey);pitRoom=null;redraw();}};
+  pitFeed();pitSync();
+}
+window.addEventListener("online",pitSync);
+setInterval(()=>{if(!document.hidden)pitSync();},8000);
+
 
 try { moveEngineJobs(); } catch (e) { console.warn("Engine job move skipped", e); }
 applyLook();
