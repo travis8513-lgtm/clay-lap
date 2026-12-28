@@ -83,6 +83,21 @@
   .card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
   .card .title{font-weight:800}
   .card .sub{color:var(--muted);font-size:.86rem}
+  .gd{margin:10px 0;padding:12px;border-radius:14px;background:var(--sand);overflow-wrap:anywhere}
+  .gd summary{font-weight:800;cursor:pointer;padding:6px 0}
+  .gd button,.garage button{min-height:44px;white-space:normal}
+  .garage .row,.gd .row{flex-wrap:wrap}
+  .garage .g2>*{min-width:0;overflow-wrap:anywhere}
+  .garage input,.garage select,.gd input{font-size:16px;max-width:100%}
+  .garage .stripe{background:#191d26;color:white;border-left:6px solid #ffad39;border-radius:12px;padding:14px;margin:14px 0}
+  .garage .stripe b{color:#ffd891}
+  .garage .stripe p{margin:6px 0}
+  .garage .statbar{background:#df7822;height:7px;border-radius:8px}
+  .garBig .garage button,.garBig .pit button,.garBig .subnav button{font-size:18px;min-height:58px;background:#111;color:#fff;border:2px solid #ffb441}
+  .garage svg{max-width:100%}
+  @media print{body:has(#g-print) > :not(#sheet){display:none!important}#g-print{display:none!important}}
+  .garMap{position:relative;max-width:360px;margin:auto}
+  .garMap button{position:absolute;width:30%;padding:4px;font-size:13px;transform:translate(-50%,-50%);background:#ffe295;color:#151a22;border:0;border-radius:10px;font-weight:bold}
   .pill{display:inline-block;font-size:.75rem;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--sand);color:var(--txt);white-space:nowrap}
   .pill.good{background:#e3f1e3;color:var(--good)} .pill.tight{background:#e5ecf8;color:#2a4d8f} .pill.loose{background:#fbe4e1;color:var(--bad)}
   .stars{color:var(--clay-fg);letter-spacing:1px;white-space:nowrap}
@@ -274,12 +289,19 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 116; // keep in step with VERSION in sw.js
+const APP_VER = 128;
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [], gear: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
 for (const k of ["karts", "tracks", "setups", "runs", "tires", "costs", "events", "engines", "elog", "trips", "parts", "prep", "drivers", "sponsors", "sale", "gear"]) if (!Array.isArray(db[k])) db[k] = [];
-const save = () => { db.saved = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(db)); };
+const save = () => {
+  const before=localStorage.getItem(KEY);
+  db.saved=new Date().toISOString();
+  const next=JSON.stringify(db);
+  localStorage.setItem(KEY,next);
+  if(before && before!==next)garageArchive(before,next);
+  if(typeof garAuto==="function")garAuto();
+};
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = s => document.querySelector(s);
@@ -401,8 +423,8 @@ function subNav(items, cur, pick, grid) { // grid: the tabs as boxes that fit th
 }
 function renderRace() { $("#hdr-sub").textContent = "Race Day"; subNav([["pits","🏁 Pits"],["check", "✅ Checklist"], ["timer", "⏱️ Timer"], ["prep", "🧪 Prep"], ["cal", "📅 Calendar"]], raceView, v => raceView = v);
   ({ pits: pitRender, check: renderCheck, timer: renderTimer, prep: renderPrep, cal: renderCal })[raceView](); }
-function renderTools() { $("#hdr-sub").textContent = "Tools"; subNav([["calc", "🧮 Calculators"], ["fix", "🔧 Quick fixes"], ["cost", "💵 Costs"], ["sponsors", "🤝 Sponsors"], ["sell", "🏷️ Sell"], ["gear", "🪖 Gear"], ["off", "🧊 Off-season"]], toolView, v => toolView = v, true);
-  ({ calc: renderCalc, fix: renderFix, cost: renderCosts, sponsors: renderSponsors, sell: renderSell, gear: renderGear, off: renderOffSeason })[toolView](); }
+function renderTools() { $("#hdr-sub").textContent = "Tools"; subNav([["garage","🏁 Garage"],["calc", "🧮 Calculators"], ["fix", "🔧 Quick fixes"], ["cost", "💵 Costs"], ["sponsors", "🤝 Sponsors"], ["sell", "🏷️ Sell"], ["gear", "🪖 Gear"], ["off", "🧊 Off-season"]], toolView, v => toolView = v, true);
+  ({ garage: garageView, calc: renderCalc, fix: renderFix, cost: renderCosts, sponsors: renderSponsors, sell: renderSell, gear: renderGear, off: renderOffSeason })[toolView](); }
 
 /* ---------- SETUPS ---------- */
 function setupCard(s) {
@@ -459,11 +481,11 @@ function lastSetup(kartId, trackId) {
   return db.setups.filter(s => s.kartId === kartId && (!trackId || s.trackId === trackId))
     .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0))[0];
 }
-const SETUP_FIELDS = ["gridPos","grip","cycles","rollLF","rollRF","rollLR","rollRR","rStag", "fStag", "pLF", "pRF", "pLR", "pRR", "hLF", "hRF", "hLR", "hRR", "clutch", "axle",
+const SETUP_FIELDS = ["entryFeel","midFeel","exitFeel","testChange","testOutcome","rimOffset","gridPos","grip","cycles","rollLF","rollRF","rollLR","rollRR","rStag", "fStag", "pLF", "pRF", "pLR", "pRR", "hLF", "hRF", "hLR", "hRR", "clutch", "axle",
   "wLF", "wRF", "wLR", "wRR", "seat", "caster", "camber", "toe", "rearWidth", "axleHubs", "tireCompound", "prep", "finish", "bestLap", "notes",
   "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps",
   "dLF", "dRF", "dLR", "dRR", "casLF", "casRF", "camLF", "camRF", "hubLF", "hubRF", "hubLR", "hubRR", "sTot", "sLeft", "sNose", "sCross", "tprep", "tprepNote", "condP", "condH", "condF", "cSpring", "cSprings", "cWeight", "cWeights", "cGrab", "nextTime", "tiLF", "tmLF", "toLF", "tiRF", "tmRF", "toRF", "tiLR", "tmLR", "toLR", "tiRR", "tmRR", "toRR"];
-const NO_COPY = ["gridPos","grip","cycles","rollLF","rollRF","rollLR","rollRR","hLF","hRF","hLR","hRR","finish", "bestLap", "notes", "nextTime", "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps", "dLF", "dRF", "dLR", "dRR", "tprep", "tprepNote", "condP", "condH", "condF", "tiLF", "tmLF", "toLF", "tiRF", "tmRF", "toRF", "tiLR", "tmLR", "toLR", "tiRR", "tmRR", "toRR"];
+const NO_COPY = ["entryFeel","midFeel","exitFeel","testChange","testOutcome","gridPos","grip","cycles","rollLF","rollRF","rollLR","rollRR","hLF","hRF","hLR","hRR","finish", "bestLap", "notes", "nextTime", "airTemp", "humid", "trackTemp", "wind", "cars", "points", "engineLaps", "dLF", "dRF", "dLR", "dRR", "tprep", "tprepNote", "condP", "condH", "condF", "tiLF", "tmLF", "toLF", "tiRF", "tmRF", "toRF", "tiLR", "tmLR", "toLR", "tiRR", "tmRR", "toRR"];
 // The "Start from last time" box. The note you left for next time shows at the top.
 function copyNoteHTML(src) { return `<div class="note">${src.nextTime ? `<div style="margin-bottom:6px"><b>Next time, go back to:</b><br><span style="white-space:pre-wrap">${esc(src.nextTime)}</span></div>` : ""}You've raced this kart here before. <button type="button" class="btn sm dark" id="copy-last">Start from last time (${fmtDate(src.date)})</button></div>`; }
 function tripNote(trackId) { const t = tripsFor(trackId)[0]; if (!t) return "";
@@ -488,12 +510,18 @@ function setupForm(id, preset = {}) {
     <div class="g2"><div><label>Kart</label><select id="f-kartId">${db.karts.map(k => `<option value="${k.id}" ${k.id === s.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("")}</select></div>
     <div><label>Track</label><select id="f-trackId">${db.tracks.map(t => `<option value="${t.id}" ${t.id === s.trackId ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div></div>
     <div id="trip-row">${tripNote(s.trackId)}</div>
+    <details class="gd"><summary>Interactive kart &amp; virtual scales</summary>${garageDiagram()}</details>
     <div id="sim-row"></div>
     <div id="copy-row">${copyFrom ? copyNoteHTML(copyFrom) : ""}</div>
     <div class="g2"><div><label>Date</label><input id="f-date" type="date" value="${esc(s.date || today())}"></div>
     <div><label>Session</label><select id="f-session"><option value="">—</option>${SESSIONS.map(x => `<option ${x === s.session ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
     <fieldset><legend>The track</legend><div class="g2"><div><label>Track condition</label><select id="f-cond"><option value="">—</option>${CONDS.map(x => `<option ${x === s.cond ? "selected" : ""}>${x}</option>`).join("")}</select></div>
       <div><label>What the track crew did</label><select id="f-tprep"><option value="">—</option>${TPREP.map(x => `<option ${x === s.tprep ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+      <details class="gd"><summary>Driver feedback · entry to exit</summary>
+      ${[["entryFeel","Entry"],["midFeel","Center"],["exitFeel","Exit"]].map(([key,label])=>`<label>${label}<select id="f-${key}">${pitOpts(["","Balanced","Tight","Loose","Hopping","Binding","No forward bite","Spinning RR","Bogging","Heavy steering"],s[key])}</select></label>`).join("")}
+      ${f("testChange","One adjustment tried","Describe your test","text","text")}
+      <label>Result<select id="f-testOutcome">${pitOpts(["","Better","Same","Worse"],s.testOutcome)}</select></label>
+      <button type="button" class="btn sm ghost" id="g-dictate">Dictate setup notes</button><div id="g-tips" class="hint"></div></details>
       <label>Grip</label><select id="f-grip">${pitOpts(["","Low","Medium","High"],s.grip)}</select>
       ${f("tprepNote", "Anything else about the track?", "e.g. wet early, dry & dusty by the feature", "text", "text")}
       <label>How the track changed tonight</label><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${condSel("condP", "Practice", s.condP)}${condSel("condH", "Heats", s.condH)}${condSel("condF", "Feature", s.condF)}</div></fieldset>
@@ -507,6 +535,7 @@ function setupForm(id, preset = {}) {
       <label>Tire set</label><select id="f-tireSet">${tireOpts(s.kartId, s.tireSet)}</select>
       <div class="hint">Add tire sets on the Karts tab to track how many nights each set has run.</div>
       <div class="g2">${f("tireCompound", "Tire / compound", "e.g. Burris SS-33A", "text", "text")}${f("prep", "Tire prep", "what, which tires, how long on", "text", "text")}</div>
+      ${f("rimOffset","Wheel offsets by corner","LF / RF / LR / RR","text","text")}
       <details><summary>Rollout &amp; heat cycles</summary>
       <div class="g4">${["LF","RF","LR","RR"].map(c=>f("roll"+c,c+" in")).join("")}</div>
       ${f("cycles","Heat cycles added this session","0","text","numeric")}</details>
@@ -613,6 +642,7 @@ function setupForm(id, preset = {}) {
       p.readOnly = counts; if (counts) p.value = fin > 0 ? String(fin <= tb.length ? tb[fin - 1] : 0) : ""; };
     ["f-finish", "f-session", "f-trackId"].forEach(id => $("#" + id).addEventListener(id === "f-finish" ? "input" : "change", ptsCalc));
     ptsCalc();
+    garageWire(root);
     const status = $("#pit-result"), finish = $("#f-finish");
     const refreshStatus = () => status.value = ["DNS","DNF"].includes(pitResult(finish.value)) ? pitResult(finish.value) : "";
     refreshStatus(); finish.addEventListener("input",refreshStatus);
@@ -656,7 +686,7 @@ function setupDetail(id) {
   const k = kartById(s.kartId), t = trackById(s.trackId);
   const r = ratio(s.clutch, s.axle);
   const w = ["wLF", "wRF", "wLR", "wRR"].map(n => num(s[n]));
-  const rows = [["Rear stagger", s.rStag && s.rStag + "″"], ["Front stagger", s.fStag && s.fStag + "″"],
+  const rows = [["Grid",s.gridPos],["Corner entry",s.entryFeel],["Center",s.midFeel],["Exit",s.exitFeel],["Test",s.testChange],["Outcome",s.testOutcome],["Wheel offsets",s.rimOffset],["Rear stagger", s.rStag && s.rStag + "″"], ["Front stagger", s.fStag && s.fStag + "″"],
     ["Cold psi LF/RF", (s.pLF || s.pRF) && `${s.pLF || "–"} / ${s.pRF || "–"}`], ["Cold psi LR/RR", (s.pLR || s.pRR) && `${s.pLR || "–"} / ${s.pRR || "–"}`],
     ["Hot psi LF/RF", (s.hLF || s.hRF) && `${s.hLF || "–"} / ${s.hRF || "–"}`], ["Hot psi LR/RR", (s.hLR || s.hRR) && `${s.hLR || "–"} / ${s.hRR || "–"}`],
     ["Engine", (engineById(s.engineId) || {}).name && `${engineById(s.engineId).name}${s.engineLaps ? " · " + s.engineLaps + " laps" : ""}`], ["Tire set", tireName(s.tireSet)], ["Tire", s.tireCompound], ["Prep", s.prep],
@@ -2345,7 +2375,7 @@ function gpsSaveSheet() {
     $("#rs-ok").onclick = () => {
       T.session = $("#rs-sess").value;
       db.runs.push({ id: uid(), created: Date.now(), date: $("#rs-date").value || today(), kartId: T.kartId, trackId: T.trackId, session: T.session, laps: G.laps.slice(), src: "gps", gapLaps: gpsWarned(G).filter(Boolean).length });
-      G.laps = []; G.flags = []; save(); saveT(); closeSheet(); renderTimerGPS(); toast("Laps saved ✓ Best lap goes in your next setup.");
+      G.laps = []; G.flags = []; save(); pitTiming(db.runs.at(-1)); saveT(); closeSheet(); renderTimerGPS(); toast("Laps saved ✓ Best lap goes in your next setup.");
     };
   });
 }
@@ -3423,7 +3453,7 @@ async function shareText(text, files) {
   try { await navigator.clipboard.writeText(text); toast("Copied. Paste it in your post or text."); return true; }
   catch (e) { sheet(`<h2>Copy this <button class="x" data-close>×</button></h2><textarea style="min-height:220px">${esc(text)}</textarea><p class="hint">Press and hold to select it all, then Copy.</p>`); return true; }
 }
-const allPhotoIds = () => [...(db.failures||[]).flatMap(x=>x.photos||[]),...db.setups.flatMap(x => x.photos || []), ...db.sale.flatMap(x => x.photos || []),
+const allPhotoIds = () => [...(db.garage||[]).flatMap(x=>x.photos||[]),...(db.failures||[]).flatMap(x=>x.photos||[]),...db.setups.flatMap(x => x.photos || []), ...db.sale.flatMap(x => x.photos || []),
   ...db.drivers.map(d => d.photo), ...db.sponsors.map(s => s.logo)].filter(Boolean);
 async function addPhotos(input, list) {
   for (const file of input.files) { try { const pid = "ph" + uid(); await photoPut(pid, await shrinkPhoto(file)); list.push(pid); } catch (err) { toast("Couldn't add that photo"); } }
@@ -4115,7 +4145,7 @@ function renderHome() {
   const N = homeNews();
   const tip = TIPS[(dayNum() + tipShift) % TIPS.length];
   const bigCard = homeBigCard(), mapCard = homeMapCard(), guidesCard = homeGuidesCard();
-  m.innerHTML = `${hero}${newbie ? "" : '<button class="btn full" data-hgo="pits" style="margin-bottom:12px">🏁 Race Day · Open pits</button>'}${next}${bigCard}${mapCard}${guidesCard}
+  m.innerHTML = `${hero}<button class="btn full dark" data-hgo="garage" style="margin-bottom:10px">Garage · Plans, stats &amp; backups</button>${newbie ? "" : '<button class="btn full" data-hgo="pits" style="margin-bottom:12px">🏁 Race Day · Open pits</button>'}${next}${bigCard}${mapCard}${guidesCard}
     ${newbie ? "" : `<h2>Needs attention</h2>
     ${att.length ? `<div class="card att">${att.map(([lvl, txt, act]) => `<button type="button" class="att-row att-${lvl}" data-hgo="${esc(act)}"><span class="dot"></span><span>${esc(txt)}</span><span class="chev">›</span></button>`).join("")}</div>`
       : `<div class="card"><div class="title">✅ All caught up</div><div class="sub">Nothing due on your karts, no parts to buy, no sponsors waiting on a thank-you.</div></div>`}
@@ -4238,6 +4268,7 @@ function drawTrackMap(el) {
   }, () => { if (document.body.contains(el)) el.innerHTML = `<div class="sub" style="padding:14px">The map needs an internet connection. Try again when you're online.</div>`; });
 }
 function homeGo(a) {
+  if(a==="garage"){toolView="garage";return go("tools");}
   if (a === "pits") { raceView = "pits"; return go("race"); }
   const [w, x, y] = a.split(":");
   if (w === "setup") return setupForm(null, x ? { trackId: x } : {});
@@ -4258,6 +4289,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 128, when: "December 2026", items: [
+    ["🏁","Team garage","Open Garage for race plans, kart scales, crew notes, inventory, points and notebook recovery.","garage"]
+  ] },
   { v: 116, when: "December 2026", items: [
     ["🏁","Race Day command center","Plan laps, review repairs, compare sessions and see what worked on this surface. Open Race Day → Pits.", "pits"],
     ["🔧","More accurate counts","Review possible repeated laps. Record DNS and DNF separately from finishing places.", "pits"]
@@ -4390,6 +4424,7 @@ const WHATS_NEW = [
     ["💲", "Swap & sell list", "List parts you're selling and share the post in one tap.", "sell"]] }
 ];
 function newsGo(w) {
+  if(w==="garage"){closeSheet();return homeGo(w);}
   closeSheet();
   setTimeout(() => {
     if (w === "pits") return homeGo("pits");
@@ -5493,6 +5528,1252 @@ function pitRender(){
   pitCrew();
 }
 
+const GarageQR=(()=>{const modules={"./QR8bitByte":function(module,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+},"./QRBitBuffer":function(module,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+
+	getLengthInBits : function() {
+		return this.length;
+	},
+
+	putBit : function(bit) {
+
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+},"./QRErrorCorrectLevel":function(module,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+},"./QRMaskPattern":function(module,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+},"./QRMath":function(module,require){
+var QRMath = {
+
+	glog : function(n) {
+
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+
+		return QRMath.LOG_TABLE[n];
+	},
+
+	gexp : function(n) {
+
+		while (n < 0) {
+			n += 255;
+		}
+
+		while (n >= 256) {
+			n -= 255;
+		}
+
+		return QRMath.EXP_TABLE[n];
+	},
+
+	EXP_TABLE : new Array(256),
+
+	LOG_TABLE : new Array(256)
+
+};
+
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+},"./QRMode":function(module,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+},"./QRPolynomial":function(module,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+
+	getLength : function() {
+		return this.num.length;
+	},
+
+	multiply : function(e) {
+
+		var num = new Array(this.getLength() + e.getLength() - 1);
+
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+
+		return new QRPolynomial(num, 0);
+	},
+
+	mod : function(e) {
+
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+
+		var num = new Array(this.getLength() );
+
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+},"./QRRSBlock":function(module,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+
+	// 7
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+
+	// 10
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+
+	var list = [];
+
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );
+		}
+	}
+
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+},"./QRUtil":function(module,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+
+        switch (maskPattern) {
+
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0;
+        var col = 0;
+
+
+        // LEVEL1
+
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row, col + 1) &&
+                         qrCode.isDark(row, col + 2) &&
+                         qrCode.isDark(row, col + 3) &&
+                         qrCode.isDark(row, col + 4) &&
+                        !qrCode.isDark(row, col + 5) &&
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;
+    }
+
+};
+
+module.exports = QRUtil;
+
+},"./index":function(module,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+
+	makeImpl : function(test, maskPattern) {
+
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+
+		for (var row = 0; row < this.moduleCount; row++) {
+
+			this.modules[row] = new Array(this.moduleCount);
+
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+
+		for (var r = -1; r <= 7; r++) {
+
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+
+			for (var c = -1; c <= 7; c++) {
+
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) ||
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) ||
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}
+		}
+	},
+
+	getBestMaskPattern : function() {
+
+		var minLostPoint = 0;
+		var pattern = 0;
+
+		for (var i = 0; i < 8; i++) {
+
+			this.makeImpl(true, i);
+
+			var lostPoint = QRUtil.getLostPoint(this);
+
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+
+		return pattern;
+	},
+
+	createMovieClip : function(target_mc, instance_name, depth) {
+
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+
+			var y = row * cs;
+
+			for (var col = 0; col < this.modules[row].length; col++) {
+
+				var x = col * cs;
+				var dark = this.modules[row][col];
+
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+
+	setupPositionAdjustPattern : function() {
+
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+
+		for (var i = 0; i < pos.length; i++) {
+
+			for (var j = 0; j < pos.length; j++) {
+
+				var row = pos[i];
+				var col = pos[j];
+
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+
+				for (var r = -2; r <= 2; r++) {
+
+					for (var c = -2; c <= 2; c++) {
+
+						if (Math.abs(r) === 2 ||
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+
+	setupTypeNumber : function(test) {
+
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+
+	setupTypeInfo : function(test, maskPattern) {
+
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+
+		// vertical
+		for (var v = 0; v < 15; v++) {
+
+			mod = (!test && ( (bits >> v) & 1) === 1);
+
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+
+			mod = (!test && ( (bits >> h) & 1) === 1);
+
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+
+	},
+
+	mapData : function(data, maskPattern) {
+
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+
+			if (col === 6) col--;
+
+			while (true) {
+
+				for (var c = 0; c < 2; c++) {
+
+					if (this.modules[row][col - c] === null) {
+
+						var dark = false;
+
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+
+						if (mask) {
+							dark = !dark;
+						}
+
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+
+				row += inc;
+
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+
+	var buffer = new QRBitBuffer();
+
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" +
+            buffer.getLengthInBits() +
+            ">" +
+            totalDataCount * 8 +
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+
+		dcdata[r] = new Array(dcCount);
+
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+}},cache={};function load(id){if(!cache[id]){const m=cache[id]={exports:{}};modules[id](m,load);}return cache[id].exports;}return load("./index");})();
 const pitRoomKey="stagger.room.v1";
 let pitRoom=null,pitBusy=false;
 try{const r=JSON.parse(localStorage.getItem(pitRoomKey));if(r&&Array.isArray(r.messages)&&Array.isArray(r.queue)&&new URL(r.url).protocol==="https:")pitRoom=r;}catch{}
@@ -5583,6 +6864,424 @@ function pitCrew(){
 window.addEventListener("online",pitSync);
 setInterval(()=>{if(!document.hidden)pitSync();},8000);
 
+
+
+// Garage 128. Notebook-only undo, separate from full exports including photos.
+function garageHistory(){
+  return new Promise((ok,no)=>{
+    const r=indexedDB.open("stagger-versions",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("versions",{keyPath:"seq",autoIncrement:true});
+    r.onerror=()=>no(r.error);r.onsuccess=()=>ok(r.result);
+  });
+}
+async function garageArchive(before,next){
+  try{
+    const prev=JSON.parse(before),now=JSON.parse(next);
+    const lost=Object.keys(prev).filter(k=>Array.isArray(prev[k])&&prev[k].length>(now[k]?.length||0));
+    const h=await garageHistory(),tx=h.transaction("versions","readwrite"),s=tx.objectStore("versions");
+    s.add({at:Date.now(),data:before,lost});const keys=s.getAllKeys();
+    keys.onsuccess=()=>keys.result.slice(0,-20).forEach(id=>s.delete(id));
+    tx.onabort=()=>toast("Automatic recovery copy unavailable. Export a backup.");h.close();
+  }catch{if(typeof indexedDB!=="undefined")toast("Recovery unavailable. Use Export.");}
+}
+function garageDiagram(){
+ const items=[["LF",17,25],["RF",83,25],["LR",17,77],["RR",83,77],["Steering",50,13],["Seat",50,43],["Gear",50,63],["Axle",50,90]];
+ return `<div class="garMap"><svg viewBox="0 0 300 340" aria-label="Kart, front at top">
+ <rect width="300" height="340" rx="20" fill="#161d26"/><path d="M150 4l-9 12h18z" fill="#ffc652"/>
+ <g stroke="#a4afbf" stroke-width="8" fill="none"><path d="M44 83H256M35 258H265M99 83L78 215L117 261H182L222 215L203 83Z"/><circle cx="150" cy="93" r="25"/></g>
+ <path d="M112 121Q150 105 188 121L199 199Q150 217 101 199Z" fill="#49586d"/>
+ ${items.slice(0,4).map(([c,x,y])=>`<rect x="${x*3-33}" y="${y*3.4-48}" width="66" height="96" rx="12" fill="#070a0e" stroke="#60718a"/>`).join("")}</svg>
+ ${items.map(([c,x,y])=>`<button type="button" data-pad="${c}" style="left:${x}%;top:${y}%">${c}</button>`).join("")}</div>
+ <div id="pad-edit" class="g2"></div><h3>Virtual scales</h3>
+ <div class="g2">${["LF","RF","LR","RR"].map(c=>`<label>${c} lb<input data-weight="${c}" inputmode="decimal"></label>`).join("")}
+ <label>Class minimum lb<input id="minlb" type="number" min="0"></label>
+ <label>Trial ballast lb<input id="addlb" type="number" min="0"></label></div>
+ <label>Approximate position<select id="trial">${pitOpts(["Center","LF","RF","LR","RR"])}</select></label>
+ <p id="virtual"></p><small>Ideal static estimate. Trial ballast stays out of the saved setup. Reweigh before racing.</small>`;
+}
+function garageWeights(a,add,where,min){
+ const i=["LF","RF","LR","RR"].indexOf(where),w=a.map((v,j)=>v+(i<0?add/4:i===j?add:0)),total=w.reduce((x,y)=>x+y,0);
+ return {w,total,need:Math.max(0,min-total),rear:total?(w[2]+w[3])*100/total:0};
+}
+function garageWire(root){
+ const g=id=>$("#f-"+id),pull=()=>{
+   const w=["LF","RF","LR","RR"].map(c=>num(g("w"+c).value)),more=+$("#addlb").value,min=+$("#minlb").value;
+   if(w.some(x=>x==null||x<0)||more<0||min<0||!w.some(Boolean))return $("#virtual").textContent="Enter all four corner weights.";
+   const t=garageWeights(w,more,$("#trial").value,min);
+   $("#virtual").textContent="Trial corners LF / RF / LR / RR · "+t.w.map(v=>pitNum(v,2)).join(" / ")+" lb · "+scaleText(...t.w)+" · Rear "+pitNum(t.rear)+"%"+(min?" · "+pitNum(t.need,2)+" lb still needed after trial":"");
+ };
+ const bind=(el,src)=>{el.value=src.value;el.oninput=()=>{src.value=el.value;src.dispatchEvent(new Event("input",{bubbles:true}));pull();};};
+ root.querySelectorAll("[data-weight]").forEach(el=>{
+   const src=g("w"+el.dataset.weight);bind(el,src);src.addEventListener("input",()=>{el.value=src.value;pull();});
+ });
+ for(const id of ["trial","minlb","addlb"])$("#"+id).oninput=pull;
+ pull();
+ const labels={Steering:["toe","fStag"],Seat:["seat"],Gear:["clutch","axle"],Axle:["rearWidth","rStag","axleHubs","rimOffset"]};
+ root.querySelectorAll("[data-pad]").forEach(b=>b.onclick=()=>{
+   const c=b.dataset.pad,keys=labels[c]||["p","h","d","roll","cas","cam"].map(k=>k+c).filter(k=>g(k));
+   $("#pad-edit").innerHTML=keys.map((k,i)=>`<label>${esc(({p:"Cold psi",h:"Hot psi",d:"Duro",roll:"Rollout",cas:"Caster",cam:"Camber"})[k.slice(0,-2)]||root.querySelector('label[for="f-'+k+'"]')?.textContent||k)}<input id="pad-${i}"></label>`).join("");
+   keys.forEach((k,i)=>bind($("#pad-"+i),g(k)));$("#pad-0").focus();
+ });
+ const tip=()=>{
+   const list=["entryFeel","midFeel","exitFeel"].flatMap((k,i)=>{
+     const v=g(k).value;if(!v||v==="Balanced")return [];
+     const tag=["Tight","Loose"].includes(v)?v.toLowerCase()+"-"+["in","mid","out"][i]:["Spinning RR","No forward bite"].includes(v)?"bite":null;
+     const prev=db.setups.filter(x=>x.kartId===g("kartId").value&&x.trackId===g("trackId").value&&x[k]===v&&x.testOutcome==="Better"&&x.testChange).sort(setupOrder).pop();
+     return [v+" · "+(tag?FIXES[tag][0]+" — "+FIXES[tag][1][0]:"Review mechanical issues before changing setup.")+(prev?" · Previously helped "+prev.date+" — "+prev.testChange:"")];
+   });
+   $("#g-tips").textContent=list.join(" / ")+(list.length?" · Test one change at a time.":"");
+ };
+ for(const key of ["entryFeel","midFeel","exitFeel","kartId","trackId"])g(key).addEventListener("change",tip);tip();
+ $("#g-dictate").onclick=()=>{
+   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!Speech)return toast("Use the microphone on your phone keyboard in Notes.");
+   if(!confirm("Your browser may send audio to its speech service. Start dictation?"))return;
+   const rec=new Speech();rec.lang="en-US";rec.onresult=e=>{g("notes").value+=" "+e.results[0][0].transcript;toast("Added to Notes");};
+   rec.onerror=()=>toast("Use the phone keyboard microphone instead.");rec.start();
+ };
+}
+const garageSchemas={
+ plan:["Race plan","date","time","session","goal","laps","change","assigned","done"],
+ motor:["Engine build","date","engine","builder","build","rpm","valveLash","clutchRPM","carb","fuelGal","laps","rebuildAt","cost","notes"],
+ stock:["Inventory","name","category","serial","location","quantity","minimum","unit","value","serviceDue","notes"],
+ rubber:["Individual tire","name","set","serial","location","corner","offset","rollout","cycles","prepNext","notes"],
+ series:["Championship","name","season","places","heatPlaces","drops","remaining","bonusCap","notes"],
+ race:["Points result","date","series","round","competitor","heat","feature","bonus","override"],
+ idea:["Feedback","category","name","notes"]
+};
+const garageLabels={places:"Feature points in order, comma separated",heatPlaces:"Heat points in order",drops:"Lowest completed rounds to drop",remaining:"Rounds still scheduled",bonusCap:"Maximum bonus per round",override:"Official total if different",value:"Value per unit ($)",cost:"Cost for this entry ($)",laps:"Laps for this entry",rebuildAt:"Rebuild interval in laps",prepNext:"Next prep date",serviceDue:"Service due",round:"Round ID (unique per event)",feature:"Feature place or DNS / DNF",heat:"Heat place or DNS / DNF",done:"Completed",build:"Build ID / configuration",season:"Season year"};
+let garPage="day",garKart="",garTrack="",garYear="",garSearch="",garDate="",garFocus="";
+const garRows=type=>(db.garage||[]).filter(x=>x.kind===type);
+function garScore(series,r){
+ const place=(v,key)=>+v>0?Number(String(series[key]||"").split(",")[+v-1])||0:0;
+ return r.override!==""&&r.override!=null?+r.override:place(r.feature,"places")+place(r.heat,"heatPlaces")+(+r.bonus||0);
+}
+function garScenario(series,results,table){
+ sheet(`<h2>Next round projection<button class="x" data-close>×</button></h2>
+ <p>Enter a hypothetical round total for each racer. Drop rules are recalculated. No results are saved.</p>
+ ${table.map((x,i)=>`<label>${esc(x.name)}<input type="number" data-scenario="${i}" value="0"></label>`).join("")}<div id="projected"></div>`,root=>{
+   const update=()=>{
+     const extra=[...root.querySelectorAll("[data-scenario]")].map(el=>({series:series.id,competitor:table[+el.dataset.scenario].name,override:el.value||"0"}));
+     $("#projected").innerHTML=garTable(series,results.concat(extra)).map(x=>`<p>${esc(x.name)} · ${x.points} pts</p>`).join("");
+   };root.querySelectorAll("[data-scenario]").forEach(el=>el.oninput=update);update();
+ });
+}
+function garTable(series,rows){
+ const by=new Map(),cap=(key)=>Math.max(0,...String(series[key]||"").split(",").map(Number));
+ for(const r of rows.filter(r=>r.series===series.id)){
+   const name=r.competitor.trim(),a=by.get(name)||[];a.push(garScore(series,r));by.set(name,a);
+ }
+ const total=a=>a.slice().sort((a,b)=>a-b).slice(+series.drops||0).reduce((a,b)=>a+b,0);
+ const ceiling=cap("places")+cap("heatPlaces")+(+series.bonusCap||0);
+ return [...by].map(([name,a])=>({name,points:total(a),max:total(a.concat(Array.from({length:Math.min(500,+series.remaining||0)},()=>ceiling))),n:a.length})).sort((a,b)=>b.points-a.points);
+}
+function garEdit(kind,row={}){
+ const [label,...fields]=garageSchemas[kind],photos=[...(row.photos||[])];
+ const input=k=>{
+   const v=row[k]??({date:garDate||today(),season:garYear,quantity:1,session:"Practice"}[k]??"");
+   let opts={series:garRows("series"),engine:db.engines,set:db.tires}[k];
+   if(opts)return `<select id="gg-${k}"><option value="">Choose</option>${opts.map(o=>`<option value="${esc(o.id)}" ${o.id===v?"selected":""}>${esc(o.name)} ${esc(o.season||"")}</option>`).join("")}</select>`;
+   const picks={session:["Practice","Qualifying","Heat","Feature","Other"],done:["No","Yes"],corner:["LF","RF","LR","RR","Spare"]}[k];
+   if(picks)return `<select id="gg-${k}">${pitOpts(picks,v)}</select>`;
+   if(k==="notes")return `<textarea id="gg-notes">${esc(v)}</textarea>`;
+   const type=["date","serviceDue","prepNext"].includes(k)?"date":k==="time"?"time":/^(laps|rebuildAt|cost|quantity|minimum|value|cycles|drops|remaining|bonusCap|bonus|override|fuelGal|season)$/.test(k)?"number":"text";
+   return `<input id="gg-${k}" type="${type}" step="any" value="${esc(v)}">`;
+ };
+ sheet(`<h2>${label}<button class="x" data-close>×</button></h2>
+ ${fields.map(k=>`<label>${garageLabels[k]||k[0].toUpperCase()+k.slice(1)}${input(k)}</label>`).join("")}
+ ${kind==="motor"?'<label>Dyno sheet images<input id="dyno" type="file" accept="image/*" multiple></label><div id="dynopics" class="thumbs"></div>':""}
+ <button id="gg-save" class="btn full">Save</button>`,()=>{
+   const btn=$("#gg-save");
+   if(kind==="motor"){
+     const paint=()=>showThumbs($("#dynopics"),photos,id=>{photos.splice(photos.indexOf(id),1);paint();});paint();
+     $("#dyno").onchange=async e=>{btn.disabled=true;try{await addPhotos(e.target,photos);paint();}finally{btn.disabled=false;}};
+   }
+   btn.onclick=()=>{
+     const obj={id:uid(),kind,kartId:garKart,trackId:garTrack,...row,photos};
+     for(const key of fields){
+       const el=$("#gg-"+key),v=el.value.trim();
+       if(el.type==="number"&&(!el.checkValidity()||(!["bonus","override"].includes(key)&&+v<0)))return toast("Check "+key);
+       if(["drops","remaining","laps","cycles","season","rebuildAt"].includes(key)&&v&&!pitWhole(v))return toast("Enter whole numbers");
+       obj[key]=v;
+     }
+     if(("name" in obj&&!obj.name)||("date" in obj&&!obj.date))return toast("Enter a name or date");
+     if(kind==="plan"&&(!obj.kartId||!obj.trackId))return toast("Choose a kart and track first");
+     if(kind==="motor"&&!obj.engine)return toast("Select an engine in Karts first");
+     if(kind==="series"&&(!obj.places||+obj.remaining>500||[obj.places,obj.heatPlaces].some(a=>a&&a.split(",").some(v=>!v.trim()||!Number.isFinite(+v)))))return toast("Check point tables and remaining rounds");
+     if(kind==="race"){
+       if(!obj.series||!obj.round||!obj.competitor)return toast("Choose series, round and competitor");
+       if([obj.heat,obj.feature].some(v=>v&&!/^(DNF|DNS|[1-9]\d*)$/i.test(v)))return toast("Check finishes");
+       if(garRows("race").some(r=>r.id!==obj.id&&r.series===obj.series&&r.round===obj.round&&r.competitor.toLowerCase()===obj.competitor.toLowerCase()))return toast("Edit that existing round instead");
+     }
+     if(kind==="rubber"&&(!row.id||obj.corner!==row.corner||obj.rollout!==row.rollout||obj.location!==row.location||obj.cycles!==row.cycles)){
+       obj.rotation=[...(row.rotation||[]),{date:today(),corner:obj.corner,rollout:obj.rollout,location:obj.location,cycles:obj.cycles}];
+     }
+     if(pitWrite(()=>{db.garage=[...(db.garage||[]).filter(x=>x.id!==obj.id),obj];})){closeSheet();garageView();cleanPhotos();}
+   };
+ });
+}
+function garQR(id){
+ const q=new GarageQR(0,1);q.addData("STG-"+id);q.make();const n=q.getModuleCount();let d="";
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))d+=`M${j+4} ${i+4}h1v1h-1Z`;
+ return `<svg width="220" height="220" viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d="${d}"/></svg>`;
+}
+
+function garMetrics(rows,costs){
+ const places=rows.filter(s=>s.session==="Feature"&&parseInt(s.finish)>0),wins=places.filter(s=>+s.finish===1).length;
+ const spent=costs.filter(c=>c.type==="cost").reduce((n,c)=>n+(+c.amount||0),0);
+ const starts=rows.filter(s=>s.session==="Feature"&&pitStarted(s)).length;
+ const timed=rows.filter(x=>lapMs(x.bestLap)).sort((a,b)=>lapMs(a.bestLap)-lapMs(b.bestLap));
+ return `${starts} starts · ${wins} wins · ${places.filter(x=>+x.finish<=5).length} top fives · avg ${pitNum(pitAvg(places.map(x=>parseInt(x.finish))))}
+ <p>Best ${fmtLap(lapMs(timed[0]?.bestLap))} · ${esc(timed[0]?.date||"No timed session")}</p>
+ Attributed costs $${pitNum(spent,2)} · per start ${starts?"$"+pitNum(spent/starts,2):"—"} · per win ${wins?"$"+pitNum(spent/wins,2):"—"}`;
+}
+function garEvidence(rows,cond){
+ return rows.filter(s=>!cond||s.cond===cond).sort(setupOrder).reverse().slice(0,25).map(s=>Object.fromEntries(
+ ["date","session","cond","airTemp","trackTemp","humid","rStag","clutch","axle","pLF","pRF","pLR","pRR","handling","entryFeel","midFeel","exitFeel","testChange","testOutcome","bestLap","finish"].filter(k=>s[k]).map(k=>[k,String(s[k]).slice(0,120)])));
+}
+function garHistoryView(){
+ const target=$("#g-history");if(!target)return;
+ garageHistory().then(h=>{
+   const request=h.transaction("versions").objectStore("versions").getAll();h.close();
+   request.onsuccess=()=>{
+     const rows=request.result.reverse();
+     target.innerHTML=rows.map((r,i)=>`<div class="card">${esc(new Date(r.at).toLocaleString())} · ${JSON.parse(r.data).setups.length} setups
+     <p>${r.lost.length?"Deleted or reduced: "+esc(r.lost.join(", ")):"Earlier save"}</p>
+     <button class="btn sm ghost" data-recover="${i}">Restore snapshot</button>
+     ${r.lost.length?`<button class="btn sm" data-recycle="${i}">Recover missing records</button>`:""}</div>`).join("")||"Your previous saves will appear here.";
+     target.querySelectorAll("[data-recover]").forEach(b=>b.onclick=()=>garRestore(rows[b.dataset.recover].data));
+     target.querySelectorAll("[data-recycle]").forEach(b=>b.onclick=()=>{
+       const old=JSON.parse(rows[b.dataset.recycle].data),changes=garMissing(old,db);
+       if(!changes.length)return toast("No missing IDs in this copy");
+       if(confirm("Add missing records only? "+changes.map(([k,v])=>k+" "+v.length).join(", "))&&pitWrite(()=>changes.forEach(([k,v])=>db[k]=[...(db[k]||[]),...v])))garageView();
+     });
+   };
+ }).catch(()=>target.textContent="Local history unavailable. Export a backup.");
+}
+function garMissing(old,current){
+ return Object.keys(old).filter(k=>Array.isArray(old[k])&&Object.hasOwn(current,k)&&Array.isArray(current[k])).map(k=>[k,old[k].filter(x=>x?.id&&!current[k].some(y=>y.id===x.id))]).filter(x=>x[1].length);
+}
+function garRestore(data){
+ const old=JSON.parse(data);
+ if(!old||!["karts","tracks","setups"].every(k=>Array.isArray(old[k])))return toast("Invalid notebook");
+ if(confirm("Replace this notebook with "+old.setups.length+" setups? Export a full backup first. Photos are separate.")&&pitWrite(()=>db=old))location.reload();
+}
+function garageView(){
+ const m=$("#sub"),pages={day:"Race plan",motor:"Engines",stock:"Shop & tires",series:"Points",stats:"Performance",chief:"Crew Chief",vault:"Backups",account:"Pro account",help:"Start & feedback"};
+ const k=kartById(garKart||db.garDefaults?.kart)||db.karts[0],t=trackById(garTrack||db.garDefaults?.track)||db.tracks[0];
+ garKart=k?.id||"";garTrack=t?.id||"";garYear||=today().slice(0,4);garDate||=today();
+ const actions=[],btn=(label,fn,style="ghost")=>`<button type="button" class="btn sm ${style}" data-g="${actions.push(fn)-1}">${esc(label)}</button>`;
+ const chooser=(title,id,list,v,display)=>`<label>${title}<select id="${id}">${list.map(x=>`<option value="${esc(x.id)}" ${v===x.id?"selected":""}>${esc(display(x))}</option>`).join("")}</select></label>`;
+ const scoped=["day","chief","stats"].includes(garPage),rows=db.setups.filter(x=>x.kartId===garKart&&x.trackId===garTrack);
+ const yr=x=>(x.date||"").startsWith(garYear),mine=x=>yr(x)&&x.kartId===garKart;
+ const add=type=>btn("+ "+garageSchemas[type][0],()=>garEdit(type),"dark");
+ const redraw=()=>garageView();
+ const item=r=>{
+   const low=r.minimum!==""&&+r.quantity<=+r.minimum;
+   const due=r.serviceDue||r.prepNext;
+   const line=garageSchemas[r.kind].slice(1).filter(x=>r[x]&&x!=="name").map(x=>{
+     const label=garageLabels[x]||x;
+     const val=x==="engine"?engineById(r[x])?.name:x==="set"?tireName(r[x]):x==="series"?garRows("series").find(s=>s.id===r[x])?.name:r[x];
+     return label+" "+(val||"—");
+   }).join(" · ");
+   return `<div class="card"><b>${esc(r.name||r.competitor||r.session||engineById(r.engine)?.name||"Record")}</b>
+   ${low?'<span class="pill due">Restock</span>':""}${due&&due<=today()?'<span class="pill due">Due</span>':""}<p>${esc(line)}</p>
+   ${r.kind==="rubber"?`<details><summary>Rotation log</summary>${(r.rotation||[]).slice().reverse().map(v=>esc([v.date,v.corner,v.location,v.rollout&&v.rollout+" in",v.cycles&&v.cycles+" cycles"].filter(Boolean).join(" · "))).join("<br>")}${r.set?btn("Set history",()=>tireDetail(r.set)):""}</details>`:""}
+   <div class="row">${btn("Edit",()=>garEdit(r.kind,r))}
+   ${["stock","rubber"].includes(r.kind)?btn("QR label",()=>sheet(`<h2>${esc(r.name)}<button class="x" data-close>×</button></h2>${garQR(r.id)}<p>STG-${esc(r.id)}</p><button id="g-print" class="btn">Print label</button>`,()=>$("#g-print").onclick=()=>window.print())):""}
+   ${r.kind==="stock"?btn(r.loaded===today()?"Unload":"Loaded",()=>{pitWrite(()=>r.loaded=r.loaded===today()?"":today());redraw();}):""}
+   ${r.kind==="idea"?btn(r.voted?"Remove my vote":"Vote",()=>{pitWrite(()=>r.voted=!r.voted);redraw();}):""}
+   ${btn("Remove",()=>{
+     if(r.kind==="series"&&garRows("race").some(x=>x.series===r.id))return toast("Remove this series’ results first");
+     if(confirm("Remove this record?")){pitWrite(()=>db.garage=db.garage.filter(x=>x!==r));redraw();}
+   })}</div></div>`;
+ };
+ let html="";
+ if(garPage==="day"){
+   const plans=garRows("plan").filter(r=>pitWhere(r,k||{},garDate,garTrack));
+   const list=lists(),ids=[...list.pack,...list.tech,...list.race].map(i=>i.id),checks=ids.filter(id=>db.checks.on[id]).length;
+   const open=(db.failures||[]).filter(x=>x.kartId===garKart&&x.state!=="Repaired").length;
+   const jobs=k?kartAttn(k):[];
+   const timeline=[...plans.map(x=>[x.time||"99:99",item(x)]),...rows.filter(x=>x.date===garDate).map(x=>{
+     const time=x.created&&new Date(x.created).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+     return [time||"99:99",`<div class="card">${esc(time||"")} · ${btn(x.session||"Setup",()=>setupDetail(x.id))} ${esc(x.bestLap||x.finish||"")} · saved</div>`];
+   })].sort((a,b)=>a[0].localeCompare(b[0]));
+   html=`<div class="stripe"><b>${Math.round(100*checks/Math.max(ids.length,1))}% of today's checks · team</b>
+    <p>${checks}/${ids.length} pack, tech and race items · ${open} open repairs for this kart</p>${esc(jobs.join(" · "))}</div>
+    <div class="row">${btn("Checklist",()=>homeGo("check"))}${btn("Pit mode",()=>{document.body.classList.toggle("garBig");homeGo("pits");})}
+    ${btn("New setup",()=>setupForm(null,{kartId:garKart,trackId:garTrack,date:garDate}))}</div>
+    ${btn("Pin this kart and track",()=>{if(pitWrite(()=>db.garDefaults={kart:garKart,track:garTrack}))toast("Garage defaults saved");})}<label>Plan date<input id="gar-date" type="date" value="${esc(garDate)}"></label>
+    ${add("plan")}${btn("Open pits",()=>{pitDay=garDate;pitTrack=garTrack;homeGo("pits");})}
+    <h3>Schedule and setup saves</h3>${timeline.map(x=>x[1]).join("")||"Add a session with its start time and target."}`;
+ }else if(garPage==="motor"){
+   html=add("motor")+`<details class="gd"><summary>Chain and gear estimate</summary><div class="g2">${["Driver teeth","Axle teeth","Center distance (in)","Chain pitch (in)"].map((x,i)=>`<label>${x}<input type="number" step="any" id="chain${i}"></label>`).join("")}</div>
+   ${btn("Calculate",()=>{const [d,a,c,p]=[0,1,2,3].map(i=>+$("#chain"+i).value),x=c/p;
+     $("#chain-out").textContent=[d,a,c,p].every(v=>v>0)&&Number.isInteger(a)&&Number.isInteger(d)?`Ratio ${pitNum(a/d,3)} · Estimated pitches ${pitNum(2*x+(a+d)/2+(a-d)**2/(4*Math.PI**2*x),2)}. Verify fit on the kart.`:"Check measurements";})}<p id="chain-out"></p></details>`;
+   for(const e of db.engines){
+     const records=garRows("motor").filter(x=>x.engine===e.id).sort(setupOrder).reverse();
+     const build=records.filter(x=>x.build===records[0]?.build),laps=build.reduce((a,x)=>a+Number(x.laps),0),cost=build.reduce((a,x)=>a+Number(x.cost),0),limit=+build.find(x=>+x.rebuildAt)?.rebuildAt;
+     const times=db.setups.filter(s=>s.engineId===e.id&&s.trackId===garTrack&&lapMs(s.bestLap)).map(s=>lapMs(s.bestLap));
+     html+=`<details class="gd"><summary>${esc(e.name)} · ${laps} laps · ${esc(records[0]?.build||"Default build")}</summary>
+      ${limit?Math.max(0,limit-laps)+" laps to rebuild interval · ":""}${laps?"$"+pitNum(cost/laps,2)+" / lap":"No cost rate"} · best at ${esc(t?.name)} ${fmtLap(times.length?Math.min(...times):null)}
+      ${records.map(item).join("")}</details>`;
+   }
+   html+="<p>Build logs are separate from engine maintenance totals. Enter incremental laps and costs only.</p>";
+ }else if(garPage==="stock"){
+   const stock=garRows("stock"),tires=garRows("rubber");
+   html=`<div class="row">${add("stock")}${add("rubber")}</div><p>${stock.filter(x=>x.loaded===today()).length}/${stock.length} loaded today · $${pitNum(stock.reduce((n,x)=>n+x.quantity*x.value,0),2)} inventory</p>
+   <label>Search or paste label<input id="g-search" value="${esc(garSearch)}"></label>
+   <div class="row">${btn("Search",()=>{garSearch=$("#g-search").value.trim();redraw();})}${btn("All",()=>{garSearch="";redraw();})}
+   <label>Scan QR image<input id="g-scan" type="file" capture="environment" accept="image/*"></label></div>
+   <h3>Restock list</h3>${esc(stock.filter(x=>x.minimum!==""&&+x.quantity<=+x.minimum).map(x=>x.name).join(", ")||"None")}
+   ${[...stock,...tires].filter(x=>JSON.stringify(x).toLowerCase().includes(garSearch.replace(/^STG-/i,"").toLowerCase())).map(item).join("")}
+   <h3>Tire performance</h3>${db.tires.map(x=>btn(x.name,()=>tireDetail(x.id))).join("")}`;
+ }else if(garPage==="series"){
+   html=add("series")+add("race")+"<p>Use a separate series per class and season. Enter each round for each racer, including missed rounds as zero. Ties share points.</p>";
+   for(const series of garRows("series")){
+     const results=garRows("race").filter(x=>x.series===series.id),table=garTable(series,results);
+     html+=item(series)+(table.length?btn("Simulate next round",()=>garScenario(series,results,table)):"")+table.map(x=>{
+       const gap=table[0].points-x.points;
+       return `<div class="card"><b>${esc(x.name)} · ${x.points} pts</b><p>${x.n} rounds · gap ${gap} · ceiling ${x.max}</p>
+       ${+series.remaining?pitNum(gap/series.remaining,2)+" net points per round to tie current gap":"No rounds left"}</div>`;
+     }).join("")+`<details class="gd"><summary>Round results</summary>${results.map(item).join("")}</details>`;
+   }
+ }else if(garPage==="stats"){
+   const current=db.setups.filter(mine),costs=db.costs.filter(mine),times=db.runs.filter(mine).filter(x=>x.trackId===garTrack).flatMap(r=>r.laps).filter(v=>v>0);
+   html=`<div class="stripe"><b>Season · ${esc(garYear)}</b><p>${garMetrics(current,costs)}</p></div>
+   <details class="gd"><summary>Previous year</summary>${garMetrics(db.setups.filter(x=>x.kartId===garKart&&x.date?.startsWith(String(garYear-1))),db.costs.filter(x=>x.kartId===garKart&&x.date?.startsWith(String(garYear-1))))}</details>
+   <h3>${esc(t?.name)} · Lap heat map</h3>
+   <p>Last 40 timed laps · green is faster, orange is slower within this sample</p>
+   <div style="display:flex;flex-wrap:wrap;gap:4px">${garHeat(times.slice(-40))}</div>
+   <h3>One-change tests</h3>${garTests(rows.filter(yr))}
+   <h3>Consistency by kart · ${esc(t?.name)}</h3>${garConsistency(db.karts,db.runs.filter(x=>yr(x)&&x.trackId===garTrack))}
+   <h3>Track comparison</h3>${db.tracks.map(tr=>`<details class="gd"><summary>${esc(tr.name)}</summary>${pitStats(current.filter(x=>x.trackId===tr.id),db.runs.filter(x=>mine(x)&&x.trackId===tr.id),(db.failures||[]).filter(x=>mine(x)&&x.trackId===tr.id))}</details>`).join("")}
+   ${btn("Sponsor report",()=>garReport(current,costs,k))}`;
+ }else if(garPage==="chief"){
+   const cond=garFocus||rows.filter(s=>s.cond).sort(setupOrder).at(-1)?.cond||"",history=garEvidence(rows,cond);
+   html=`<label>Surface<select id="g-focus">${pitOpts(CONDS,cond)}</select></label>
+   <div class="stripe"><b>${history.length} matching sessions in brief</b><p>${history.length<3?"Limited evidence. Collect more comparable sessions.":"Compare changes over multiple dates before drawing conclusions."}</p></div>
+   ${pitRank(rows,cond).slice(0,3).map(({s,n,median})=>`<div class="card">${btn("Review "+s.date,()=>setupDetail(s.id))} Gear ${esc(pitGear(s))} · ${n} sessions · median ${fmtLap(median)}</div>`).join("")}
+   ${garTests(history)}
+   ${btn("Compare race weather",async()=>{const box=$("#g-weather");if(t?.lat==null||t.lon==null)return box.textContent="Set track coordinates first.";
+     const f=await trackForecast(t),w=f&&wxAt(f,garDate,19);
+     if(!w)return box.textContent="No forecast available for "+garDate;
+     const matches=history.filter(s=>num(s.airTemp)!=null&&lapMs(s.bestLap)).sort((a,b)=>Math.abs(a.airTemp-w.air)-Math.abs(b.airTemp-w.air));
+     box.textContent=garDate+" 7 PM forecast "+w.air+" °F · "+w.humid+"% humidity · Closest logged temperatures: "+matches.slice(0,3).map(x=>x.date+" "+x.airTemp+" °F · "+x.bestLap+" s").join(", ");
+   })}<p id="g-weather"></p><details class="gd"><summary>Evidence sent only if you ask AI</summary><pre style="white-space:pre-wrap">${esc(JSON.stringify(history,null,2))}</pre></details>
+   <label>Ask your team’s AI<textarea id="g-question" maxlength="600" placeholder="Which change helped on dry slick nights?"></textarea></label>
+   ${btn("Send question and evidence",async()=>{const el=$("#g-answer");try{
+     if(!history.length)return el.textContent="Record a matching setup first.";
+     el.textContent="Reviewing…";el.textContent=(await garAPI("ask",{history,question:$("#g-question").value})).answer;
+   }catch(e){el.textContent=e.message;}})}<p id="g-answer" style="white-space:pre-wrap"></p>`;
+ }else if(garPage==="vault"){
+   html=`<p>Up to 20 previous saves on this device. Use a full export for photos and phone replacement. Clearing site storage also clears history.</p>
+   ${btn("Export full backup",()=>saveBackup(false),"dark")}${btn("Import from More",()=>go("more"))}
+   <h3>Recovery &amp; recycle bin</h3><div id="g-history"></div>`;
+ }else if(garPage==="account")html=garAccount(btn);
+ else html=garHelp(btn,add,item);
+ const pagesList=Object.entries(pages).map(([key,name])=>btn(name,()=>{garPage=key;redraw();},key===garPage?"dark":"ghost")).join("");
+ m.innerHTML=`<div class="garage"><details class="gd" ${!db.karts.length?"open":""}><summary>Garage / ${pages[garPage]} ▾</summary><div class="g2">${pagesList}</div></details>
+ ${scoped||garPage==="motor"?`<div class="g2">${chooser("Kart","gar-k",db.karts,garKart,kartName)}${chooser("Track","gar-t",db.tracks,garTrack,x=>x.name)}</div>`:""}
+ ${garPage==="stats"?`<label>Season<input type="number" id="gar-y" value="${esc(garYear)}"></label>`:""}
+ ${html}</div>`;
+ m.querySelectorAll("[data-g]").forEach(el=>el.onclick=actions[el.dataset.g]);
+ for(const [id,set] of [["gar-k",v=>garKart=v],["gar-t",v=>garTrack=v],["gar-date",v=>garDate=v],["gar-y",v=>garYear=v],["g-focus",v=>garFocus=v]]){
+   const el=$("#"+id);if(el)el.onchange=()=>{set(el.value);redraw();};
+ }
+ if(garPage==="vault")garHistoryView();
+ if(garPage==="stock")$("#g-scan").onchange=async e=>{
+   try{const file=e.target.files[0],img=await createImageBitmap(file),[code]=await new BarcodeDetector({formats:["qr_code"]}).detect(img);img.close();
+     if(!code?.rawValue.startsWith("STG-"))throw Error();garSearch=code.rawValue;redraw();
+   }catch{toast("Paste the printed STG code instead.");}
+ };
+}
+
+function garHeat(times){
+ const lo=Math.min(...times),w=Math.max(...times)-lo;
+ return times.map(t=>`<span style="font-size:14px;color:#151515;padding:6px;background:hsl(${w?128-104*(t-lo)/w:128},65%,72%)">${fmtLap(t)}</span>`).join("")||"Save a timed run first.";
+}
+function garTests(rows){
+ const tests=rows.filter(x=>x.testOutcome&&x.testChange);
+ return tests.length?`${tests.filter(x=>x.testOutcome==="Better").length} of ${tests.length} rated better. ${tests.slice().sort(setupOrder).reverse().slice(0,6).map(x=>`<p>${esc(x.date)} · ${esc(x.testChange)} — ${esc(x.testOutcome)}</p>`).join("")}`:"Record an adjustment and outcome in driver feedback.";
+}
+function garConsistency(karts,runs){
+ return karts.map(k=>{
+   const a=runs.filter(r=>r.kartId===k.id).flatMap(x=>x.laps).filter(n=>n>0),avg=pitAvg(a);
+   return {k,n:a.length,sd:Math.sqrt(pitAvg(a.map(x=>(x-avg)**2)))/1000};
+ }).filter(x=>x.n>1).sort((a,b)=>a.sd-b.sd).map(x=>`<p>${esc(kartName(x.k))} · ${x.n} laps · σ ${pitNum(x.sd,3)} s</p>`).join("")||"Log two laps to compare.";
+}
+function garReport(rows,costs,k){
+ const starts=rows.filter(x=>x.session==="Feature"&&pitStarted(x)),wins=starts.filter(x=>+x.finish===1);
+ sheet(`<h2>Season report<button class="x" data-close>×</button></h2><textarea rows="9" readonly>${esc([kartName(k||{}),garYear+" season",new Set(rows.map(x=>x.date)).size+" dates",starts.length+" feature starts",wins.length+" feature wins",starts.filter(x=>+x.finish>0&&+x.finish<=5).length+" top fives",...new Set(rows.map(x=>trackById(x.trackId)?.name).filter(Boolean))].join("\n"))}</textarea><p>Copy for sponsors. Expenses are kept private.</p>`);
+}
+function garHelp(btn,add,item){
+ return `<h3>First race night</h3>
+ ${btn("1 · Add kart",()=>kartForm())}${btn("2 · Add track",()=>trackForm())}${btn("3 · Enter setup",()=>setupForm())}
+ <details class="gd"><summary>Try a sample without changing your records</summary>
+ ${btn("Sample heat → feature",()=>{
+ const h={session:"Heat",clutch:"12",axle:"72",bestLap:"12.452",finish:"3"},f={...h,session:"Feature",axle:"70",bestLap:"12.781",finish:"4"};
+ $("#g-sample").innerHTML=`<p>Heat 12/72 · 12.452 s → Feature 12/70 · 12.781 s</p>${resultLines(h,f).join("<br>")}<p>Use Past sessions → Restore to open the heat as a fresh draft.</p>`;
+ })}<div id="g-sample"></div></details>
+ <details class="gd"><summary>Install and update</summary>On iPhone use Safari → Share → Add to Home Screen. Load once online. Open Backups before switching devices.
+ ${btn("Check for updates",async()=>{try{const r=await navigator.serviceWorker.getRegistration();await r.update();toast("Update check complete");}catch{toast("Connect and try again");}})}
+ ${btn("What's new",()=>whatsNew(true))}</details>
+ <h3>Issues and ideas</h3>Saved on this phone. Vote to prioritize your own list or share via More.
+ ${add("idea")}${garRows("idea").sort((a,b)=>Number(!!b.voted)-Number(!!a.voted)).map(item).join("")}
+ ${btn("Open More",()=>go("more"))}`;
+}
+const garSession="stagger.account128";
+let garTimer,garBusy=false,garPending=false;
+function garAuto(){
+ const a=garAuth();if(!a?.auto)return;
+ if(garBusy){garPending=true;return;}
+ clearTimeout(garTimer);garTimer=setTimeout(garUpload,3500);
+}
+async function garUpload(){
+ const a=garAuth();if(!a?.auto||garBusy||navigator.onLine===false)return;
+ garBusy=true;
+ try{
+   const data=await garAPI("push",{version:a.rev,notebook:db},a);
+   const now=garAuth();
+   if(now?.key===a.key&&now.url===a.url)sessionStorage.setItem(garSession,JSON.stringify({...now,rev:data.version,remote:data.version}));
+ }catch(e){
+   const now=garAuth();
+   if(now?.key===a.key&&now.url===a.url)sessionStorage.setItem(garSession,JSON.stringify({...now,auto:false}));
+   toast("Cloud backup paused. Review Pro account.");
+ }finally{garBusy=false;if(garPending){garPending=false;garAuto();}}
+}
+window.addEventListener("online",garAuto);
+function garAuth(){try{return JSON.parse(sessionStorage.getItem(garSession));}catch{return null;}}
+async function garAPI(path,payload={},a=garAuth()){
+ if(!a)throw Error("Connect a Pro server in Garage → Pro account.");
+ const r=await fetch(a.url+"/"+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+a.key},redirect:"error",credentials:"omit",cache:"no-store",body:JSON.stringify(payload)});
+ if(!r.ok)throw Error(({401:"Check your access key",403:"Account lacks access",409:"Newer server copy exists. Review it before uploading.",413:"Too large for server",503:"Service is not configured."})[r.status]||"Request failed");
+ return r.json();
+}
+function garAccount(btn){
+ const a=garAuth(),action=(label,fn)=>btn(label,async()=>{const out=$("#g-account");try{out.textContent="Working…";out.textContent=await fn()||"Done";}catch(e){out.textContent=e.message;}});
+ const set=x=>sessionStorage.setItem(garSession,JSON.stringify(x));
+ if(!a)return `<p>Optional private team server. Use only a trusted deployment. Account key lasts for this tab. Local tools work without an account.</p>
+ <label>Server origin<input id="g-url" placeholder="https://team.example.org"></label><label>Personal key<input id="g-key" type="password" autocomplete="off"></label>
+ ${action("Connect",async()=>{const u=new URL($("#g-url").value.trim());if(u.protocol!=="https:"||u.href!==u.origin+"/")throw Error("Use a trusted HTTPS origin");
+ const auth={url:u.origin,key:$("#g-key").value.trim(),rev:0};const info=await garAPI("me",{},auth);set({...auth,...info,remote:info.version});garageView();})}<p id="g-account"></p>`;
+ return `<div class="stripe"><b>${esc(a.name)} · ${esc(a.role)} · ${a.pro?"Pro":"Standard"}</b><p>Server revision ${esc(a.remote)} · loaded ${esc(a.rev)}</p></div>
+ <p>Team notebook sync. Automatic backup is opt-in per owner tab. Refresh status to check the latest revision. Includes notes, costs and contact fields. Excludes photos and crew credentials. Review membership and export first. Pull replaces this device’s records.</p>
+ ${action("Refresh status",async()=>{const info=await garAPI("me");set({...garAuth(),...info,remote:info.version});garageView();})}
+ ${a.role==="owner"&&a.pro?action(a.auto?"Pause automatic backup":"Enable automatic backup",async()=>{
+ if(!a.auto&&(a.remote!==a.rev||!confirm("Send the current notebook and future saves, including costs and personal fields, to your private team server while this tab stays open?")))return "Load the latest server copy before enabling.";
+ set({...a,auto:!a.auto});garageView();garAuto();
+ }):""}
+ ${action("Publish team copy",async()=>{
+ if(garBusy||garAuth()?.auto)return "Pause automatic backup first.";
+ if(!confirm("Send all notebook records including personal and financial fields to this team server?"))return "Cancelled";
+ const r=await garAPI("push",{version:a.rev,notebook:db});set({...a,rev:r.version,remote:r.version});garageView();})}
+ ${action("Load team copy",async()=>{if(garBusy||garAuth()?.auto)return "Pause automatic backup first.";const r=await garAPI("pull");if(!r.notebook)return "No cloud copy";
+ if(!Array.isArray(r.notebook.karts)||!Array.isArray(r.notebook.setups))throw Error("Invalid team copy");
+ if(confirm("Replace this phone with team revision "+r.version+"? Export first. Photos do not transfer.")&&pitWrite(()=>db=r.notebook)){set({...a,rev:r.version,remote:r.version});location.reload();}return "Cancelled";})}
+ ${action(a.pro?"Billing portal":"Subscribe",async()=>{
+ const r=await garAPI(a.pro?"portal":"subscribe");const u=new URL(r.url);if(!["https://checkout.stripe.com","https://billing.stripe.com"].includes(u.origin))throw Error("Invalid billing destination");location.assign(u.href);})}
+ ${btn("Disconnect",()=>{sessionStorage.removeItem(garSession);garageView();})}<p id="g-account"></p>`;
+}
 
 try { moveEngineJobs(); } catch (e) { console.warn("Engine job move skipped", e); }
 applyLook();
