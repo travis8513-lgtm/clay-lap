@@ -265,7 +265,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 106; // keep in step with VERSION in sw.js
+const APP_VER = 107; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [], gear: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -785,7 +785,22 @@ function kartAttn(k, withSoon) {
   const out = [], e = engineById(k.engineId);
   if (e) { const o = engineOil(e); if (o.state === "due") out.push(`🛢️ Oil due on ${e.name}`); else if (withSoon && o.state === "soon") out.push(`🛢️ Oil change soon on ${e.name}`); }
   if (e) engMaintDue(e).filter(x => x.state === "due" || (withSoon && x.state === "soon")).forEach(x => out.push(`🔧 ${x.name} on ${e.name}${x.state === "soon" ? " (due after next race)" : ""}`));
-  maintDue(k).filter(x => x.state === "due" || (withSoon && x.state === "soon")).forEach(x => { if (!(e && /^oil change$/i.test(x.name))) out.push(`🔧 ${x.name}${x.state === "soon" ? (x.unit === "laps" ? " (coming due)" : " (due after next race)") : ""}`); });
+  maintDue(k)
+    .filter(x => x.state === "due" ||
+      (withSoon && x.state === "soon"))
+    .forEach(x => {
+      if (!(e && /^oil change$/i.test(x.name))) {
+        out.push(
+          `🔧 ${x.name}${
+            x.state === "soon"
+              ? (x.unit === "laps"
+                ? " (" + kartSoonLabel(x) + ")"
+                : " (due after next race)")
+              : ""
+          }`
+        );
+      }
+    });
   const need = db.parts.filter(p => p.kartId === k.id && p.list === "need" && !p.got).length;
   if (need) out.push(`🛒 ${need} part${need === 1 ? "" : "s"} needed`);
   return out;
@@ -1931,12 +1946,22 @@ function maintDue(k) {
     return { ...it, since, state };
   });
 }
+function kartSoonLabel(it) {
+  if (it.unit !== "laps") return "Due next night";
+  const left = +it.every - it.since;
+  return left === 1 ? "1 lap left" : left + " laps left";
+}
 function kartDetail(id) {
   const k = kartById(id); if (!k) return;
   ensureMaint(k); save();
   const nights = raceNights(k), items = maintDue(k);
-  const pill = it => it.state === "due" ? `<span class="pill due">Due</span>` : it.state === "soon" ? `<span class="pill soon-p">Due next night</span>`
-    : !+it.every ? `<span class="pill">${it.unit === "laps" ? it.since + " laps" : "—"}</span>` : `<span class="pill good">OK</span>`;
+  const pill = it => it.state === "due"
+    ? `<span class="pill due">Due</span>`
+    : it.state === "soon"
+    ? `<span class="pill soon-p">${kartSoonLabel(it)}</span>`
+    : !+it.every
+    ? `<span class="pill">${it.unit === "laps" ? it.since + " laps" : "—"}</span>`
+    : `<span class="pill good">OK</span>`;
   sheet(`<h2>${esc(kartName(k))} <button class="x" data-close>×</button></h2>
     <p class="muted" style="margin-top:-6px">${esc([k.driver && "🧑 " + k.driver, k.cls, k.chassis, (engineById(k.engineId) || {}).name || k.engine, k.tires].filter(Boolean).join(" · ")) || "No details yet"}</p>
     <div class="row"><button class="btn sm ghost" id="kd-edit">Edit kart</button><button class="btn sm ghost" id="kd-setups">See setups</button><button class="btn sm dark" id="kd-season">🏆 Season results</button></div>
@@ -3706,7 +3731,13 @@ function homeAttention() {
   if (missed) { const tr = trackById(missed.trackId); out.push(["soon", `📝 Save your setup from ${evDate(missed.date)}${tr ? " at " + tr.name : ""} while you remember it`, "miss:" + missed.trackId + ":" + missed.date]); }
   db.karts.forEach(k => { const it = maintDue(k), due = it.filter(x => x.state === "due"), soon = it.filter(x => x.state === "soon");
     if (due.length) out.push(["due", `🔧 ${kartName(k)}: ${due.map(x => x.name).slice(0, 3).join(", ")}${due.length > 3 ? " +" + (due.length - 3) + " more" : ""} ${due.length === 1 ? "is" : "are"} due`, "kart:" + k.id]);
-    else if (soon.length) out.push(["soon", `🔧 ${kartName(k)}: ${soon.map(x => x.name).slice(0, 3).join(", ")} due next race night`, "kart:" + k.id]); });
+    else if (soon.length) out.push([
+      "soon",
+      `🔧 ${kartName(k)}: ${soon.slice(0, 3).map(x =>
+        x.name + " · " + kartSoonLabel(x)
+      ).join(", ")}`,
+      "kart:" + k.id
+    ]); });
   db.engines.forEach(e => { const it = engMaintDue(e), due = it.filter(x => x.state === "due").map(x => x.name), soon = it.filter(x => x.state === "soon").map(x => x.name);
     if (engineOil(e).state === "due") due.unshift("Oil change"); // the engine's oil card
     if (due.length) out.push(["due", `🔧 ${e.name}: ${due.slice(0, 3).join(", ")} ${due.length === 1 ? "is" : "are"} due`, "engine:" + e.id]);
@@ -3938,6 +3969,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 107, when: "December 2026", items: [
+    ["🔧", "Laps until service", "When a kart job is coming due by laps, Home and the kart now show how many laps are left.", "karts"]
+  ] },
   { v: 106, when: "December 2026", items: [
     ["🧑", "Drivers: pick an age group", "Stagger no longer asks for a driver's birthday. Pick the class they race in (for example Junior 1 / Green Plate), and change it when they move up. The class shows on the driver card and page.", "drivers"]
   ] },
@@ -4065,6 +4099,7 @@ function newsGo(w) {
     if (w === "home") return go("home");
     if (w === "look") return lookForm();
     if (w === "drivers") { kartView = "drivers"; return go("karts"); }
+    if (w === "karts") { kartView = "karts"; return go("karts"); }
     if (w === "sponsors" || w === "sell" || w === "off" || w === "cost") { toolView = w; return go("tools"); }
     if (w === "tracks") return go("tracks");
     if (w === "setups") return go("setups");
