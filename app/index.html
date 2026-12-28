@@ -7067,7 +7067,8 @@ function garRestore(data){
  if(confirm("Replace this notebook with "+old.setups.length+" setups? Export a full backup first. Photos are separate.")&&pitWrite(()=>db=old))location.reload();
 }
 function garageView(){
- const m=$("#sub"),pages={day:"Race plan",motor:"Engines",stock:"Shop & tires",series:"Points",stats:"Performance",chief:"Crew Chief",vault:"Backups",account:"Pro account",help:"Start & feedback"};
+ // The "Pro account" tab (garAccount) is hidden until the team server is live. To show it again, add account:"Pro account" back to this list.
+ const m=$("#sub"),pages={day:"Race plan",motor:"Engines",stock:"Shop & tires",series:"Points",stats:"Performance",chief:"Crew Chief",vault:"Backups",help:"Start & feedback"};
  const k=kartById(garKart||db.garDefaults?.kart)||db.karts[0],t=trackById(garTrack||db.garDefaults?.track)||db.tracks[0];
  garKart=k?.id||"";garTrack=t?.id||"";garYear||=today().slice(0,4);garDate||=today();
  const actions=[],btn=(label,fn,style="ghost")=>`<button type="button" class="btn sm ${style}" data-g="${actions.push(fn)-1}">${esc(label)}</button>`;
