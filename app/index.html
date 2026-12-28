@@ -265,7 +265,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 107; // keep in step with VERSION in sw.js
+const APP_VER = 108; // keep in step with VERSION in sw.js
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [], gear: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -2034,12 +2034,12 @@ function bestFromRuns(kartId, trackId, date) {
 }
 function renderTimer() {
   if (T.mode === "multi") return renderTimerMulti();
+  if (T.mode === "gps") return renderTimerGPS();
   const m = $("#sub");
   if (db.karts.length && !kartById(T.kartId)) T.kartId = db.karts[0].id;
   if (db.tracks.length && !trackById(T.trackId)) T.trackId = db.tracks[0].id;
   const best = T.laps.length ? Math.min(...T.laps) : null;
   const avg = T.laps.length ? T.laps.reduce((a, b) => a + b, 0) / T.laps.length : null;
-  const runs = db.runs.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.created - a.created);
   m.innerHTML = timerModeHTML() + `
     <div class="g2" style="margin-bottom:8px">
       <div><label>Kart</label><select id="tm-kart">${db.karts.length ? db.karts.map(k => `<option value="${k.id}" ${k.id === T.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("") : `<option value="">No karts yet</option>`}</select></div>
@@ -2057,11 +2057,7 @@ function renderTimer() {
       <div class="sub" style="margin:4px 0 10px">Bring in lap times and tach data from any MyChron. Export the session from AiM Race Studio as a CSV file, then pick it here.</div>
       <button class="btn dark full" id="tm-mychron">📥 Import MyChron data</button></div>
     <h3>Saved sessions</h3>
-    ${runs.length ? runs.map(r => { const k = kartById(r.kartId), t = trackById(r.trackId);
-      return `<div class="card tap" data-run="${r.id}"><div class="top"><div><div class="title">${esc(t ? t.name : "Unknown track")}</div>
-      <div class="sub">${esc(k ? kartName(k) : "")} · ${fmtDate(r.date)}${r.session ? " · " + esc(r.session) : ""}${r.src === "mychron" ? " · 📟 MyChron" : ""}</div></div>
-      <div style="text-align:right"><b>${fmtLap(Math.min(...r.laps))}</b><div class="sub">${r.laps.length} laps</div></div></div></div>`; }).join("")
-      : `<div class="empty" style="padding:14px">No timed sessions saved yet.</div>`}`;
+    ${runsHTML()}`;
   $("#tm-kart").onchange = e => { T.kartId = e.target.value; saveT(); };
   $("#tm-track").onchange = e => { T.trackId = e.target.value; saveT(); };
   $("#tm-big").onclick = () => {
@@ -2093,6 +2089,256 @@ function renderTimer() {
   cancelAnimationFrame(raf);
   if (T.running) { holdWake(); const el = $("#tm-now"); const tick = () => { if (!el.isConnected) return; el.textContent = fmtLap(Date.now() - T.start); raf = requestAnimationFrame(tick); }; tick(); }
 }
+
+/* ---------- GPS LAP TIMER: geometry (pure; tested in Node) ---------- */
+// Hands-free laps from the phone's own GPS. The start/finish line is two points: the left side and the
+// right side, taken while standing on the line facing the way you race. A lap is a crossing of that line
+// in the racing direction.
+const GPS_MAX_ACC = 30;     // metres: readings less accurate than this are ignored for timing
+const GPS_LOCKOUT = 8000;   // ms: a crossing this soon after the last one is the same crossing (jitter)
+const GPS_MAX_GAP = 5000;   // ms: no reading for this long is a gap, and the lap it ends is flagged
+const GPS_MAX_SPEED = 40;   // m/s (about 90 mph): a bigger jump between readings is a glitch and is dropped
+const GPS_MARGIN = 6;       // metres: the line counts this far past each measured side, so GPS noise at the edge does not drop a lap
+const GPS_WINDOW = 4000;    // ms: the last few seconds of readings give the direction and speed (one noisy step cannot)
+const GPS_MIN_SPEED = 8;    // m/s (about 18 mph) over that window: slower counts no crossings, so a kart standing on the line does not start the timer
+const GPS_LONG = 1.7;       // a lap this many times the session's typical lap is flagged: a missed line crossing roughly doubles a lap
+// Metres east (x) and north (y) of a point, for a small area.
+const gpsProjector = (lat0, lon0) => { const k = Math.cos(lat0 * Math.PI / 180) * 111320; return (lat, lon) => ({ x: (lon - lon0) * k, y: (lat - lat0) * 111320 }); };
+// line = { a: left side, b: right side }, each { lat, lon }. f = the racing direction: a quarter turn
+// anticlockwise from the left-to-right direction (facing north with the line east-west, f points north).
+function gpsGeom(line) {
+  const lat0 = (line.a.lat + line.b.lat) / 2, lon0 = (line.a.lon + line.b.lon) / 2;
+  const P = gpsProjector(lat0, lon0);
+  const A = P(line.a.lat, line.a.lon), B = P(line.b.lat, line.b.lon);
+  const len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+  const rx = (B.x - A.x) / len, ry = (B.y - A.y) / len;
+  // The line counts a little past each measured side, so GPS noise at the edge does not drop a lap.
+  const A2 = { x: A.x - rx * GPS_MARGIN, y: A.y - ry * GPS_MARGIN }, B2 = { x: B.x + rx * GPS_MARGIN, y: B.y + ry * GPS_MARGIN };
+  return { P, A: A2, B: B2, f: { x: -ry, y: rx } };
+}
+// Where the move from q to p crosses the line A-B, going the racing way: f is the racing direction and dir the
+// direction of travel. Returns the crossing time (ms), or null.
+function gpsCrossing(q, p, A, B, f, dir) {
+  const dx = p.x - q.x, dy = p.y - q.y, ex = B.x - A.x, ey = B.y - A.y;
+  const den = dx * ey - dy * ex;
+  if (Math.abs(den) < 1e-9) return null;                 // parallel to the line
+  const wx = A.x - q.x, wy = A.y - q.y;
+  const s = (wx * ey - wy * ex) / den;                   // where the crossing falls along the move (0 to 1)
+  const u = (wx * dy - wy * dx) / den;                   // where it falls along the line (0 to 1)
+  if (s < 0 || s > 1 || u < 0 || u > 1) return null;
+  if (dir.x * f.x + dir.y * f.y <= 0) return null;       // travelling the wrong way
+  return q.t + s * (p.t - q.t);
+}
+// One GPS reading. st = { prev, lastCross, laps, flags, gapPending } (the timer's state); fix = { x, y, t (ms), acc (m) }.
+// Updates st and says what happened: "poor", "first", "old", "jump", "gap", "slow", "none", "start", "lockout" or "lap".
+function gpsProcess(st, geom, fix) {
+  if (!(fix.acc <= GPS_MAX_ACC)) return "poor";
+  const prev = st.prev;
+  if (!prev) { st.prev = { x: fix.x, y: fix.y, t: fix.t }; st.hist = [st.prev]; return "first"; }
+  const dt = fix.t - prev.t;
+  if (dt <= 0) return "old";
+  if (Math.hypot(fix.x - prev.x, fix.y - prev.y) > GPS_MAX_SPEED * dt / 1000) return "jump";
+  st.prev = { x: fix.x, y: fix.y, t: fix.t };
+  if (dt > GPS_MAX_GAP) { st.gapPending = true; st.hist = [st.prev]; return "gap"; }
+  // The last few seconds of readings give a steady direction and speed; one noisy step could point the wrong way.
+  st.hist = (st.hist || [prev]).filter(h => st.prev.t - h.t <= GPS_WINDOW).concat([st.prev]);
+  const old = st.hist[0], span = st.prev.t - old.t;
+  if (span < GPS_WINDOW * 0.9) return "none";                                              // not enough readings yet
+  const dir = { x: st.prev.x - old.x, y: st.prev.y - old.y };
+  if (Math.hypot(dir.x, dir.y) / (span / 1000) < GPS_MIN_SPEED) return "slow"; // standing still or crawling: no crossing
+  const tc = gpsCrossing(prev, st.prev, geom.A, geom.B, geom.f, dir);
+  return tc == null ? "none" : gpsCrossed(st, tc);
+}
+// A crossing at time tc (ms). The first one starts Lap 1; each one after that ends a lap.
+function gpsCrossed(st, tc) {
+  if (st.lastCross == null) { st.lastCross = tc; st.gapPending = false; return "start"; }
+  if (tc - st.lastCross < GPS_LOCKOUT) return "lockout";
+  st.laps.push(tc - st.lastCross); st.flags.push(!!st.gapPending); st.gapPending = false;
+  st.lastCross = tc;
+  return "lap";
+}
+
+// The laps to warn about: any lap the GPS dropped during, and any lap much longer than the session's typical lap
+// (a missed line crossing makes a lap about twice as long). The typical lap needs 3 laps to mean anything.
+function gpsWarned(st) {
+  const sorted = st.laps.slice().sort((p, q) => p - q), typical = sorted[Math.floor(sorted.length / 2)];
+  return st.laps.map((l, i) => !!st.flags[i] || (sorted.length >= 3 && l > GPS_LONG * typical));
+}
+
+/* ---------- GPS LAP TIMER: phone location and screens ---------- */
+const GPS_KEY = "claylap_gps_lines";   // saved lines by track: { [trackId]: { a: {lat, lon}, b: {lat, lon}, acc } }
+const GPS_SET_SECS = 5;                // hold still this long at each side of the line
+const gpsSubs = new Set();             // whatever wants phone readings right now (the timer, the line sheet)
+let gpsWatchId = null, gpsLastFix = null, gpsLastAt = 0, gpsErr = "", gpsTimer = null;
+function gpsWatchStart() {
+  if (!navigator.geolocation) { gpsErr = "This phone can't share its location."; return null; }
+  return navigator.geolocation.watchPosition(p => {
+    gpsLastFix = p; gpsLastAt = Date.now(); gpsErr = "";
+    [...gpsSubs].forEach(fn => fn(p));
+    gpsStatus();
+  }, e => {
+    gpsErr = e.code === 1 ? "Location is blocked for this site. Allow it in the browser settings, then press START again."
+      : e.code === 2 ? "No GPS signal. Move into the open." : "";
+    gpsStatus();
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+}
+function gpsSub(fn) { gpsSubs.add(fn); if (gpsWatchId == null) gpsWatchId = gpsWatchStart(); }
+function gpsUnsub(fn) { gpsSubs.delete(fn); if (!gpsSubs.size && gpsWatchId != null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; } }
+// Phones can stop the location feed when the screen goes off, so restart it when the app comes back.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !gpsSubs.size) return;
+  if (gpsWatchId != null) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = gpsWatchStart(); }
+  holdWake();
+});
+const gpsLines = () => { try { return JSON.parse(localStorage.getItem(GPS_KEY)) || {}; } catch (e) { return {}; } };
+const gpsLineFor = id => (id && gpsLines()[id]) || null;
+const gpsState = () => T.g || (T.g = { armed: false, lastCross: null, laps: [], flags: [], gapPending: false, prev: null });
+const gpsBusy = () => !!(T.g && (T.g.armed || T.g.laps.length));
+function gpsTimerFix(p) {
+  const G = gpsState(), line = gpsLineFor(T.trackId);
+  if (!G.armed || !line) return;
+  const geom = gpsGeom(line), xy = geom.P(p.coords.latitude, p.coords.longitude);
+  const r = gpsProcess(G, geom, { x: xy.x, y: xy.y, t: p.timestamp || Date.now(), acc: p.coords.accuracy });
+  if (r === "start" || r === "lap") { saveT(); if (tab === "race" && raceView === "timer" && T.mode === "gps") renderTimerGPS(); }
+}
+function gpsTimerOn() { gpsState().prev = null; gpsState().hist = null; gpsSub(gpsTimerFix); }
+function gpsStart() {
+  const G = gpsState();
+  if (!gpsLineFor(T.trackId)) return toast("Set the start/finish line for this track first");
+  G.armed = true; G.lastCross = null; G.gapPending = false;
+  gpsTimerOn(); holdWake(); saveT(); renderTimerGPS();
+}
+function gpsStop() {
+  const G = gpsState();
+  G.armed = false; G.lastCross = null; G.gapPending = false; G.prev = null; G.hist = null;
+  gpsUnsub(gpsTimerFix); releaseWake(); saveT(); renderTimerGPS();
+}
+function gpsUndo() {   // takes back the last crossing, as if it never happened
+  const G = gpsState(), l = G.laps.pop(); G.flags.pop();
+  if (l != null && G.lastCross != null) G.lastCross -= l;
+  saveT(); renderTimerGPS();
+}
+function gpsLineSheet() {
+  if (!db.tracks.length) { toast("Add a track first"); return go("tracks"); }
+  const track = trackById(T.trackId) || db.tracks[0], got = {};
+  sheet(`<h2>Set the line at ${esc(track.name)} <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">Stand on the start/finish line, facing the way you race. Hold still for ${GPS_SET_SECS} seconds at each side.</p>
+    <button class="btn full" id="gl-a">1 · Hold still at the LEFT side</button>
+    <button class="btn full" id="gl-b" style="margin-top:8px" disabled>2 · Hold still at the RIGHT side</button>
+    <p class="hint" id="gl-msg">Start with step 1.</p>
+    <button class="btn full" id="gl-save" style="margin-top:12px" disabled>Save the line</button>`, () => {
+    const hold = (side, btn, next) => {
+      const msg = $("#gl-msg"), fix = [];
+      const take = p => { if (p.coords.accuracy <= GPS_MAX_ACC) fix.push(p); };
+      let left = GPS_SET_SECS;
+      btn.disabled = true; gpsSub(take); msg.textContent = `Hold still… ${left}`;
+      const iv = setInterval(() => {
+        if (!$("#gl-msg")) { clearInterval(iv); gpsUnsub(take); return; }   // the sheet was closed
+        if (--left > 0) { msg.textContent = `Hold still… ${left}`; return; }
+        clearInterval(iv); gpsUnsub(take);
+        if (fix.length < 3) { msg.textContent = gpsErr || "Not enough good GPS readings. Move into the open, then try this side again."; btn.disabled = false; return; }
+        const avg = k => fix.reduce((s, p) => s + k(p), 0) / fix.length;
+        got[side] = { lat: avg(p => p.coords.latitude), lon: avg(p => p.coords.longitude), acc: avg(p => p.coords.accuracy) };
+        btn.textContent = `✓ ${side === "a" ? "Left" : "Right"} side set (±${Math.round(got[side].acc)} m)`;
+        if (next) { next.disabled = false; msg.textContent = "Now hold still at the RIGHT side."; }
+        else msg.textContent = "Both sides are set. Save the line.";
+        $("#gl-save").disabled = !(got.a && got.b);
+      }, 1000);
+    };
+    $("#gl-a").onclick = () => hold("a", $("#gl-a"), $("#gl-b"));
+    $("#gl-b").onclick = () => hold("b", $("#gl-b"), null);
+    $("#gl-save").onclick = () => {
+      const lines = gpsLines();
+      lines[track.id] = { a: { lat: got.a.lat, lon: got.a.lon }, b: { lat: got.b.lat, lon: got.b.lon }, acc: Math.round((got.a.acc + got.b.acc) / 2) };
+      localStorage.setItem(GPS_KEY, JSON.stringify(lines));
+      closeSheet(); renderTimerGPS(); toast("Line saved ✓");
+    };
+  });
+}
+function renderTimerGPS() {
+  const m = $("#sub"), G = gpsState();
+  if (db.karts.length && !kartById(T.kartId)) T.kartId = db.karts[0].id;
+  if (db.tracks.length && !trackById(T.trackId)) T.trackId = db.tracks[0].id;
+  if (G.armed && !gpsSubs.has(gpsTimerFix)) gpsTimerOn();   // back on this screen, or reloaded, while armed
+  const track = trackById(T.trackId), line = gpsLineFor(T.trackId), laps = G.laps, warn = gpsWarned(G);
+  const best = laps.length ? Math.min(...laps) : null, avg = laps.length ? laps.reduce((a, b) => a + b, 0) / laps.length : null;
+  const where = track ? esc(track.name) : "this track";
+  m.innerHTML = timerModeHTML() + `
+    <div class="g2" style="margin-bottom:8px">
+      <div><label>Kart</label><select id="tm-kart">${db.karts.length ? db.karts.map(k => `<option value="${k.id}" ${k.id === T.kartId ? "selected" : ""}>${esc(kartName(k))}</option>`).join("") : `<option value="">No karts yet</option>`}</select></div>
+      <div><label>Track</label><select id="tm-track">${db.tracks.length ? db.tracks.map(t => `<option value="${t.id}" ${t.id === T.trackId ? "selected" : ""}>${esc(t.name)}</option>`).join("") : `<option value="">No tracks yet</option>`}</select></div></div>
+    <div class="card" style="margin-bottom:8px"><div class="title">📍 Hands-free timing</div>
+      <div class="sub" style="margin:4px 0 8px">${line ? `The line at ${where} is set (±${Math.round(line.acc || 0)} m when you set it).` : `No line set at ${where} yet. Set it once, standing on the line.`}</div>
+      <button class="btn dark full" id="gps-line">${line ? "📍 Set the line again" : "📍 Set the start/finish line"}</button></div>
+    <div class="clock"><div class="now" id="gps-now">${G.armed && G.lastCross != null ? fmtLap(Date.now() - G.lastCross) : "0.00"}</div>
+      <div style="font-size:.8rem;color:#d0d0d0">${G.armed ? (G.lastCross == null ? "Waiting for the line" : "Lap " + (laps.length + 1)) : "Stopped"}</div>
+      <div class="meta"><div><b>${laps.length}</b>Laps</div><div><b>${fmtLap(best)}</b>Best</div><div><b>${fmtLap(laps[laps.length - 1])}</b>Last</div><div><b>${fmtLap(avg)}</b>Average</div></div></div>
+    <div class="sub" id="gps-status" style="margin:6px 0;min-height:1.3em"></div>
+    <button class="lapbtn ${G.armed ? "" : "go"}" id="gps-go">${G.armed ? "STOP" : "START"}</button>
+    <div class="row" style="margin-top:10px">
+      ${laps.length ? `<button class="btn ghost" id="gps-undo">↶ Undo lap</button>` : ""}
+      ${!G.armed && laps.length ? `<button class="btn" id="gps-save">Save laps</button><button class="btn danger" id="gps-clear">Clear</button>` : ""}</div>
+    <p class="hint">Keep the phone in the kart, with this screen open and the screen on. Press START, then drive. The first crossing of the line starts Lap 1, and each crossing after that ends a lap. Nothing to tap while you run. Press START at least 5 seconds before the line, not while you sit on it. Phone GPS is for practice, not official timing.</p>
+    ${laps.length ? `<table class="mini laps"><tr><th>Lap</th><th>Time</th><th>vs best</th></tr>${laps.map((l, i) => `<tr class="${l === best ? "best" : ""}"><td>${i + 1}${warn[i] ? " ⚠" : ""}</td><td>${fmtLap(l)}</td><td>${l === best ? "best" : "+" + ((l - best) / 1000).toFixed(2)}</td></tr>`).reverse().join("")}</table>${warn.some(Boolean) ? `<p class="hint">⚠ A lap marked ⚠ is much longer than the others. The GPS reading may have dropped, or a line crossing may have been missed. Check it before you trust it.</p>` : ""}` : ""}
+    <h3>Saved sessions</h3>${runsHTML()}`;
+  $("#tm-kart").onchange = e => { T.kartId = e.target.value; saveT(); };
+  $("#tm-track").onchange = e => { if (G.armed) { toast("Stop the timer before you change the track"); return renderTimerGPS(); } T.trackId = e.target.value; saveT(); renderTimerGPS(); };
+  $("#gps-line").onclick = gpsLineSheet;
+  $("#gps-go").onclick = () => G.armed ? gpsStop() : gpsStart();
+  if ($("#gps-undo")) $("#gps-undo").onclick = gpsUndo;
+  if ($("#gps-save")) $("#gps-save").onclick = gpsSaveSheet;
+  if ($("#gps-clear")) $("#gps-clear").onclick = () => { if (confirm("Clear these laps without saving?")) { G.laps = []; G.flags = []; saveT(); renderTimerGPS(); } };
+  document.querySelectorAll("[data-run]").forEach(c => c.onclick = () => runDetail(c.dataset.run));
+  wireTimerMode();
+  gpsTickOn(); gpsStatus();
+}
+function gpsSaveSheet() {
+  const G = gpsState();
+  if (!db.karts.length || !db.tracks.length) { toast("Add a kart and a track first"); return go(db.karts.length ? "tracks" : "karts"); }
+  sheet(`<h2>Save laps <button class="x" data-close>×</button></h2>
+    <p class="muted" style="margin-top:-6px">${G.laps.length} laps · best ${fmtLap(Math.min(...G.laps))} · from the GPS${gpsWarned(G).some(Boolean) ? " · some laps may be off" : ""}</p>
+    <label>Session</label><select id="rs-sess">${SESSIONS.map(x => `<option ${x === T.session ? "selected" : ""}>${x}</option>`).join("")}</select>
+    <label>Date</label><input id="rs-date" type="date" value="${today()}">
+    <div class="row" style="margin-top:14px"><button class="btn full" id="rs-ok">Save</button></div>`, () => {
+    $("#rs-ok").onclick = () => {
+      T.session = $("#rs-sess").value;
+      db.runs.push({ id: uid(), created: Date.now(), date: $("#rs-date").value || today(), kartId: T.kartId, trackId: T.trackId, session: T.session, laps: G.laps.slice(), src: "gps", gapLaps: gpsWarned(G).filter(Boolean).length });
+      G.laps = []; G.flags = []; save(); saveT(); closeSheet(); renderTimerGPS(); toast("Laps saved ✓ Best lap goes in your next setup.");
+    };
+  });
+}
+function gpsStatus() {
+  const el = $("#gps-status"); if (!el) return;
+  const G = gpsState(); let txt = "", col = "";
+  if (!G.armed && !gpsSubs.size) txt = "GPS is off until you press START.";
+  else if (gpsErr) { txt = gpsErr; col = "#ffb3b3"; }
+  else if (!gpsLastFix) txt = "Waiting for the first GPS reading…";
+  else {
+    const acc = Math.round(gpsLastFix.coords.accuracy), age = Math.round((Date.now() - gpsLastAt) / 1000);
+    if (age > 5) { txt = `No GPS reading for ${age} s. Check the phone's signal.`; col = "#ffb3b3"; }
+    else { txt = `GPS ±${acc} m${acc > 15 ? " (weak)" : ""} · reading ${age < 2 ? "just now" : age + " s ago"}`; col = acc > 15 ? "#ffd27a" : ""; }
+  }
+  el.textContent = txt; el.style.color = col;
+}
+function gpsTickOn() {
+  clearInterval(gpsTimer);
+  gpsTimer = setInterval(() => {
+    const now = $("#gps-now"); if (!now) { clearInterval(gpsTimer); return; }
+    const G = gpsState(); if (G.armed && G.lastCross != null) now.textContent = fmtLap(Date.now() - G.lastCross);
+    gpsStatus();
+  }, 250);
+}
+function runsHTML() {
+  const runs = db.runs.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.created - a.created);
+  return runs.length ? runs.map(r => { const k = kartById(r.kartId), t = trackById(r.trackId);
+    return `<div class="card tap" data-run="${r.id}"><div class="top"><div><div class="title">${esc(t ? t.name : "Unknown track")}</div>
+      <div class="sub">${esc(k ? kartName(k) : "")} · ${fmtDate(r.date)}${r.session ? " · " + esc(r.session) : ""}${r.src === "mychron" ? " · 📟 MyChron" : ""}${r.src === "gps" ? " · 📍 GPS" : ""}${r.gapLaps ? " · ⚠ some laps may be off" : ""}</div></div>
+      <div style="text-align:right"><b>${fmtLap(Math.min(...r.laps))}</b><div class="sub">${r.laps.length} laps</div></div></div></div>`; }).join("")
+    : `<div class="empty" style="padding:14px">No timed sessions saved yet.</div>`;
+}
+// If the phone reloaded while the GPS timer was running, keep listening.
+if (T.g && T.g.armed && T.mode === "gps") gpsTimerOn();
+
 
 /* ---------- NIGHTS LIKE TONIGHT (past setups at this track with the closest conditions) ---------- */
 function similarNights(q, skipId) {
@@ -3969,6 +4215,9 @@ function homeGo(a) {
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
 const WHATS_NEW = [
+  { v: 108, when: "December 2026", items: [
+    ["📍", "GPS lap timer (practice)", "On the Timer, pick 📍 GPS. Set the line once: hold still at each side for 5 seconds. Then press START and drive; the phone counts the laps. Keep the screen on and the phone in the kart. For practice, not official timing.", "race"]
+  ] },
   { v: 107, when: "December 2026", items: [
     ["🔧", "Laps until service", "When a kart job is coming due by laps, Home and the kart now show how many laps are left.", "karts"]
   ] },
@@ -4105,6 +4354,7 @@ function newsGo(w) {
     if (w === "setups") return go("setups");
     if (w === "more") return go("more");
     if (w === "gear") { toolView = "gear"; return go("tools"); }
+    if (w === "race") { raceView = "timer"; return go("race"); }
   }, 50);
 }
 function whatsNew(all, since) {
@@ -4253,10 +4503,10 @@ setInterval(() => { let hit = 0;
   if (hit) { save(); if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]); } }, 5000);
 
 /* ---------- TIMER: SEVERAL KARTS AT ONCE ---------- */
-const timerModeHTML = () => `<div class="seg" id="tm-mode" style="margin-bottom:10px"><button type="button" data-v="one" class="${T.mode !== "multi" ? "on" : ""}">One kart</button><button type="button" data-v="multi" class="${T.mode === "multi" ? "on" : ""}">Several karts</button></div>`;
+const timerModeHTML = () => `<div class="seg" id="tm-mode" style="margin-bottom:10px"><button type="button" data-v="one" class="${T.mode !== "multi" && T.mode !== "gps" ? "on" : ""}">One kart</button><button type="button" data-v="multi" class="${T.mode === "multi" ? "on" : ""}">Several karts</button><button type="button" data-v="gps" class="${T.mode === "gps" ? "on" : ""}">📍 GPS</button></div>`;
 const mkRunning = () => !!T.mk && Object.values(T.mk.k || {}).some(x => x.start || (x.laps || []).length);
-function wireTimerMode() { document.querySelectorAll("#tm-mode button").forEach(b => b.onclick = () => { const v = b.dataset.v; if (v === (T.mode === "multi" ? "multi" : "one")) return;
-  if (T.running || mkRunning() || (T.mode !== "multi" && T.laps.length)) return toast("Save or clear the laps first");
+function wireTimerMode() { document.querySelectorAll("#tm-mode button").forEach(b => b.onclick = () => { const v = b.dataset.v, cur = T.mode === "multi" || T.mode === "gps" ? T.mode : "one"; if (v === cur) return;
+  if (T.running || mkRunning() || (cur === "one" && T.laps.length) || (cur === "gps" && gpsBusy())) return toast("Save or clear the laps first");
   T.mode = v; saveT(); renderTimer(); }); }
 function mkState() { if (!T.mk) T.mk = { sel: db.karts.map(k => k.id), k: {}, hist: [] }; T.mk.sel = T.mk.sel.filter(id => kartById(id)); return T.mk; }
 function renderTimerMulti() {
