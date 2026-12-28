@@ -7168,12 +7168,12 @@ function garageView(){
      if(!w)return box.textContent="No forecast available for "+garDate;
      const matches=history.filter(s=>num(s.airTemp)!=null&&lapMs(s.bestLap)).sort((a,b)=>Math.abs(a.airTemp-w.air)-Math.abs(b.airTemp-w.air));
      box.textContent=garDate+" 7 PM forecast "+w.air+" °F · "+w.humid+"% humidity · Closest logged temperatures: "+matches.slice(0,3).map(x=>x.date+" "+x.airTemp+" °F · "+x.bestLap+" s").join(", ");
-   })}<p id="g-weather"></p><details class="gd"><summary>Evidence sent only if you ask AI</summary><pre style="white-space:pre-wrap">${esc(JSON.stringify(history,null,2))}</pre></details>
+   })}<p id="g-weather"></p><div hidden><!-- Hidden until the team server is live, because this box sends the question and the evidence to that server. To show it again, remove the hidden attribute from this div. --><details class="gd"><summary>Evidence sent only if you ask AI</summary><pre style="white-space:pre-wrap">${esc(JSON.stringify(history,null,2))}</pre></details>
    <label>Ask your team’s AI<textarea id="g-question" maxlength="600" placeholder="Which change helped on dry slick nights?"></textarea></label>
    ${btn("Send question and evidence",async()=>{const el=$("#g-answer");try{
      if(!history.length)return el.textContent="Record a matching setup first.";
      el.textContent="Reviewing…";el.textContent=(await garAPI("ask",{history,question:$("#g-question").value})).answer;
-   }catch(e){el.textContent=e.message;}})}<p id="g-answer" style="white-space:pre-wrap"></p>`;
+   }catch(e){el.textContent=e.message;}})}<p id="g-answer" style="white-space:pre-wrap"></p></div>`;
  }else if(garPage==="vault"){
    html=`<p>Up to 20 previous saves on this device. Use a full export for photos and phone replacement. Clearing site storage also clears history.</p>
    ${btn("Export full backup",()=>saveBackup(false),"dark")}${btn("Import from More",()=>go("more"))}
