@@ -289,7 +289,7 @@
 "use strict";
 /* ---------- data ---------- */
 const KEY = "claylap_v1";
-const APP_VER = 128;
+const APP_VER = 129;
 const empty = () => ({ v: 1, karts: [], tracks: [], setups: [], runs: [], tires: [], costs: [], events: [], engines: [], elog: [], trips: [], parts: [], prep: [], drivers: [], sponsors: [], sale: [], gear: [] });
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || empty(); } catch (e) { db = empty(); }
@@ -4145,7 +4145,7 @@ function renderHome() {
   const N = homeNews();
   const tip = TIPS[(dayNum() + tipShift) % TIPS.length];
   const bigCard = homeBigCard(), mapCard = homeMapCard(), guidesCard = homeGuidesCard();
-  m.innerHTML = `${hero}<button class="btn full dark" data-hgo="garage" style="margin-bottom:10px">Garage · Plans, stats &amp; backups</button>${newbie ? "" : '<button class="btn full" data-hgo="pits" style="margin-bottom:12px">🏁 Race Day · Open pits</button>'}${next}${bigCard}${mapCard}${guidesCard}
+  m.innerHTML = `${moveNotice()}${hero}<button class="btn full dark" data-hgo="garage" style="margin-bottom:10px">Garage · Plans, stats &amp; backups</button>${newbie ? "" : '<button class="btn full" data-hgo="pits" style="margin-bottom:12px">🏁 Race Day · Open pits</button>'}${next}${bigCard}${mapCard}${guidesCard}
     ${newbie ? "" : `<h2>Needs attention</h2>
     ${att.length ? `<div class="card att">${att.map(([lvl, txt, act]) => `<button type="button" class="att-row att-${lvl}" data-hgo="${esc(act)}"><span class="dot"></span><span>${esc(txt)}</span><span class="chev">›</span></button>`).join("")}</div>`
       : `<div class="card"><div class="title">✅ All caught up</div><div class="sub">Nothing due on your karts, no parts to buy, no sponsors waiting on a thank-you.</div></div>`}
@@ -4166,6 +4166,7 @@ function renderHome() {
     <div class="card tipcard"><div class="title">💡 Tip of the day</div><p style="margin:6px 0 8px">${esc(tip)}</p><button class="btn sm ghost" id="hm-tip">Next tip</button></div>
     <div class="row" style="justify-content:center;margin-top:6px"><button class="btn sm ghost" id="hm-look">🎨 Change the look</button></div>`;
   // wiring
+  moveNoticeWire();
   m.querySelectorAll("[data-hgo]").forEach(b => b.onclick = () => homeGo(b.dataset.hgo));
   m.querySelectorAll("[data-hk]").forEach(b => b.onclick = () => { look().homeKart = b.dataset.hk; save(); applyLook(); renderHome(); });
   m.querySelectorAll("[data-addev]").forEach(b => b.onclick = () => { const [tid, date] = b.dataset.addev.split("|"), t = trackById(tid), d = dirFor(t), x = d && d.schedule.find(y => y.date === date);
@@ -4288,7 +4289,22 @@ function homeGo(a) {
 
 /* ---------- WHAT'S NEW (shows once after an update) ----------
    Add a new entry at the TOP each time a release has something racers should know about. */
+// ---------- MOVE NOTICE (the free app moves to a new address) ----------
+// Shown on Home while MOVE_NOTICE_ON is true. After the switch, change the text (or turn it off) in a new release.
+const MOVE_NOTICE_ON = true, MOVE_TO = "staggerkarts.org", MOVE_ON = "January 12, 2027";
+function moveNotice() {
+  if (!MOVE_NOTICE_ON) return "";
+  return `<div class="banner">📣 <b>STAGGER KARTS moves to ${MOVE_TO} on ${MOVE_ON}.</b> Your setups only live on this phone, so save a backup before then.
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="mv-bk">Save a backup now</button></div></div>`;
+}
+function moveNoticeWire() {
+  if (!$("#mv-bk")) return;
+  $("#mv-bk").onclick = async () => { if (await saveBackup(true)) render(); };
+}
 const WHATS_NEW = [
+  { v: 129, when: "December 2026", items: [
+    ["📣","STAGGER KARTS is moving to staggerkarts.org","On January 12, 2027 this app moves to a new address. Your setups only live on this phone, so save a backup first: tap the ⚙️ at the top right, then Save a backup. On the new address, tap the ⚙️ at the top right, then Restore from backup, and pick the file. Until then, nothing changes.","garage"]
+  ] },
   { v: 128, when: "December 2026", items: [
     ["🏁","Team garage","Open Garage for race plans, kart scales, crew notes, inventory, points and notebook recovery.","garage"]
   ] },
@@ -5245,7 +5261,7 @@ function renderMore() {
   <div class="card"><div class="title">📱 Moving to a new phone</div>
     <ol style="margin:6px 0 0;padding-left:20px"><li style="margin:4px 0">On your <b>old</b> phone, tap the button below and send the file to yourself (AirDrop, text or email).</li>
       <li style="margin:4px 0">On the <b>new</b> phone, open STAGGER KARTS (scan the QR code from Tell a racer below) and add it to your home screen.</li>
-      <li style="margin:4px 0">On the new phone, save the file you sent, then open STAGGER KARTS <b>from the home screen</b>, go to More and tap <b>Restore from backup</b>.</li></ol>
+      <li style="margin:4px 0">On the new phone, save the file you sent, then open STAGGER KARTS <b>from the home screen</b>, tap the ⚙️ at the top right, then tap <b>Restore from backup</b>.</li></ol>
     <p class="hint">iPhone keeps the home-screen app separate from Safari, so restore inside the home-screen app.</p>
     <button class="btn ghost" id="mv">📤 Send everything to my new phone</button></div>
   <div class="card"><div class="title">🎨 Change the look</div><p class="muted">Night mode, sunlight mode, your team color and your number plate at the top.</p>
