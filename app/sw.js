@@ -1,5 +1,5 @@
-// Stagger. Copyright (c) 2026 Stagger. All rights reserved.
-// Stagger offline cache. Bump VERSION when app files change.
+// STAGGER KARTS. Copyright (c) 2026 Stagger. All rights reserved.
+// STAGGER KARTS offline cache. Bump VERSION when app files change.
 const VERSION = "claylap-app-128";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./qr.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
